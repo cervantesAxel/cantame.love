@@ -6,6 +6,6 @@ import com.corazonmio.cantame.shared.exception.AppException;
 
 public class SongNotFoundException extends AppException {
     public SongNotFoundException(String id) {
-        super(HttpStatus.NOT_FOUND, "Song with id " + id + " not found");
+        super(HttpStatus.UNPROCESSABLE_CONTENT, "Song with id " + id + " not found");
     }
 }

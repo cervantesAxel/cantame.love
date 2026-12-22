@@ -59,11 +59,11 @@ public class DedicationServiceImpl implements DedicationService {
         SongInfo song = songCatalogService.findSongByIdOrThrow(request.externalId());
 
         SongRef songRef = new SongRef(
-                request.provider(),
-                request.externalId().trim(),
+                song.provider(),
+                song.externalId(),
                 song.title().trim(),
                 song.artist().trim(),
-                blankToNull(song.previewUrl()));
+                blankToNull(song.artworkUrl()));
         Dedication dedication = dedicationRepository.save(
                 new Dedication(serenade, songRef, blankToNull(request.fromName()), blankToNull(request.message())));
         return DedicationMapper.toResponse(dedication);
