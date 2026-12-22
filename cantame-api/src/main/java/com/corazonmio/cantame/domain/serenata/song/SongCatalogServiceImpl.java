@@ -29,13 +29,9 @@ public class SongCatalogServiceImpl implements SongCatalogService {
 
     @Override
     public List<SongSearchResponse> search(String query, int limit) {
-        String term = query == null ? "" : query.trim();
-        if (term.length() < MIN_QUERY_LENGTH || limit < 1) {
-            return List.of();
-        }
-        if (term.length() > MAX_QUERY_LENGTH) {
-            term = term.substring(0, MAX_QUERY_LENGTH);
-        }
+        String term = query == null ? "" : query.trim().toLowerCase();
+        if (term.length() < MIN_QUERY_LENGTH || limit < 1) return List.of();
+        if (term.length() > MAX_QUERY_LENGTH) term = term.substring(0, MAX_QUERY_LENGTH);
         return iTunesClient.search(term).stream()
                 .limit(limit)
                 .map(SongCatalogServiceImpl::toSongInfo)

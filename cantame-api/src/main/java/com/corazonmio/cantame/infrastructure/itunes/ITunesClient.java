@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
 
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
@@ -41,6 +42,7 @@ public class ITunesClient {
         this.itunesProperties = itunesProperties;
     }
 
+    @Cacheable(cacheNames = "itunesSearch", key = "#term")
     public List<ItunesTrack> search(String term) {
         // The term goes in as a URI variable: it is fully encoded, so a "&" typed by the user cannot add parameters
         String body = fetch(uri -> uri.path("/search")
@@ -53,6 +55,7 @@ public class ITunesClient {
         return parseSongs(body);
     }
 
+    @Cacheable(cacheNames = "itunesLookup", unless = "#result == null")
     public Optional<ItunesTrack> lookup(long trackId) {
         String body = fetch(uri -> uri.path("/lookup")
                 .queryParam("id", trackId)
