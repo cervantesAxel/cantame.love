@@ -1,9 +1,11 @@
 package com.corazonmio.cantame.domain.serenata.song;
 
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.corazonmio.cantame.domain.serenata.song.dto.request.GetSongQuery;
+import com.corazonmio.cantame.domain.serenata.song.record.SongPreviewResponse;
 import com.corazonmio.cantame.domain.serenata.song.record.SongSearchResponse;
 
 import jakarta.validation.Valid;
@@ -25,6 +27,11 @@ public class SongController {
         @Valid GetSongQuery query
     ) {
         return songCatalogService.search(query.q(), query.limit());
+    }
+
+    @GetMapping("/{externalId}/preview")
+    public SongPreviewResponse getPreview(@PathVariable String externalId) {
+        return songCatalogService.getPreviewByIdOrThrow(externalId);
     }
     
 }

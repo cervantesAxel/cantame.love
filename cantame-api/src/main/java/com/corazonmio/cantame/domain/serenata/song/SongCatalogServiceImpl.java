@@ -10,6 +10,7 @@ import com.corazonmio.cantame.domain.serenata.dedication.enums.SongProvider;
 import com.corazonmio.cantame.domain.serenata.song.dto.mapper.SongMapper;
 import com.corazonmio.cantame.domain.serenata.song.exception.SongNotFoundException;
 import com.corazonmio.cantame.domain.serenata.song.record.SongInfo;
+import com.corazonmio.cantame.domain.serenata.song.record.SongPreviewResponse;
 import com.corazonmio.cantame.domain.serenata.song.record.SongSearchResponse;
 import com.corazonmio.cantame.infrastructure.itunes.ITunesClient;
 import com.corazonmio.cantame.infrastructure.itunes.record.ItunesTrack;
@@ -52,6 +53,11 @@ public class SongCatalogServiceImpl implements SongCatalogService {
     public SongInfo findSongByIdOrThrow(String externalId) {
         return findSongByIdOrNull(externalId).orElseThrow(() -> new SongNotFoundException(externalId));
 
+    }
+
+    @Override
+    public SongPreviewResponse getPreviewByIdOrThrow(String externalId) {
+        return SongMapper.fromSongInfoToSongPreviewResponse(findSongByIdOrThrow(externalId));
     }
 
     private static SongInfo toSongInfo(ItunesTrack track) {

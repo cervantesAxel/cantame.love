@@ -1,6 +1,7 @@
 package com.corazonmio.cantame.domain.serenata.song.dto.mapper;
 
 import com.corazonmio.cantame.domain.serenata.song.record.SongInfo;
+import com.corazonmio.cantame.domain.serenata.song.record.SongPreviewResponse;
 import com.corazonmio.cantame.domain.serenata.song.record.SongSearchResponse;
 
 public class SongMapper {
@@ -14,5 +15,9 @@ public class SongMapper {
             song.artist(),
             song.previewUrl()
         );
+    }
+
+    public static SongPreviewResponse fromSongInfoToSongPreviewResponse(SongInfo song) {
+        return new SongPreviewResponse(song.externalId(), song.previewUrl());
     }
 }
