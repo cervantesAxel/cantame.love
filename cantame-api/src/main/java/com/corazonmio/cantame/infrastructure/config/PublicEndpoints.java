@@ -27,6 +27,7 @@ public class PublicEndpoints implements RequestMatcher {
     private final RequestMatcher delegate = new AndRequestMatcher(
             NOT_ME,
             new OrRequestMatcher(
+                    pathPattern(HttpMethod.GET, "/api/v1/songs/search"),
                     pathPattern(HttpMethod.GET, "/api/v1/seasons/current"),
                     pathPattern(HttpMethod.GET, "/api/v1/serenades/*"),
                     pathPattern(HttpMethod.GET, "/api/v1/serenades/*/dedications"),

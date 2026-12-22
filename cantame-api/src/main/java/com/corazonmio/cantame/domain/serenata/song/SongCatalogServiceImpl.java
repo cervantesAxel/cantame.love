@@ -7,7 +7,10 @@ import java.util.regex.Pattern;
 import org.springframework.stereotype.Service;
 
 import com.corazonmio.cantame.domain.serenata.dedication.enums.SongProvider;
+import com.corazonmio.cantame.domain.serenata.song.dto.mapper.SongMapper;
+import com.corazonmio.cantame.domain.serenata.song.exception.SongNotFoundException;
 import com.corazonmio.cantame.domain.serenata.song.record.SongInfo;
+import com.corazonmio.cantame.domain.serenata.song.record.SongSearchResponse;
 import com.corazonmio.cantame.infrastructure.itunes.ITunesClient;
 import com.corazonmio.cantame.infrastructure.itunes.record.ItunesTrack;
 
@@ -25,7 +28,7 @@ public class SongCatalogServiceImpl implements SongCatalogService {
     private final ITunesClient iTunesClient;
 
     @Override
-    public List<SongInfo> search(String query, int limit) {
+    public List<SongSearchResponse> search(String query, int limit) {
         String term = query == null ? "" : query.trim();
         if (term.length() < MIN_QUERY_LENGTH || limit < 1) {
             return List.of();
@@ -36,6 +39,7 @@ public class SongCatalogServiceImpl implements SongCatalogService {
         return iTunesClient.search(term).stream()
                 .limit(limit)
                 .map(SongCatalogServiceImpl::toSongInfo)
+                .map(SongMapper::fromSongInfoToSongSearchResponse)
                 .toList();
     }
 
@@ -46,6 +50,12 @@ public class SongCatalogServiceImpl implements SongCatalogService {
         }
         return iTunesClient.lookup(Long.parseLong(externalId))
                 .map(SongCatalogServiceImpl::toSongInfo);
+    }
+
+    @Override
+    public SongInfo findSongByIdOrThrow(String externalId) {
+        return findSongByIdOrNull(externalId).orElseThrow(() -> new SongNotFoundException(externalId));
+
     }
 
     private static SongInfo toSongInfo(ItunesTrack track) {

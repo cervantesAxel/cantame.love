@@ -1,0 +1,18 @@
+package com.corazonmio.cantame.domain.serenata.song.dto.mapper;
+
+import com.corazonmio.cantame.domain.serenata.song.record.SongInfo;
+import com.corazonmio.cantame.domain.serenata.song.record.SongSearchResponse;
+
+public class SongMapper {
+    private SongMapper() {}
+
+    public static SongSearchResponse fromSongInfoToSongSearchResponse(SongInfo song) {
+        return new SongSearchResponse(
+            song.provider(),
+            song.externalId(),
+            song.title(),
+            song.artist(),
+            song.previewUrl()
+        );
+    }
+}

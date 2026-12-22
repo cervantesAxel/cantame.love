@@ -2,6 +2,7 @@ package com.corazonmio.cantame.domain.serenata.dedication;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.data.domain.PageRequest;
@@ -24,6 +25,8 @@ import com.corazonmio.cantame.domain.serenata.serenade.entity.Serenade;
 import com.corazonmio.cantame.domain.serenata.serenade.enums.SerenadeStatus;
 import com.corazonmio.cantame.domain.serenata.serenade.exception.MySerenadeNotFoundException;
 import com.corazonmio.cantame.domain.serenata.serenade.exception.SerenadeNotFoundException;
+import com.corazonmio.cantame.domain.serenata.song.SongCatalogService;
+import com.corazonmio.cantame.domain.serenata.song.record.SongInfo;
 import com.corazonmio.cantame.shared.pagination.CursorCodec;
 import com.corazonmio.cantame.shared.pagination.Paginated;
 import com.corazonmio.cantame.shared.pagination.Paginator;
@@ -41,6 +44,7 @@ public class DedicationServiceImpl implements DedicationService {
     private final SeasonRepository seasonRepository;
     private final CursorCodec cursorCodec;
     private final Paginator paginator;
+    private final SongCatalogService songCatalogService;
 
     @Override
     @Transactional
@@ -52,14 +56,16 @@ public class DedicationServiceImpl implements DedicationService {
             throw new SerenadeNotReceivingException();
         }
 
-        SongRef song = new SongRef(
+        SongInfo song = songCatalogService.findSongByIdOrThrow(request.externalId());
+
+        SongRef songRef = new SongRef(
                 request.provider(),
                 request.externalId().trim(),
-                request.title().trim(),
-                request.artist().trim(),
-                blankToNull(request.thumbnailUrl()));
+                song.title().trim(),
+                song.artist().trim(),
+                blankToNull(song.previewUrl()));
         Dedication dedication = dedicationRepository.save(
-                new Dedication(serenade, song, blankToNull(request.fromName()), blankToNull(request.message())));
+                new Dedication(serenade, songRef, blankToNull(request.fromName()), blankToNull(request.message())));
         return DedicationMapper.toResponse(dedication);
     }
 
