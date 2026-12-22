@@ -1,10 +1,14 @@
 package com.corazonmio.cantame.domain.serenata.serenade;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,6 +25,10 @@ import com.corazonmio.cantame.domain.serenata.serenade.exception.SerenadeAlready
 import com.corazonmio.cantame.domain.serenata.serenade.exception.SerenadeCreationClosedException;
 import com.corazonmio.cantame.domain.serenata.serenade.exception.SerenadeNotFoundException;
 
+import com.corazonmio.cantame.shared.pagination.Paginated;
+import com.corazonmio.cantame.shared.pagination.Paginator;
+import com.corazonmio.cantame.shared.pagination.dto.OffsetQuery;
+
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -34,6 +42,7 @@ public class SerenadeServiceImpl implements SerenadeService {
     private final UserService userService;
     private final SlugGenerator slugGenerator;
     private final SerenadeMapper serenadeMapper;
+    private final Paginator paginator;
 
     @Override
     @Transactional
@@ -54,7 +63,6 @@ public class SerenadeServiceImpl implements SerenadeService {
         try {
             serenade = serenadeRepository.saveAndFlush(serenade);
         } catch (DataIntegrityViolationException e) {
-            // Two requests raced past the exists check; the unique (user, season) constraint decided
             throw new SerenadeAlreadyExistsException();
         }
         return serenadeMapper.toResponse(serenade, now);
@@ -76,6 +84,18 @@ public class SerenadeServiceImpl implements SerenadeService {
         Instant now = Instant.now();
         return serenadeRepository.findFirstByUser_UserIdOrderByCreatedAtDesc(userId)
                 .map(serenade -> serenadeMapper.toResponse(serenade, now));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Paginated<List<SerenadeResponse>> findAllMine(UUID userId, OffsetQuery query) {
+        Instant now = Instant.now();
+        Pageable pageable = PageRequest.of(query.page() - 1, query.limit(),
+                Sort.by(Sort.Order.desc("createdAt"), Sort.Order.desc("serenadeId")));
+        return paginator.offset(
+                serenadeRepository.findByUser_UserId(userId, pageable),
+                query.page(), query.limit(),
+                serenade -> serenadeMapper.toResponse(serenade, now));
     }
 
     @Override

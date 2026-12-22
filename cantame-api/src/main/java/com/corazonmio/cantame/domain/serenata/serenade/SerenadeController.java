@@ -1,5 +1,7 @@
 package com.corazonmio.cantame.domain.serenata.serenade;
 
+import java.util.List;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -13,6 +15,10 @@ import com.corazonmio.cantame.domain.identityaccess.security.AuthContext;
 import com.corazonmio.cantame.domain.serenata.serenade.dto.response.PublicSerenadeResponse;
 import com.corazonmio.cantame.domain.serenata.serenade.dto.response.SerenadeResponse;
 
+import com.corazonmio.cantame.shared.pagination.Paginated;
+import com.corazonmio.cantame.shared.pagination.dto.OffsetQuery;
+
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 @RestController
@@ -36,6 +42,13 @@ public class SerenadeController {
     @GetMapping("/me/last")
     public SerenadeResponse findLastMine(@AuthenticationPrincipal AuthContext auth) {
         return serenadeService.findLastMine(auth.userId()).orElse(null);
+    }
+
+    @GetMapping("/me/history")
+    public Paginated<List<SerenadeResponse>> findAllMine(
+            @AuthenticationPrincipal AuthContext auth,
+            @Valid OffsetQuery query) {
+        return serenadeService.findAllMine(auth.userId(), query);
     }
 
     @GetMapping("/{slug}")
