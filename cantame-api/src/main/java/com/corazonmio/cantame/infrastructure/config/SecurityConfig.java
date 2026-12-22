@@ -28,13 +28,15 @@ public class SecurityConfig {
             AuthJwtConverter jwtConverter,
             RestAuthenticationEntryPoint entryPoint,
             OAuthFailureHandler oAuthFailureHandler,
-            OAuthSuccessHandler oAuthSuccessHandler    
+            OAuthSuccessHandler oAuthSuccessHandler,
+            PublicEndpoints publicEndpoints
         ) throws Exception {
         return http
             .cors(Customizer.withDefaults())
             .csrf(csrf -> csrf.disable())
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/v1/auth/**", "/oauth2/**", "/login/oauth2/**").permitAll()
+                .requestMatchers(publicEndpoints).permitAll()
                 .anyRequest().authenticated())
             .oauth2ResourceServer(oauth -> oauth
                 .bearerTokenResolver(tokenResolver)

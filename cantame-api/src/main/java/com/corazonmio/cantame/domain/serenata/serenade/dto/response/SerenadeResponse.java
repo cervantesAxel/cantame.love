@@ -1,0 +1,20 @@
+package com.corazonmio.cantame.domain.serenata.serenade.dto.response;
+
+import java.time.Instant;
+import java.util.UUID;
+
+import com.corazonmio.cantame.domain.serenata.season.dto.response.SeasonResponse;
+import com.corazonmio.cantame.domain.serenata.serenade.enums.SerenadeStatus;
+
+/* What the owner sees about their own serenade */
+public record SerenadeResponse(
+    UUID id,
+    String slug,
+    String url,
+    String title,
+    String description,
+    SerenadeStatus status,
+    SeasonResponse season,
+    Instant createdAt,
+    Instant closedAt
+) {}

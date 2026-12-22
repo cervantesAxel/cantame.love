@@ -63,4 +63,9 @@ public class Dedication {
         this.fromName = fromName;
         this.message = message;
     }
+
+    /* The only field that changes after creation */
+    public void changeStatus(DedicationStatus status) {
+        this.dedicationStatus = status;
+    }
 }

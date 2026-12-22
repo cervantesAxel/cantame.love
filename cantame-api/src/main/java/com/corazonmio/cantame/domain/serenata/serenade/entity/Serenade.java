@@ -62,4 +62,21 @@ public class Serenade {
 
     @Column(name = "closed_at", nullable = true)
     private Instant closedAt;
+
+    public Serenade(User user, Season season, String slug) {
+        this.user = user;
+        this.season = season;
+        this.slug = slug;
+    }
+
+    /* The stored status is only flipped by the opening job, so the real phase is also derived from the season dates */
+    public SerenadeStatus statusAt(Instant now) {
+        if (serenadeStatus == SerenadeStatus.CLOSED || !now.isBefore(season.getOpensAt())) {
+            return SerenadeStatus.CLOSED;
+        }
+        if (!now.isBefore(season.getReceivingEndsAt())) {
+            return SerenadeStatus.PREPARING;
+        }
+        return SerenadeStatus.RECEIVING;
+    }
 }

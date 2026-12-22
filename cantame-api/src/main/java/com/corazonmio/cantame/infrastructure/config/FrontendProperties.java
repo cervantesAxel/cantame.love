@@ -15,4 +15,8 @@ public record FrontendProperties(
         @DefaultValue("/signup") String signupPath,
         @DefaultValue("/login") String errorPath,
         @DefaultValue("/serenata/{slug}") @Pattern(regexp = ".*\\{slug}.*") String serenadePath) {
+
+    public String serenadeUrl(String slug) {
+        return baseUrl + serenadePath.replace("{slug}", slug);
+    }
 }
