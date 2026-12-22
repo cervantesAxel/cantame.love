@@ -19,13 +19,18 @@ import jakarta.servlet.http.HttpServletRequest;
 @Component
 public class PublicEndpoints implements RequestMatcher {
 
-    private final RequestMatcher delegate = new OrRequestMatcher(
-            pathPattern(HttpMethod.GET, "/api/v1/seasons/current"),
-            new AndRequestMatcher(
+    // "me" belongs to the logged-in owner under any sub-path, even though it looks like a slug
+    private static final RequestMatcher NOT_ME = new NegatedRequestMatcher(new OrRequestMatcher(
+            pathPattern("/api/v1/serenades/me"),
+            pathPattern("/api/v1/serenades/me/**")));
+
+    private final RequestMatcher delegate = new AndRequestMatcher(
+            NOT_ME,
+            new OrRequestMatcher(
+                    pathPattern(HttpMethod.GET, "/api/v1/seasons/current"),
                     pathPattern(HttpMethod.GET, "/api/v1/serenades/*"),
-                    new NegatedRequestMatcher(pathPattern("/api/v1/serenades/me"))),
-            pathPattern(HttpMethod.GET, "/api/v1/serenades/*/dedications"),
-            pathPattern(HttpMethod.POST, "/api/v1/serenades/*/dedications"));
+                    pathPattern(HttpMethod.GET, "/api/v1/serenades/*/dedications"),
+                    pathPattern(HttpMethod.POST, "/api/v1/serenades/*/dedications")));
 
     @Override
     public boolean matches(HttpServletRequest request) {

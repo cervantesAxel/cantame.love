@@ -44,6 +44,13 @@ public class DedicationController {
         return dedicationService.findBySerenade(slug, query);
     }
 
+    @GetMapping("/serenades/me/dedications")
+    public Paginated<List<DedicationResponse>> findMine(
+            @AuthenticationPrincipal AuthContext auth,
+            @Valid CursorQuery query) {
+        return dedicationService.findMine(auth.userId(), query);
+    }
+
     @PatchMapping("/dedications/{dedicationId}/visibility")
     public DedicationResponse updateVisibility(
             @AuthenticationPrincipal AuthContext auth,

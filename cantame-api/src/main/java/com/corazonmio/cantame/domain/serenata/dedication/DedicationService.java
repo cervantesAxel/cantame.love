@@ -14,5 +14,8 @@ public interface DedicationService {
 
     /* Visible dedications of an opened serenade, oldest first */
     Paginated<List<DedicationResponse>> findBySerenade(String slug, CursorQuery query);
+    /* Every dedication (visible and hidden) of the user's serenade for the current season, once opened */
+    Paginated<List<DedicationResponse>> findMine(UUID userId, CursorQuery query);
+
     DedicationResponse updateVisibility(UUID userId, UUID dedicationId, DedicationStatus status);
 }

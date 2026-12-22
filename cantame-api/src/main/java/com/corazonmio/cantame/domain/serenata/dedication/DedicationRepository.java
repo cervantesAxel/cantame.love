@@ -30,6 +30,25 @@ public interface DedicationRepository extends JpaRepository<Dedication, UUID> {
             @Param("status") DedicationStatus status,
             Pageable window);
 
+    /* Owner view: every status, same ordering */
+    @Query("""
+            select d from Dedication d
+            where d.serenade.serenadeId = :serenadeId
+            order by d.createdAt asc, d.dedicationId asc
+            """)
+    List<Dedication> findAllFirstPage(@Param("serenadeId") UUID serenadeId, Pageable window);
+
+    @Query("""
+            select d from Dedication d
+            where d.serenade.serenadeId = :serenadeId
+              and (d.createdAt > :at or (d.createdAt = :at and d.dedicationId > :id))
+            order by d.createdAt asc, d.dedicationId asc
+            """)
+    List<Dedication> findAllPageAfter(@Param("serenadeId") UUID serenadeId,
+            @Param("at") Instant at,
+            @Param("id") UUID id,
+            Pageable window);
+
     @Query("""
             select d from Dedication d
             where d.serenade.serenadeId = :serenadeId
