@@ -9,4 +9,6 @@ import com.corazonmio.cantame.domain.serenata.season.entity.Season;
 public interface SeasonRepository extends JpaRepository<Season, UUID> {
     Optional<Season> findFirstByStartsAtLessThanEqualOrderByStartsAtDesc(Instant now);
     Optional<Season> findFirstByStartsAtAfterOrderByStartsAtAsc(Instant now);
+    Optional<Season> findFirstByOpensAtLessThanEqualOrderByOpensAtDesc(Instant now);
+    Optional<Season> findFirstByOpensAtAfterOrderByOpensAtAsc(Instant now);
 }

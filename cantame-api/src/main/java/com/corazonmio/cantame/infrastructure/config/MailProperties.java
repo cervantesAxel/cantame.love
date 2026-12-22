@@ -21,7 +21,8 @@ public record MailProperties(
         @DefaultValue("25") @Min(1) int batchSize,
         @DefaultValue("600ms") Duration sendSpacing,
         @DefaultValue("3") @Min(1) int maxAttempts,
-        @DefaultValue("5m") Duration retryBackoff) {
+        @DefaultValue("5m") Duration retryBackoff,
+        @DefaultValue("7d") Duration catchUpWindow) {
 
     public MailProperties {
         if (enabled && (from == null || from.isBlank())) {
