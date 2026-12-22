@@ -2,6 +2,7 @@ import { PartyPopper } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import useInvalidateAt from "@/hooks/use-invalidate-at";
 import { queryKeys } from "@/lib/query-keys";
+import { serenadeTitle } from "@/lib/serenade-title";
 import { formatDateTime } from "@/lib/time";
 import type { Serenade } from "@/types/serenade";
 import { Countdown } from "./countdown";
@@ -26,7 +27,7 @@ function OwnerPanel({ serenade, displayName }: { serenade: Serenade; displayName
       </div>
 
       <h2 className="mt-4 font-display text-3xl font-bold text-ink-900 sm:text-4xl">
-        {serenade.title ?? t("dashboard.defaultTitle", { name: displayName.split(" ")[0] })}
+        {serenadeTitle(serenade.title, displayName, t)}
       </h2>
 
       {status === "RECEIVING" && (

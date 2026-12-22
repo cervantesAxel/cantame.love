@@ -106,7 +106,6 @@
   },
   "dashboard": {
     "opensOn": "Se abre el {{date}}",
-    "defaultTitle": "La serenata de {{name}}",
     "create": {
       "title": "Crea tu serenata",
       "text": "Te daremos un enlace personal para que quien quieras te dedique canciones.",
@@ -148,7 +147,8 @@
     "page": "Página {{page}} de {{total}}"
   },
   "serenade": {
-    "untitled": "Serenata sin título",
+    "defaultTitle": "Serenata de {{name}}",
+    "yours": "Tu serenata",
     "status": { "RECEIVING": "Recibiendo", "PREPARING": "Cocinándose", "CLOSED": "Abierta" },
     "share": {
       "copy": "Copiar enlace",

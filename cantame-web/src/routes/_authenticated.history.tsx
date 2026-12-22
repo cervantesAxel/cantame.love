@@ -7,6 +7,7 @@ import { PageShell } from "@/components/layout/page-shell";
 import { SerenadeSummary } from "@/components/serenade/serenade-summary";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import useMe from "@/hooks/queries/use-me";
 import useSerenadeHistory from "@/hooks/queries/use-serenade-history";
 import { describeError } from "@/lib/error-message";
 
@@ -20,6 +21,7 @@ function History() {
   const { page } = Route.useSearch();
   const navigate = Route.useNavigate();
   const history = useSerenadeHistory(page);
+  const { data: user } = useMe();
 
   return (
     <PageShell className="max-w-3xl">
@@ -46,7 +48,7 @@ function History() {
           <>
             <ul className="space-y-4">
               {history.data.items.map((serenade) => (
-                <SerenadeSummary key={serenade.id} serenade={serenade} />
+                <SerenadeSummary key={serenade.id} serenade={serenade} displayName={user?.displayName ?? ""} />
               ))}
             </ul>
 

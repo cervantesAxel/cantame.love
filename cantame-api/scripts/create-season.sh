@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
-# Creates a season. Run it from anywhere; it needs the same database configuration as the API
-# (config/application.properties or environment variables).
+# Creates the season of the year: it starts the moment you run this and opens on the next 14 of February.
 #
-#   SEASON_SLUG=san-valentin-2027 \
-#   SEASON_STARTS_AT=2027-01-10T00:00:00-06:00 \
-#   SEASON_RECEIVING_ENDS_AT=2027-02-13T00:00:00-06:00 \
-#   SEASON_OPENS_AT=2027-02-14T00:00:00-06:00 \
+# What it creates is configured in src/main/resources/application-cli.properties (name, day, time, time zone and
+# how long before the opening dedications stop). It needs the same database configuration as the API
+# (config/application.properties or environment variables). Running it twice changes nothing.
+#
 #   scripts/create-season.sh            # development, through Maven
 #   scripts/create-season.sh --prod     # runs the built jar (./mvnw package first)
+#
+# With --prod the properties are read from the jar: to change them without rebuilding, put the same lines in
+# config/application-cli.properties next to the jar, or use APP_CLI_SEASON_* environment variables.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
