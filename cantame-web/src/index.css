@@ -1,0 +1,111 @@
+@import "tailwindcss";
+@import "@fontsource-variable/playfair-display";
+@import "@fontsource-variable/dm-sans";
+
+/* Palette sampled from the corazonmio.love pages: warm cream paper, ink violet, rose accents,
+   and the lilac-to-peach-to-plum gradient of the album art. */
+@theme {
+  --font-display: "Playfair Display Variable", Georgia, "Times New Roman", serif;
+  --font-sans: "DM Sans Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --color-cream: #fffaf9;
+  --color-cream-50: #fffefd;
+  --color-blush-100: #fff0f2;
+  --color-blush-200: #ffe7ea;
+  --color-blush-300: #ffd0d9;
+  --color-rose-300: #f6b2c2;
+  --color-rose-400: #f58aa4;
+  --color-rose-500: #f37b98;
+  --color-rose-600: #e95c7c;
+  --color-rose-700: #d2456a;
+  --color-ink-900: #1f1830;
+  --color-ink-800: #2e263b;
+  --color-ink-700: #271f35;
+  --color-ink-500: #6b6478;
+  --color-ink-400: #8d8799;
+  --color-ink-200: #e9e4ec;
+  --color-lilac: #c996c0;
+  --color-peach: #e2a29e;
+  --color-plum: #6b4a7d;
+
+  --shadow-card: 0 30px 80px -30px rgb(233 92 124 / 0.45);
+  --shadow-soft: 0 12px 40px -16px rgb(39 31 53 / 0.18);
+
+  --animate-drift: drift 9s ease-in-out infinite alternate;
+  --animate-rise: rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-pulse-ring: pulse-ring 1.8s ease-out infinite;
+}
+
+@keyframes drift {
+  from {
+    transform: translate3d(0, 0, 0) rotate(var(--r, 0deg));
+  }
+  to {
+    transform: translate3d(8px, -16px, 0) rotate(calc(var(--r, 0deg) + 14deg));
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgb(233 92 124 / 0.4);
+  }
+  100% {
+    box-shadow: 0 0 0 14px rgb(233 92 124 / 0);
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    background: var(--color-cream);
+    color: var(--color-ink-700);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  ::selection {
+    background: var(--color-blush-300);
+  }
+
+  :focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--color-rose-500) 55%, transparent);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

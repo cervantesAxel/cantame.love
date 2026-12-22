@@ -3,6 +3,7 @@ package com.corazonmio.cantame.infrastructure.config;
 import java.util.List;
 
 import org.springframework.context.annotation.Bean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -19,6 +20,7 @@ import com.corazonmio.cantame.domain.identityaccess.token.TokenService;
 import com.corazonmio.cantame.infrastructure.http.RestAuthenticationEntryPoint;
 
 @Configuration
+@ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
 public class SecurityConfig {
 
     @Bean

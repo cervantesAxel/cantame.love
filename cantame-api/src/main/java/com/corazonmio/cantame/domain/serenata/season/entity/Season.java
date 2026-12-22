@@ -34,4 +34,11 @@ public class Season {
 
     @Column(name = "opens_at", nullable = false)
     private Instant opensAt;
+
+    public Season(String slug, Instant startsAt, Instant receivingEndsAt, Instant opensAt) {
+        this.slug = slug;
+        this.startsAt = startsAt;
+        this.receivingEndsAt = receivingEndsAt;
+        this.opensAt = opensAt;
+    }
 }

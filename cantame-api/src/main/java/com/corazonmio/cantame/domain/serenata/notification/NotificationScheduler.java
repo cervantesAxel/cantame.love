@@ -7,6 +7,7 @@ import java.util.concurrent.ScheduledFuture;
 
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.annotation.Profile;
 import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.TaskScheduler;
 import org.springframework.stereotype.Service;
@@ -27,6 +28,8 @@ import lombok.extern.slf4j.Slf4j;
  */
 @Slf4j
 @Service
+// Not in the command line scripts: they must not queue notifications or send mail
+@Profile("!cli")
 public class NotificationScheduler {
 
     // The database decides whether a season has opened (opens_at <= now()); this keeps a small clock difference

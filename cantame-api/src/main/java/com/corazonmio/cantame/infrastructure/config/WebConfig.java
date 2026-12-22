@@ -1,6 +1,7 @@
 package com.corazonmio.cantame.infrastructure.config;
 import java.time.Duration;
 
+import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.web.method.HandlerTypePredicate;
@@ -13,6 +14,7 @@ import com.corazonmio.cantame.infrastructure.http.RateLimitInterceptor;
 import lombok.RequiredArgsConstructor;
 
 @Configuration
+@ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
 @RequiredArgsConstructor
 public class WebConfig implements WebMvcConfigurer {
     private final RateLimitProperties rateLimit;
