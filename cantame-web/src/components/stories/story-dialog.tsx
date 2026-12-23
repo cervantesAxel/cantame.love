@@ -162,9 +162,11 @@ function StoryDialog({ open, onOpenChange, ownerName, selected, dedications, ope
             </div>
           )}
 
-          {/* The picture that gets exported, at its real size, outside the screen */}
+          {/* The picture that gets exported, at its real size. The holder is 0×0 and clips it: the dialog is centred
+              with a translate, which makes it the containing block of anything fixed inside, so a 1920px picture
+              left "outside the screen" still stretched the dialog downwards with empty scroll */}
           {kinds.length > 0 && (
-            <div aria-hidden className="pointer-events-none fixed top-0 left-[-10000px]">
+            <div aria-hidden className="pointer-events-none absolute top-0 left-0 size-0 overflow-hidden">
               <Story ref={exportRef} {...storyProps} />
             </div>
           )}
