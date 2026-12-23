@@ -2,7 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Heart, Send } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { z } from "zod";
 import { SongPicker } from "@/components/song/song-picker";
@@ -125,6 +125,14 @@ function DedicateForm({ slug, ownerName }: { slug: string; ownerName: string }) 
         {t("dedicate.submit")}
       </Button>
       {!song && <p className="-mt-4 text-sm text-ink-soft">{t("dedicate.pickFirst")}</p>}
+      <p className="text-xs text-ink-soft">
+        {/* A plain link in a new tab: the person must not lose the message they are writing */}
+        <Trans
+          i18nKey="dedicate.privacy"
+          values={{ owner: ownerName }}
+          components={{ link: <a href="/privacidad" target="_blank" rel="noopener" className="font-semibold text-rose underline underline-offset-2" /> }}
+        />
+      </p>
     </form>
   );
 }

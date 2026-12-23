@@ -23,7 +23,8 @@
   "footer": {
     "madeWith": "Hecho con",
     "love": "amor",
-    "backToHeart": "Volver a Corazón Mío"
+    "backToHeart": "Volver a Corazón Mío",
+    "privacy": "Aviso de privacidad"
   },
   "notFound": {
     "title": "Aquí no hay nada",
@@ -77,7 +78,7 @@
     "title": "Entra para crear tu serenata",
     "text": "Usamos tu cuenta de Google solo para saber quién eres. Nunca publicamos nada.",
     "google": "Continuar con Google",
-    "privacy": "Al continuar aceptas que usemos tu nombre y correo para tu serenata.",
+    "privacy": "Al continuar aceptas que usemos tu nombre y correo para tu serenata. Lee el <link>aviso de privacidad</link>.",
     "errors": {
       "email_not_verified": "Tu cuenta de Google no tiene el correo verificado. Verifícalo e inténtalo de nuevo.",
       "login_rejected": "No pudimos validar tu inicio de sesión. Inténtalo de nuevo.",
@@ -246,7 +247,8 @@
       "title": "¡Dedicatoria enviada!",
       "text": "“{{title}}” quedó guardada para {{owner}}. La verá el día de la serenata.",
       "another": "Dedicar otra canción"
-    }
+    },
+    "privacy": "Tu nombre y tu mensaje (si los escribes) los verá {{owner}}. <link>Aviso de privacidad</link>"
   },
   "dedication": {
     "from": "De {{name}}",
@@ -386,6 +388,115 @@
       "accent": "una canción",
       "cta": "Entra a mi serenata",
       "opens": "Se abre el {{date}}"
+    }
+  },
+  "privacy": {
+    "eyebrow": "Tus datos",
+    "title": "Aviso de privacidad",
+    "updated": "Última actualización: 23 de diciembre de 2026",
+    "intro": "En Cántame cuidamos tus datos y las canciones que te dedican. Aquí te explicamos, sin letra chiquita, qué guardamos, para qué lo usamos y cómo puedes pedirnos que lo borremos.",
+    "contact": {
+      "lead": "Para ejercer tus derechos o resolver cualquier duda, escríbenos a",
+      "fallback": "Para ejercer tus derechos o resolver cualquier duda, escríbenos desde"
+    },
+    "sections": {
+      "who": {
+        "title": "Quién es el responsable",
+        "paragraphs": [
+          "Cántame es una temporada de Corazón Mío (corazonmio.love), responsable del tratamiento de tus datos personales."
+        ]
+      },
+      "data": {
+        "title": "Qué datos guardamos",
+        "groups": [
+          {
+            "heading": "Si creas una serenata (con tu cuenta de Google)",
+            "items": [
+              "Tu nombre y tu correo electrónico, que Google nos comparte cuando inicias sesión.",
+              "El identificador de tu cuenta de Google, para reconocerte la próxima vez. No recibimos tu contraseña ni guardamos tu foto.",
+              "La zona horaria de tu dispositivo.",
+              "Tu serenata (su enlace, su título y descripción, y la temporada a la que pertenece) y las dedicatorias que recibas."
+            ]
+          },
+          {
+            "heading": "Si le dedicas una canción a alguien (sin cuenta)",
+            "items": [
+              "La canción que elegiste.",
+              "Tu nombre y tu mensaje, solo si decides escribirlos: ambos son opcionales.",
+              "No te pedimos correo ni cuenta, y no guardamos tu dirección IP junto con tu dedicatoria en nuestra base de datos."
+            ]
+          },
+          {
+            "heading": "Datos técnicos",
+            "items": [
+              "De tu sesión guardamos solo una huella cifrada (hash) del token de sesión, no el token en sí.",
+              "Tu dirección IP se usa un momento, en la memoria del servidor, para frenar abusos (por ejemplo, demasiadas búsquedas seguidas). No la guardamos en la base de datos, aunque el servidor web puede conservarla en sus registros técnicos de seguridad."
+            ]
+          }
+        ]
+      },
+      "purpose": {
+        "title": "Para qué los usamos",
+        "items": [
+          "Crear tu serenata y recibir las dedicatorias.",
+          "Iniciar tu sesión y mantenerla abierta.",
+          "Mostrarte las canciones el día de la serenata, y avisarte por correo una sola vez cuando tu serenata abra. Ese correo lleva tu nombre y el enlace a tu serenata.",
+          "Evitar abusos y mantener el servicio funcionando."
+        ],
+        "closing": [
+          "No vendemos tus datos ni los usamos para publicidad."
+        ]
+      },
+      "visibility": {
+        "title": "Quién ve qué",
+        "items": [
+          "Mientras tu serenata está sellada, tú solo ves cuántas dedicatorias llegaron. Las canciones y los mensajes se abren al mismo tiempo, el día de la serenata.",
+          "Cuando abre, tú decides qué dedicatorias se muestran en tu página y cuáles guardas solo para ti. Lo que muestres lo puede ver cualquier persona con tu enlace, incluidos el nombre y el mensaje que haya escrito quien dedicó.",
+          "Si dejas el nombre vacío al dedicar, para quien recibe tu dedicatoria eres anónimo.",
+          "Quien administra el servicio puede acceder a los datos únicamente para operarlo y darte soporte."
+        ]
+      },
+      "third": {
+        "title": "Con quién interactúan tus datos",
+        "items": [
+          "Google: para iniciar sesión. Su tratamiento de tus datos se rige por su propio aviso de privacidad.",
+          "Apple (iTunes): para buscar canciones. Nuestro servidor le envía solo el texto que buscas, sin tu nombre ni tu IP. Las portadas y los fragmentos de audio de 30 segundos se cargan directamente desde los servidores de Apple, que pueden ver tu dirección IP al hacerlo.",
+          "Nuestro servidor: aloja la aplicación y la base de datos, y envía los correos."
+        ],
+        "closing": [
+          "No transferimos tus datos a nadie más, salvo que una autoridad competente nos lo exija."
+        ]
+      },
+      "cookies": {
+        "title": "Cookies",
+        "paragraphs": [
+          "Usamos únicamente las cookies necesarias para mantener tu sesión iniciada; sin ellas no podrías entrar a tu serenata. No usamos cookies de publicidad ni de analítica, ni herramientas de seguimiento."
+        ]
+      },
+      "retention": {
+        "title": "Cuánto tiempo los conservamos",
+        "paragraphs": [
+          "Conservamos tus datos mientras tengas tu cuenta y tus serenatas: son tu historial y se guardan de una temporada a otra. Cuando nos pidas borrarlos, eliminamos tu cuenta, tus serenatas y sus dedicatorias."
+        ]
+      },
+      "security": {
+        "title": "Cómo los protegemos",
+        "paragraphs": [
+          "La conexión con Cántame va cifrada (HTTPS), tu sesión viaja en cookies que el navegador no deja leer a otros scripts, y de tus tokens de sesión solo guardamos huellas cifradas. Ningún sistema es infalible, pero cuidamos el acceso a los datos y lo limitamos a lo necesario."
+        ]
+      },
+      "rights": {
+        "title": "Tus derechos",
+        "paragraphs": [
+          "Puedes acceder a tus datos, corregirlos, pedir que los eliminemos u oponerte a que los usemos (los llamados derechos ARCO), y revocar el consentimiento que nos diste, cuando quieras. Responderemos en el plazo que marca la ley."
+        ]
+      },
+      "changes": {
+        "title": "Cambios a este aviso",
+        "paragraphs": [
+          "Si este aviso cambia, publicaremos aquí la nueva versión con su fecha de actualización."
+        ]
+      }
     }
   }
 }

@@ -1,5 +1,5 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
-import { useTranslation } from "react-i18next";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
+import { Trans, useTranslation } from "react-i18next";
 import { z } from "zod";
 import { GoogleButton } from "@/components/auth/google-button";
 import { PageShell } from "@/components/layout/page-shell";
@@ -40,7 +40,12 @@ function Login() {
         )}
 
         <GoogleButton className="mt-8 w-full" onBeforeLeave={() => rememberRedirect(destination)} />
-        <p className="mt-5 text-xs text-ink-soft">{t("login.privacy")}</p>
+        <p className="mt-5 text-xs text-ink-soft">
+          <Trans
+            i18nKey="login.privacy"
+            components={{ link: <Link to="/privacidad" className="font-semibold text-rose underline underline-offset-2" /> }}
+          />
+        </p>
       </div>
     </PageShell>
   );
