@@ -29,11 +29,15 @@ function HistoryDetail({ serenade, displayName, isCurrent }: { serenade: Serenad
           </p>
         </div>
 
-        {isCurrent && (
-          <Button asChild variant="peach">
+        <Button asChild variant="peach">
+          {isCurrent ? (
             <Link to="/dashboard">{t("history.view")}</Link>
-          </Button>
-        )}
+          ) : (
+            <Link to="/serenata/$slug" params={{ slug: serenade.slug }}>
+              {t("history.viewPast")}
+            </Link>
+          )}
+        </Button>
       </div>
     </section>
     </>

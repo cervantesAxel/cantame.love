@@ -40,7 +40,7 @@ function Shelf({
             aria-label={t("history.openYear", { year })}
             onClick={() => onSelect(serenade.id)}
             className={cn(
-              "group relative flex w-[min(100%,26rem)] items-end rounded-2xl p-2 outline-none transition focus-visible:ring-4 focus-visible:ring-rose/40",
+              "group relative flex w-[min(100%,26rem)] cursor-pointer items-end rounded-2xl p-2 outline-none transition focus-visible:ring-4 focus-visible:ring-rose/40",
               serenades.length > 1 && (selected ? "bg-white/70 ring-2 ring-peach" : "hover:bg-white/50"),
             )}
           >

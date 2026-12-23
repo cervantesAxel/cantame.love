@@ -179,7 +179,8 @@
     "opened_other": "{{count}} discos",
     "dates": "Creada el {{created}}, se abre el {{opens}}.",
     "datesOpened": "Creada el {{created}}, se abrió el {{opens}}.",
-    "view": "Ver mi serenata"
+    "view": "Ver mi serenata",
+    "viewPast": "Ver esta serenata"
   },
   "serenade": {
     "defaultTitle": "Serenata de {{name}}",

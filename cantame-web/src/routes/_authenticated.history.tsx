@@ -12,6 +12,7 @@ import useCurrentSeason from "@/hooks/queries/use-current-season";
 import useMe from "@/hooks/queries/use-me";
 import useSerenadeHistory from "@/hooks/queries/use-serenade-history";
 import { describeError } from "@/lib/error-message";
+import type { Serenade } from "@/types/serenade";
 
 export const Route = createFileRoute("/_authenticated/history")({
   validateSearch: z.object({ page: z.number().int().min(1).catch(1).default(1) }),
@@ -34,6 +35,12 @@ function History() {
     null,
   );
   const selected = items.find((s) => s.id === pickedId) ?? newest;
+
+  /** A disc opens its serenade: the current season in the panel, a past one on its public page */
+  function open(serenade: Serenade) {
+    if (serenade.season.seasonId === season?.seasonId) void navigate({ to: "/dashboard" });
+    else void navigate({ to: "/serenata/$slug", params: { slug: serenade.slug } });
+  }
 
   return (
     <>
@@ -66,7 +73,12 @@ function History() {
                 {t("history.empty.text")}
               </Notice>
             ) : (
-              <Shelf serenades={items} selectedId={selected?.id ?? ""} onSelect={setPickedId} />
+              // The first click on a disc shows its data below; clicking the one that is already shown opens it
+              <Shelf
+                serenades={items}
+                selectedId={selected?.id ?? ""}
+                onSelect={(id) => (selected && id === selected.id ? open(selected) : setPickedId(id))}
+              />
             )}
           </div>
 
