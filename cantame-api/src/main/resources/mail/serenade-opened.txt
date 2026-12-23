@@ -1,7 +1,12 @@
-Hola {{name}},
+{{name}}, tu serenata ya abrió
 
-Tu serenata ya se abrió. Entra para escuchar todas las canciones que te dedicaron:
+{{summary}}
 
+Escuchar mi serenata:
 {{serenadeUrl}}
 
-Cántame
+Escúchala con calma. Por ahora solo tú puedes verla. Cuando termines, elige qué dedicatorias mostrar en tu página y cuáles guardar para ti.
+
+--
+Recibes este correo porque creaste una serenata en Cántame.
+corazonmio.love

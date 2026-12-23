@@ -19,4 +19,9 @@ public record FrontendProperties(
     public String serenadeUrl(String slug) {
         return baseUrl + serenadePath.replace("{slug}", slug);
     }
+
+    /* Public file of the front end (emails need absolute URLs for their images) */
+    public String assetUrl(String path) {
+        return baseUrl + path;
+    }
 }
