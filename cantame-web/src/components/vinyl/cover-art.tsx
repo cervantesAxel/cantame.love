@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { artworkAt } from "@/lib/artwork";
 import { cn } from "@/lib/cn";
 import { type CoverVariant, coverVariant } from "@/lib/cover";
 
@@ -70,11 +71,13 @@ type CoverArtProps = {
   src?: string | null;
   /** Needed when the image is going to be drawn into a picture (the Instagram stories) */
   crossOrigin?: "anonymous";
+  /** Pixels per side to ask the music source for: about twice what is drawn, for sharp screens */
+  resolution?: number;
   className?: string;
 };
 
 /** Cover of a song: its real artwork, or one of the illustrations of the design when there is none */
-function CoverArt({ seed, src, className, crossOrigin }: CoverArtProps) {
+function CoverArt({ seed, src, className, crossOrigin, resolution = 300 }: CoverArtProps) {
   const [failed, setFailed] = useState(false);
   const showImage = Boolean(src) && !failed;
 
@@ -82,7 +85,7 @@ function CoverArt({ seed, src, className, crossOrigin }: CoverArtProps) {
     <div className={cn("relative aspect-square shrink-0 overflow-hidden rounded-[14px] bg-blush", className)}>
       {showImage ? (
         <img
-          src={src ?? undefined}
+          src={src ? artworkAt(src, resolution) : undefined}
           alt=""
           loading="lazy"
           referrerPolicy="no-referrer"

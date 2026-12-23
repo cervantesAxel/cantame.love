@@ -32,6 +32,7 @@ function DiscGrid({
               <CoverArt
                 seed={dedication.song.externalId}
                 src={dedication.song.thumbnailUrl ?? undefined}
+                resolution={400}
                 className={cn(
                   "w-full transition motion-reduce:transition-none group-hover:-translate-y-0.5",
                   selected && "ring-[3px] ring-rose ring-offset-2 ring-offset-paper",

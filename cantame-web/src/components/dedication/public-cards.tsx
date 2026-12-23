@@ -48,7 +48,7 @@ function FeaturedCard({ dedication }: CardProps) {
   return (
     <div className="grid h-full items-center gap-6 rounded-[28px] bg-plum p-6 text-mist sm:grid-cols-[0.9fr_1.1fr] sm:p-8">
       <div className="relative flex items-center">
-        <CoverArt seed={song.externalId} src={song.thumbnailUrl ?? undefined} className="relative z-10 w-[68%] shadow-card" />
+        <CoverArt seed={song.externalId} src={song.thumbnailUrl ?? undefined} resolution={600} className="relative z-10 w-[68%] shadow-card" />
         <Vinyl spinning={preview.status === "playing"} className="-ml-[22%] w-[58%]" />
       </div>
       <div>
@@ -88,7 +88,7 @@ function CoverCard({ dedication }: CardProps) {
   const { song } = dedication;
   return (
     <div className="flex h-full flex-col overflow-hidden rounded-[28px] bg-white shadow-soft">
-      <CoverArt seed={song.externalId} src={song.thumbnailUrl ?? undefined} className="aspect-[5/3] w-full rounded-none" />
+      <CoverArt seed={song.externalId} src={song.thumbnailUrl ?? undefined} resolution={600} className="aspect-[5/3] w-full rounded-none" />
       <div className="flex flex-1 flex-col gap-3 p-6">
         <SongLine dedication={dedication} preview={preview} tone="rose" />
         {dedication.message && <p className="text-[0.88rem] leading-relaxed text-ink-soft">{dedication.message}</p>}
@@ -106,7 +106,7 @@ function BubbleCard({ dedication }: CardProps) {
   return (
     <div className="flex h-full flex-col gap-5 rounded-[28px] bg-mist p-6">
       <div className="flex items-center gap-3">
-        <CoverArt seed={song.externalId} src={song.thumbnailUrl ?? undefined} className="size-14 shrink-0" />
+        <CoverArt seed={song.externalId} src={song.thumbnailUrl ?? undefined} resolution={200} className="size-14 shrink-0" />
         <p className="min-w-0 text-[0.85rem] leading-tight">
           <span className="block truncate font-bold text-ink">{song.title}</span>
           <span className="block truncate text-ink-soft">{song.artist}</span>

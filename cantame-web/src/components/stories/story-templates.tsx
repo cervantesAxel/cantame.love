@@ -45,6 +45,7 @@ function Cover({ dedication, size }: { dedication: Dedication; size: keyof typeo
       seed={dedication.song.externalId}
       src={dedication.song.thumbnailUrl ?? undefined}
       crossOrigin="anonymous"
+      resolution={400}
       className={`shrink-0 ${COVER_CLASSES[size]}`}
     />
   );

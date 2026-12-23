@@ -49,7 +49,7 @@ function Player({ dedication, autoPlay, onVisibilityChange, visibilityPending, o
   return (
     <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.1fr] lg:gap-14">
       <div className="relative mx-auto flex w-full max-w-[34rem] items-center">
-        <CoverArt seed={song.externalId} src={song.thumbnailUrl ?? undefined} className="relative z-10 w-[64%] shadow-card" />
+        <CoverArt seed={song.externalId} src={song.thumbnailUrl ?? undefined} resolution={600} className="relative z-10 w-[64%] shadow-card" />
         <Vinyl spinning={playing} className="-ml-[18%] w-[58%]" />
       </div>
 
