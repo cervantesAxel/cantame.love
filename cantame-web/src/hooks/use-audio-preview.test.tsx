@@ -8,6 +8,9 @@ class FakeAudio {
   src = "";
   paused = true;
   onended: (() => void) | null = null;
+  ontimeupdate: (() => void) | null = null;
+  currentTime = 0;
+  duration = 30;
   constructor() {
     FakeAudio.instances.push(this);
   }
@@ -53,6 +56,23 @@ describe("useAudioPreview", () => {
     await waitFor(() => expect(first.result.current.status).toBe("idle"));
     expect(second.result.current.status).toBe("playing");
     expect(FakeAudio.instances[0]?.paused).toBe(true);
+  });
+
+  it("reports how much has played, and starts over when the clip ends", async () => {
+    const { result } = renderHook(() => useAudioPreview("a", async () => "https://x/a.m4a"));
+    await act(() => result.current.toggle());
+    const audio = FakeAudio.instances[0]!;
+
+    act(() => {
+      audio.currentTime = 7.5;
+      audio.ontimeupdate?.();
+    });
+    expect(result.current.progress).toBeCloseTo(0.25);
+    expect(result.current.elapsed).toBe(7.5);
+
+    act(() => audio.onended?.());
+    expect(result.current.progress).toBe(0);
+    expect(result.current.status).toBe("idle");
   });
 
   it("reports an error, not a crash, when the song has no clip", async () => {

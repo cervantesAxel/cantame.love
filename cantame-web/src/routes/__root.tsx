@@ -1,7 +1,6 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { createRootRouteWithContext, Link, Outlet } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { Confetti } from "@/components/brand/confetti";
 import { AppToaster } from "@/components/layout/app-toaster";
 import { Notice } from "@/components/layout/notice";
 import { PageShell } from "@/components/layout/page-shell";
@@ -31,10 +30,9 @@ function NotFound() {
 
 function Root() {
   return (
-    <div className="relative flex min-h-svh flex-col">
-      <Confetti />
+    <div className="relative flex min-h-svh flex-col overflow-x-clip">
       <SiteHeader />
-      <main className="relative z-10 flex-1">
+      <main className="relative z-10 flex flex-1 flex-col">
         <Outlet />
       </main>
       <SiteFooter />

@@ -1,63 +1,85 @@
-import { PartyPopper } from "lucide-react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { StoryDialog } from "@/components/stories/story-dialog";
+import { SealedBox } from "@/components/vinyl/sealed-box";
 import useInvalidateAt from "@/hooks/use-invalidate-at";
+import useNow from "@/hooks/use-now";
 import { queryKeys } from "@/lib/query-keys";
-import { serenadeTitle } from "@/lib/serenade-title";
-import { formatDateTime } from "@/lib/time";
+import { serenadeHeading } from "@/lib/serenade-title";
+import { formatCountdown, formatDate, formatTime } from "@/lib/time";
 import type { Serenade } from "@/types/serenade";
-import { Countdown } from "./countdown";
 import { ShareLink } from "./share-link";
-import { StatusBadge } from "./status-badge";
+import { StoryButton } from "./story-button";
+import { Timeline } from "./timeline";
 
-/** The owner's view of their serenade: the link to share and where it is in its life */
+/** The owner's view while the serenade is still sealed: the link, the box and how long is left */
 function OwnerPanel({ serenade, displayName }: { serenade: Serenade; displayName: string }) {
   const { t } = useTranslation();
+  const now = useNow();
+  const [storyOpen, setStoryOpen] = useState(false);
   const { status, season } = serenade;
+  const phase = status === "PREPARING" ? "preparing" : "receiving";
 
   // Flip the page by itself when the serenade changes phase
   useInvalidateAt(status === "RECEIVING" ? season.receivingEndsAt : status === "PREPARING" ? season.opensAt : null, [
     queryKeys.serenade.mine,
   ]);
 
+  const heading = serenadeHeading(serenade.title, displayName, t);
+  const target = phase === "receiving" ? season.receivingEndsAt : season.opensAt;
+  const left = formatCountdown(Date.parse(target) - now);
+
   return (
-    <section className="rounded-[2rem] bg-white p-7 shadow-card sm:p-9">
-      <div className="flex flex-wrap items-center gap-3">
-        <StatusBadge status={status} />
-        <p className="text-sm text-ink-500">{t("dashboard.opensOn", { date: formatDateTime(season.opensAt) })}</p>
-      </div>
-
-      <h2 className="mt-4 font-display text-3xl font-bold text-ink-900 sm:text-4xl">
-        {serenadeTitle(serenade.title, displayName, t)}
-      </h2>
-
-      {status === "RECEIVING" && (
-        <>
-          <p className="mt-2 max-w-xl text-ink-500">{t("dashboard.receiving.text")}</p>
-          <div className="mt-6">
-            <ShareLink url={serenade.url} />
+    <>
+      <section className="bg-paper">
+        <div className="mx-auto grid max-w-[1304px] items-center gap-8 px-5 py-12 sm:px-8 lg:grid-cols-[1.05fr_0.95fr] lg:py-14">
+          <div className="animate-rise">
+            <p className="text-[0.85rem] text-ink-soft">
+              <strong className="font-bold text-rose">{t(`dashboard.hero.status.${status === "CLOSED" ? "RECEIVING" : status}`)}</strong>{" "}
+              {t("dashboard.hero.opensAt", { date: formatDate(season.opensAt), time: formatTime(season.opensAt) })}
+            </p>
+            <h1 className="mt-3 text-[2.6rem] leading-[1.05] font-extrabold text-ink sm:text-[3.4rem]">
+              {heading.lead} {heading.accent && <em className="whitespace-nowrap text-rose">{heading.accent}</em>}
+            </h1>
+            <p className="mt-4 max-w-lg text-ink-soft">
+              {phase === "receiving" ? t("dashboard.hero.receivingText") : t("dashboard.hero.preparingText", { left })}
+            </p>
+            {phase === "receiving" && (
+              <div className="mt-7 max-w-xl">
+                <ShareLink url={serenade.url}>
+                  <StoryButton onClick={() => setStoryOpen(true)} />
+                </ShareLink>
+              </div>
+            )}
           </div>
-          <div className="mt-6">
-            <Countdown target={season.receivingEndsAt} label={t("dashboard.receiving.countdown")} />
-          </div>
-        </>
-      )}
 
-      {status === "PREPARING" && (
-        <>
-          <p className="mt-2 max-w-xl text-ink-500">{t("dashboard.preparing.text")}</p>
-          <div className="mt-6">
-            <Countdown target={season.opensAt} label={t("dashboard.preparing.countdown")} />
-          </div>
-        </>
-      )}
+          <SealedBox count={serenade.dedicationCount} opensOn={formatDate(season.opensAt)} />
+        </div>
+      </section>
 
-      {status === "CLOSED" && (
-        <p className="mt-2 flex items-center gap-2 text-ink-500">
-          <PartyPopper aria-hidden className="size-5 text-rose-500" />
-          {t("dashboard.closed.text")}
-        </p>
-      )}
-    </section>
+      <section className="flex-1 bg-plum text-mist">
+        <div className="mx-auto max-w-[1304px] px-5 py-10 sm:px-8">
+          <p className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+            <span className="text-[0.9rem]">{t(phase === "receiving" ? "dashboard.hero.closesIn" : "dashboard.hero.opensIn")}</span>
+            <span className="font-display text-4xl font-extrabold text-white tabular-nums sm:text-5xl">{left}</span>
+          </p>
+          <div className="mt-7">
+            <Timeline season={season} phase={phase} />
+          </div>
+        </div>
+      </section>
+
+      <StoryDialog
+        open={storyOpen}
+        onOpenChange={setStoryOpen}
+        ownerName={displayName.trim().split(/\s+/)[0] ?? ""}
+        selected={undefined}
+        dedications={[]}
+        opensAt={season.opensAt}
+        url={serenade.url}
+        opened={false}
+      />
+    </>
   );
 }
 

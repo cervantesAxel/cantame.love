@@ -6,8 +6,8 @@ function AppToaster() {
       position="bottom-center"
       toastOptions={{
         classNames: {
-          toast: "!rounded-2xl !border-ink-800/10 !bg-white !font-sans !text-ink-800 !shadow-soft",
-          description: "!text-ink-500",
+          toast: "!rounded-2xl !border-plum/10 !bg-white !font-sans !text-ink !shadow-soft",
+          description: "!text-ink-soft",
         },
       }}
     />

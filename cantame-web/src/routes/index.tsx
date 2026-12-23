@@ -1,8 +1,8 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { Features } from "@/components/landing/features";
 import { Hero } from "@/components/landing/hero";
-import { HowItWorks } from "@/components/landing/how-it-works";
-import { SeasonPanel } from "@/components/landing/season-panel";
+import { Listen } from "@/components/landing/listen";
+import { SeasonBand } from "@/components/landing/season-band";
+import { Steps } from "@/components/landing/steps";
 import { consumeRedirect } from "@/lib/redirect";
 import { loadUserOrNull } from "@/lib/session";
 
@@ -21,11 +21,9 @@ function Landing() {
   return (
     <>
       <Hero />
-      <Features />
-      <div className="py-16">
-        <SeasonPanel />
-      </div>
-      <HowItWorks />
+      <SeasonBand />
+      <Steps />
+      <Listen />
     </>
   );
 }

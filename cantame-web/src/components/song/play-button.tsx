@@ -8,10 +8,18 @@ type PlayButtonProps = {
   status: AudioStatus;
   onToggle: () => void;
   label: string;
+  /** rose on light backgrounds, peach on plum ones */
+  tone?: "rose" | "peach" | "soft";
   className?: string;
 };
 
-function PlayButton({ status, onToggle, label, className }: PlayButtonProps) {
+const TONES = {
+  rose: "bg-rose text-white hover:bg-[#a82a4d]",
+  peach: "bg-peach text-plum hover:bg-peach-soft",
+  soft: "bg-blush text-rose hover:bg-peach-soft",
+} as const;
+
+function PlayButton({ status, onToggle, label, tone = "rose", className }: PlayButtonProps) {
   const { t } = useTranslation();
   const playing = status === "playing";
   return (
@@ -21,9 +29,10 @@ function PlayButton({ status, onToggle, label, className }: PlayButtonProps) {
       aria-pressed={playing}
       aria-label={playing ? t("song.pause", { title: label }) : t("song.play", { title: label })}
       className={cn(
-        "relative inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-white text-rose-600 shadow-soft outline-none transition hover:scale-105 focus-visible:ring-4 focus-visible:ring-rose-400/40",
-        playing && "animate-pulse-ring bg-rose-600 text-white",
-        status === "error" && "text-ink-400",
+        "relative inline-flex size-11 shrink-0 items-center justify-center rounded-full outline-none transition hover:scale-105 focus-visible:ring-4 focus-visible:ring-rose/40 motion-reduce:transition-none",
+        TONES[tone],
+        playing && "animate-pulse-ring",
+        status === "error" && "opacity-60",
         className,
       )}
     >

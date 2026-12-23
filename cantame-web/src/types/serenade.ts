@@ -12,6 +12,8 @@ export type Serenade = {
   season: Season;
   createdAt: string;
   closedAt: string | null;
+  /** How many dedications arrived. Only the number: the rest stays sealed until the serenade opens. */
+  dedicationCount: number;
 };
 
 export type PublicSerenade = {

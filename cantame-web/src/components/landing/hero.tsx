@@ -1,48 +1,40 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, Sparkles } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { HorizonDisc } from "@/components/vinyl/horizon-disc";
 import useMe from "@/hooks/queries/use-me";
-import { ShowcaseCard } from "./showcase-card";
 
 function Hero() {
   const { t } = useTranslation();
   const { data: user } = useMe();
 
   return (
-    <section className="relative">
-      <div aria-hidden className="pointer-events-none absolute -top-24 -right-40 -z-10 size-[34rem] rounded-full bg-blush-300/70 blur-3xl" />
-      <div aria-hidden className="pointer-events-none absolute top-40 -left-48 -z-10 size-[30rem] rounded-full bg-lilac/20 blur-3xl" />
-
-      <div className="mx-auto grid max-w-6xl items-center gap-14 px-5 py-14 sm:px-8 lg:grid-cols-[1.05fr_0.95fr] lg:py-24">
-        <div className="animate-rise">
-          <Badge variant="eyebrow">
-            <Sparkles className="size-3.5" />
-            {t("landing.eyebrow")}
-          </Badge>
-
-          <h1 className="mt-6 text-5xl leading-[1.02] font-bold text-ink-900 sm:text-6xl lg:text-7xl">
-            {t("landing.title")}
-            <span className="text-rose-500">.</span>
+    // Above the plum band that follows: the disc hangs over its edge, like a sun on the horizon
+    <section className="relative z-20 bg-paper">
+      <div className="relative mx-auto max-w-[1304px] px-5 sm:px-8 lg:min-h-[560px]">
+        <div className="animate-rise pt-12 pb-0 lg:max-w-[600px] lg:pt-[4.5rem] lg:pb-24">
+          <h1 className="text-[2.7rem] leading-[1.04] font-extrabold text-ink sm:text-6xl lg:text-[4.7rem]">
+            {t("landing.titleLead")} <em className="text-rose">{t("landing.titleAccent")}</em>
           </h1>
-
-          <p className="mt-6 max-w-lg text-lg leading-relaxed text-ink-500">{t("landing.subtitle")}</p>
-
-          <div className="mt-9 flex flex-wrap items-center gap-3">
-            <Button asChild variant="rose" size="lg">
-              <Link to={user ? "/dashboard" : "/login"}>
-                {user ? t("landing.ctaDashboard") : t("landing.ctaStart")}
-                <ArrowRight />
-              </Link>
+          <p className="mt-6 max-w-md text-ink-soft">{t("landing.subtitle")}</p>
+          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2">
+            <Button asChild>
+              <Link to={user ? "/dashboard" : "/login"}>{user ? t("landing.ctaDashboard") : t("landing.ctaStart")}</Link>
             </Button>
-            <Button asChild variant="ghost" size="lg">
+            <Button asChild variant="link" size="text" className="px-0">
               <a href="#como-funciona">{t("landing.ctaHow")}</a>
             </Button>
           </div>
         </div>
 
-        <ShowcaseCard />
+        {/* On a phone it follows the text; on a wide screen it sits on the right, hanging off the hero */}
+        <div className="relative flex justify-center lg:absolute lg:right-[-3.5rem] lg:bottom-0 lg:block lg:w-[min(780px,56vw)]">
+          <HorizonDisc className="block w-[125%] max-w-none shrink-0 translate-y-[23.7%] lg:w-full" />
+          <div className="absolute top-2 left-0 -rotate-6 rounded-2xl bg-white px-4 py-3 shadow-card sm:left-6 lg:top-auto lg:bottom-7 lg:left-[6%]">
+            <p className="font-display text-[0.95rem] font-bold italic text-plum">{t("landing.chip.title")}</p>
+            <p className="text-[0.75rem] text-ink-soft">{t("landing.chip.text")}</p>
+          </div>
+        </div>
       </div>
     </section>
   );

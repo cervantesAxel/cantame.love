@@ -23,6 +23,10 @@ export function formatDate(iso: string, timeZone?: string): string {
   return new Intl.DateTimeFormat(LOCALE, { day: "numeric", month: "long", timeZone }).format(new Date(iso));
 }
 
+export function formatTime(iso: string, timeZone?: string): string {
+  return new Intl.DateTimeFormat(LOCALE, { hour: "numeric", minute: "2-digit", timeZone }).format(new Date(iso));
+}
+
 export function formatDateTime(iso: string, timeZone?: string): string {
   return new Intl.DateTimeFormat(LOCALE, {
     day: "numeric",

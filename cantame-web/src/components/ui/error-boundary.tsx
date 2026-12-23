@@ -20,10 +20,10 @@ class ErrorBoundaryBase extends Component<Props, State> {
     const { t, children } = this.props;
     if (!this.state.failed) return children;
     return (
-      <div className="flex min-h-svh items-center justify-center bg-cream p-6">
+      <div className="flex min-h-svh items-center justify-center bg-paper p-6">
         <div className="max-w-md text-center">
-          <h1 className="font-display text-3xl font-bold text-ink-900">{t("common.crash.title")}</h1>
-          <p className="mt-3 text-ink-500">{t("common.crash.description")}</p>
+          <h1 className="font-display text-3xl font-bold text-ink">{t("common.crash.title")}</h1>
+          <p className="mt-3 text-ink-soft">{t("common.crash.description")}</p>
           <Button className="mt-6" onClick={() => window.location.reload()}>
             {t("common.crash.reload")}
           </Button>

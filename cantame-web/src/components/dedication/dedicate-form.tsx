@@ -59,12 +59,12 @@ function DedicateForm({ slug, ownerName }: { slug: string; ownerName: string }) 
 
   if (sentSong) {
     return (
-      <div role="status" className="animate-rise rounded-[2rem] bg-white p-8 text-center shadow-card">
-        <span className="mx-auto flex size-14 items-center justify-center rounded-full bg-blush-100 text-rose-500">
+      <div role="status" className="animate-rise rounded-[28px] bg-white p-8 text-center shadow-card">
+        <span className="mx-auto flex size-14 items-center justify-center rounded-full bg-blush text-rose">
           <Heart className="size-6 fill-current" />
         </span>
-        <h2 className="mt-5 font-display text-3xl font-bold text-ink-900">{t("dedicate.sent.title")}</h2>
-        <p className="mx-auto mt-2 max-w-sm text-ink-500">
+        <h2 className="mt-5 font-display text-3xl font-bold text-ink">{t("dedicate.sent.title")}</h2>
+        <p className="mx-auto mt-2 max-w-sm text-ink-soft">
           {t("dedicate.sent.text", { owner: ownerName, title: sentSong.title })}
         </p>
         <Button className="mt-7" variant="soft" onClick={() => setSentSong(null)}>
@@ -77,21 +77,21 @@ function DedicateForm({ slug, ownerName }: { slug: string; ownerName: string }) 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-8">
       <section aria-labelledby="step-song" className="space-y-4">
-        <h2 id="step-song" className="font-display text-2xl font-bold text-ink-900">
-          <span className="mr-2 text-rose-500">1.</span>
+        <h2 id="step-song" className="font-display text-2xl font-bold text-ink">
+          <span className="mr-2 text-rose">1.</span>
           {t("dedicate.stepSong")}
         </h2>
         <SongPicker selected={song} onSelect={setSong} />
       </section>
 
       <section aria-labelledby="step-message" className="space-y-4">
-        <h2 id="step-message" className="font-display text-2xl font-bold text-ink-900">
-          <span className="mr-2 text-rose-500">2.</span>
+        <h2 id="step-message" className="font-display text-2xl font-bold text-ink">
+          <span className="mr-2 text-rose">2.</span>
           {t("dedicate.stepMessage")}
         </h2>
 
         <div className="space-y-2">
-          <label htmlFor="fromName" className="text-sm font-semibold text-ink-700">
+          <label htmlFor="fromName" className="text-sm font-bold text-ink">
             {t("dedicate.fromName")}
           </label>
           <Input
@@ -101,11 +101,11 @@ function DedicateForm({ slug, ownerName }: { slug: string; ownerName: string }) 
             aria-invalid={Boolean(errors.fromName)}
             {...register("fromName")}
           />
-          {errors.fromName && <p className="text-sm text-rose-700">{t("dedicate.tooLong", { max: FROM_NAME_MAX })}</p>}
+          {errors.fromName && <p className="text-sm text-rose">{t("dedicate.tooLong", { max: FROM_NAME_MAX })}</p>}
         </div>
 
         <div className="space-y-2">
-          <label htmlFor="message" className="text-sm font-semibold text-ink-700">
+          <label htmlFor="message" className="text-sm font-bold text-ink">
             {t("dedicate.message")}
           </label>
           <Textarea
@@ -114,17 +114,17 @@ function DedicateForm({ slug, ownerName }: { slug: string; ownerName: string }) 
             aria-invalid={Boolean(errors.message)}
             {...register("message")}
           />
-          <p className={`text-right text-xs ${messageLength > MESSAGE_MAX ? "text-rose-700" : "text-ink-400"}`}>
+          <p className={`text-right text-xs ${messageLength > MESSAGE_MAX ? "text-rose" : "text-ink-soft"}`}>
             {messageLength}/{MESSAGE_MAX}
           </p>
         </div>
       </section>
 
-      <Button type="submit" variant="rose" size="lg" className="w-full sm:w-auto" disabled={!song || createDedication.isPending}>
+      <Button type="submit" className="w-full sm:w-auto" disabled={!song || createDedication.isPending}>
         {createDedication.isPending ? <Spinner /> : <Send />}
         {t("dedicate.submit")}
       </Button>
-      {!song && <p className="-mt-4 text-sm text-ink-400">{t("dedicate.pickFirst")}</p>}
+      {!song && <p className="-mt-4 text-sm text-ink-soft">{t("dedicate.pickFirst")}</p>}
     </form>
   );
 }

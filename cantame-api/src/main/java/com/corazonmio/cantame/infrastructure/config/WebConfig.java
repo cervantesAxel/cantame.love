@@ -29,6 +29,8 @@ public class WebConfig implements WebMvcConfigurer {
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(new RateLimitInterceptor(HttpMethod.GET, rateLimit.searchPerMinute(), Duration.ofMinutes(1)))
                 .addPathPatterns("/api/v1/songs/search");
+        registry.addInterceptor(new RateLimitInterceptor(HttpMethod.GET, rateLimit.previewPerMinute(), Duration.ofMinutes(1)))
+                .addPathPatterns("/api/v1/songs/*/preview");
         registry.addInterceptor(new RateLimitInterceptor(HttpMethod.POST, rateLimit.dedicatePerMinute(), Duration.ofMinutes(1)))
                 .addPathPatterns("/api/v1/serenades/*/dedications");
     }

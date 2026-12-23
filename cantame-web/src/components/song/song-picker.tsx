@@ -43,7 +43,7 @@ function SongPicker({ selected, onSelect }: SongPickerProps) {
   return (
     <div className="space-y-4">
       <div className="relative">
-        <Search aria-hidden className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-ink-400" />
+        <Search aria-hidden className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-ink-soft" />
         <Input
           type="search"
           value={term}
@@ -57,19 +57,19 @@ function SongPicker({ selected, onSelect }: SongPickerProps) {
       </div>
 
       {!typedEnough ? (
-        <p className="px-1 text-sm text-ink-400">{t("song.searchHint")}</p>
+        <p className="px-1 text-sm text-ink-soft">{t("song.searchHint")}</p>
       ) : waiting ? (
         <div className="space-y-3" aria-busy>
           {[0, 1, 2].map((row) => (
-            <Skeleton key={row} className="h-[74px] rounded-3xl" />
+            <Skeleton key={row} className="h-[74px] rounded-2xl" />
           ))}
         </div>
       ) : search.isError ? (
-        <p role="alert" className="rounded-2xl bg-blush-100 px-4 py-3 text-sm text-rose-700">
+        <p role="alert" className="rounded-2xl bg-blush px-4 py-3 text-sm text-rose">
           {describeError(search.error, t)}
         </p>
       ) : search.data && search.data.length === 0 ? (
-        <p className="px-1 text-sm text-ink-500">{t("song.noResults")}</p>
+        <p className="px-1 text-sm text-ink-soft">{t("song.noResults")}</p>
       ) : (
         <ul className="space-y-3">
           {search.data?.map((song) => (

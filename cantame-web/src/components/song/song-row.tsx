@@ -20,18 +20,18 @@ function SongRow({ song, selected = false, onSelect }: SongRowProps) {
   return (
     <li
       className={cn(
-        "flex items-center gap-3 rounded-3xl border bg-white p-3 transition",
-        selected ? "border-rose-400 shadow-soft" : "border-ink-800/5 hover:border-rose-300",
+        "flex items-center gap-3 rounded-2xl border bg-white p-3 transition",
+        selected ? "border-rose shadow-soft" : "border-plum/10 hover:border-rose-light",
       )}
     >
-      <SongArt seed={song.externalId} />
+      <SongArt seed={song.externalId} src={song.artworkUrl} className="size-14" />
       <div className="min-w-0 flex-1">
-        <p className="truncate font-semibold text-ink-900">{song.title}</p>
-        <p className="truncate text-sm text-ink-500">{song.artist}</p>
+        <p className="truncate font-bold text-ink">{song.title}</p>
+        <p className="truncate text-sm text-ink-soft">{song.artist}</p>
       </div>
       {song.previewUrl && <PlayButton status={preview.status} onToggle={() => void preview.toggle()} label={song.title} />}
       {onSelect && (
-        <Button size="sm" variant={selected ? "rose" : "soft"} onClick={() => onSelect(song)} aria-pressed={selected}>
+        <Button size="sm" variant={selected ? "rose" : "soft"} className="px-4" onClick={() => onSelect(song)} aria-pressed={selected}>
           {selected ? <Check /> : null}
           {selected ? t("song.selected") : t("song.choose")}
         </Button>

@@ -1,29 +1,32 @@
 import { Link } from "@tanstack/react-router";
 import { cn } from "@/lib/cn";
+import { HEART } from "@/components/vinyl/cover-art";
 
-function HeartMark({ className }: { className?: string }) {
+/** The record with a heart: the mark of Cántame */
+function LogoMark({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 32 32" aria-hidden className={cn("size-7", className)} fill="none">
-      <path
-        d="M16 26s-9-5.4-9-11.6A5.1 5.1 0 0 1 16 11.3a5.1 5.1 0 0 1 9 3.1C25 20.6 16 26 16 26Z"
-        stroke="currentColor"
-        strokeWidth="2.2"
-        strokeLinejoin="round"
-      />
-      <path d="M25.5 5.5v4M23.5 7.5h4M7 4v3M5.5 5.5h3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    <svg viewBox="-20 -20 40 40" aria-hidden className={cn("size-8 shrink-0", className)}>
+      <circle r="20" fill="#33204a" />
+      <circle r="13.5" fill="none" stroke="#fff" strokeOpacity=".12" />
+      <circle r="9" fill="#f0708d" />
+      <path d={HEART} fill="#33204a" transform="translate(-5.6 -5.2) scale(.112)" />
     </svg>
   );
 }
 
-function Logo({ className }: { className?: string }) {
+/** "Cántame" in italics with "de corazonmio.love" under it. The accent is part of the name. */
+function Logo({ className, onDark = false }: { className?: string; onDark?: boolean }) {
   return (
-    <Link to="/" className={cn("group inline-flex items-center gap-2 rounded-full outline-none", className)}>
-      <HeartMark className="text-rose-600 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6" />
-      <span className="font-display text-xl font-bold tracking-tight text-ink-900">
-        corazonmio<span className="font-semibold italic text-rose-600">.love</span>
+    <Link to="/" className={cn("group inline-flex items-center gap-2.5 rounded-md outline-none", className)}>
+      <LogoMark className="transition-transform duration-300 group-hover:rotate-12" />
+      <span className="flex flex-col leading-none">
+        <span className={cn("font-display text-[1.45rem] font-extrabold italic tracking-tight", onDark ? "text-white" : "text-plum")}>
+          Cántame
+        </span>
+        <span className={cn("mt-0.5 text-[0.68rem] font-medium", onDark ? "text-mist" : "text-ink-soft")}>de corazonmio.love</span>
       </span>
     </Link>
   );
 }
 
-export { HeartMark, Logo };
+export { Logo, LogoMark };

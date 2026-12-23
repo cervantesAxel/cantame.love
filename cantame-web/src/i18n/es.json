@@ -7,7 +7,8 @@
       "title": "Se nos cruzaron los cables",
       "description": "Ocurrió un error inesperado. Recarga la página y vuelve a intentarlo.",
       "reload": "Recargar"
-    }
+    },
+    "close": "Cerrar"
   },
   "nav": {
     "label": "Principal",
@@ -21,7 +22,7 @@
   "footer": {
     "madeWith": "Hecho con",
     "love": "amor",
-    "backToHeart": "← Volver a Corazón Mío"
+    "backToHeart": "Volver a Corazón Mío"
   },
   "notFound": {
     "title": "Aquí no hay nada",
@@ -29,55 +30,45 @@
     "back": "Ir al inicio"
   },
   "landing": {
-    "eyebrow": "Tu música, tu mensaje",
-    "title": "Haz que una canción diga lo que tú sientes",
+    "titleLead": "Haz que una canción diga lo que",
+    "titleAccent": "tú sientes.",
     "subtitle": "Recibe canciones dedicadas por quienes te quieren y ábrelas todas juntas el día de la serenata.",
     "ctaStart": "Crear mi serenata",
     "ctaDashboard": "Ir a mi serenata",
     "ctaHow": "Cómo funciona",
-    "card": {
-      "header": "Cántame",
+    "chip": {
       "title": "Para alguien especial",
-      "subtitle": "Una canción que lo dice todo",
-      "chipTitle": "Una conexión",
-      "chipText": "que se siente"
+      "text": "Una canción que lo dice todo"
     },
-    "features": {
-      "dedicate": { "title": "Dedica una canción", "text": "Busca la canción perfecta, escucha un fragmento y acompáñala con un mensaje." },
-      "listen": { "title": "Escucha con calma", "text": "Cada dedicatoria llega con su canción y sus palabras, lista para sonar." },
-      "surprise": { "title": "Una sola sorpresa", "text": "Todo se abre al mismo tiempo, así que nadie sabe qué viene hasta ese día." }
-    },
-    "how": {
-      "eyebrow": "Cómo funciona",
-      "title": "Tres pasos y una serenata",
-      "steps": {
-        "create": { "title": "Crea tu serenata", "text": "Inicia sesión con Google y obtén tu enlace personal." },
-        "share": { "title": "Comparte tu enlace", "text": "Quien lo reciba podrá dedicarte canciones sin necesidad de crear una cuenta." },
-        "open": { "title": "Ábrela el día de la serenata", "text": "Ese día verás cada canción con su mensaje y decidirás cuáles mostrar." }
+    "steps": {
+      "titleLead": "Tres pasos y",
+      "titleAccent": "una serenata",
+      "create": {
+        "title": "1. Crea tu serenata",
+        "text": "Inicia sesión con Google, obtén tu enlace personal y compártelo con quien quieras."
+      },
+      "dedicate": {
+        "title": "2. Te dedican una canción",
+        "text": "Buscan la canción perfecta, escuchan un fragmento y la acompañan con un mensaje. Sin crear una cuenta."
+      },
+      "open": {
+        "title": "3. Ábrela el día de la serenata",
+        "text": "Todo se abre al mismo tiempo: ese día verás cada canción con su mensaje y decidirás cuáles mostrar."
+      },
+      "sample": {
+        "heading": "La serenata de {{name}}",
+        "copy": "Copiar enlace",
+        "pick": "Elige el fragmento",
+        "sampleMessage": "Esta siempre me recuerda a ti.",
+        "yourName": "tu nombre"
       }
-    }
-  },
-  "season": {
-    "none": { "title": "Aún no hay temporada", "text": "Cuando empiece la próxima temporada, aquí verás cuánto falta." },
-    "upcoming": {
-      "title": "Muy pronto",
-      "text": "La temporada está por comenzar. Las serenatas se abrirán el {{date}}.",
-      "countdown": "Empieza en"
     },
-    "receiving": {
-      "title": "Se están recibiendo dedicatorias",
-      "text": "Crea tu serenata y comparte tu enlace. Todo se abre el {{date}}.",
-      "countdown": "Se cierra en"
-    },
-    "preparing": {
-      "title": "Tu serenata se está cocinando",
-      "text": "Ya no se aceptan más dedicatorias. Todo se abre el {{date}}.",
-      "countdown": "Se abre en"
-    },
-    "opened": {
-      "title": "Las serenatas ya se abrieron",
-      "text": "Entra a tu serenata para escuchar todo lo que te dedicaron.",
-      "countdown": "Abierta"
+    "listen": {
+      "titleLead": "Escucha",
+      "titleAccent": "con calma",
+      "text": "Cada dedicatoria llega como un disco, con su canción y sus palabras, lista para sonar.",
+      "quote": "La escuché camino a tu casa y ya no pude pensar en nadie más.",
+      "sampleLabel": "Dedicatoria de ejemplo"
     }
   },
   "login": {
@@ -108,8 +99,9 @@
     "opensOn": "Se abre el {{date}}",
     "create": {
       "title": "Crea tu serenata",
-      "text": "Te daremos un enlace personal para que quien quieras te dedique canciones.",
-      "cta": "Crear mi serenata"
+      "text": "Te daremos un enlace personal para que quien quieras te dedique canciones. Todo se abre el {{date}}.",
+      "cta": "Crear mi serenata",
+      "heading": "Crea tu <em>serenata</em>"
     },
     "receiving": {
       "text": "Comparte tu enlace. Las dedicatorias llegan en secreto y las verás todas juntas el día de la serenata.",
@@ -119,12 +111,17 @@
       "text": "Ya no se reciben más dedicatorias. Tu serenata se está cocinando.",
       "countdown": "Se abre en"
     },
-    "closed": { "text": "Tu serenata ya está abierta. ¡Disfrútala!" },
+    "closed": {
+      "text": "Tu serenata ya está abierta. ¡Disfrútala!"
+    },
     "dedications": {
       "title": "Tus dedicatorias",
       "text": "Puedes ocultar las que no quieras mostrar a quien visite tu serenata."
     },
-    "noSeason": { "title": "Aún no hay temporada", "text": "Vuelve cuando empiece la próxima temporada para crear tu serenata." },
+    "noSeason": {
+      "title": "Aún no hay temporada",
+      "text": "Vuelve cuando empiece la próxima temporada para crear tu serenata."
+    },
     "upcoming": {
       "title": "Todavía no empieza",
       "text": "Podrás crear tu serenata en cuanto comience la temporada.",
@@ -133,39 +130,99 @@
     "late": {
       "title": "Esta temporada ya cerró",
       "text": "El periodo para crear serenatas terminó. Te esperamos en la próxima."
+    },
+    "hero": {
+      "status": {
+        "RECEIVING": "Recibiendo.",
+        "PREPARING": "Cocinándose."
+      },
+      "opensAt": "Se abre el {{date}} a las {{time}}",
+      "receivingText": "Comparte tu enlace con quien quieras. Quién te dedicó y qué canción eligió sigue en secreto hasta el día de la serenata.",
+      "preparingText": "Tu serenata se está cocinando. Ya no se reciben dedicatorias, y en {{left}} se abre todo.",
+      "closesIn": "Se cierra la recepción en",
+      "opensIn": "Se abre en",
+      "story": "Crear historia de Instagram"
+    },
+    "opened": {
+      "titleLead": "{{name}}, hoy",
+      "titleAccent": "te cantan a ti",
+      "subtitle_one": "Llegó {{count}} dedicatoria. Elige un disco y dale play.",
+      "subtitle_other": "Llegaron {{count}} dedicatorias. Elige un disco y dale play.",
+      "discsLead": "Tus",
+      "discsAccent": "discos",
+      "shown_one": "{{count}} se muestra en tu página. Los demás solo los ves tú.",
+      "shown_other": "{{count}} se muestran en tu página. Los demás solo los ves tú.",
+      "shownNone": "Ninguno se muestra en tu página: solo los ves tú.",
+      "viewPage": "Ver mi página",
+      "empty": "Nadie te dedicó una canción en esta temporada."
     }
   },
   "history": {
     "title": "Tu historial",
-    "text": "Las serenatas de todas tus temporadas.",
-    "created": "Creada el {{date}}",
-    "opens": "se abre el {{date}}",
-    "empty": { "title": "Todavía no hay nada", "text": "Cuando crees tu primera serenata aparecerá aquí." },
+    "text": "Las serenatas de todas tus temporadas. Cada 14 de febrero suma un disco a tu repisa.",
+    "empty": {
+      "title": "Todavía no hay nada",
+      "text": "Cuando crees tu primera serenata aparecerá aquí.",
+      "cta": "Crear mi serenata"
+    },
     "pagination": "Paginación",
     "previous": "Anterior",
     "next": "Siguiente",
-    "page": "Página {{page}} de {{total}}"
+    "page": "Página {{page}} de {{total}}",
+    "titleLead": "Tu",
+    "titleAccent": "historial",
+    "openYear": "Ver la serenata de {{year}}",
+    "next3": "Próximas temporadas",
+    "sealed_one": "{{count}} disco sellado",
+    "sealed_other": "{{count}} discos sellados",
+    "opened_one": "{{count}} disco",
+    "opened_other": "{{count}} discos",
+    "dates": "Creada el {{created}}, se abre el {{opens}}.",
+    "datesOpened": "Creada el {{created}}, se abrió el {{opens}}.",
+    "view": "Ver mi serenata"
   },
   "serenade": {
     "defaultTitle": "Serenata de {{name}}",
     "yours": "Tu serenata",
-    "status": { "RECEIVING": "Recibiendo", "PREPARING": "Cocinándose", "CLOSED": "Abierta" },
+    "status": {
+      "RECEIVING": "Recibiendo",
+      "PREPARING": "Cocinándose",
+      "CLOSED": "Abierta"
+    },
     "share": {
       "copy": "Copiar enlace",
-      "copied": "¡Copiado!",
-      "copyFailed": "No pudimos copiar el enlace. Cópialo a mano."
-    }
+      "copied": "Enlace copiado",
+      "copyFailed": "No pudimos copiar el enlace. Cópialo a mano.",
+      "label": "Tu enlace",
+      "whatsapp": "Enviar por WhatsApp",
+      "whatsappText": "Quiero que me dediques una canción. Entra a mi serenata: {{url}}"
+    },
+    "headingLead": "La serenata",
+    "headingAccent": "de {{name}}"
   },
   "public": {
     "eyebrow": "Una serenata",
-    "receiving": { "title": "Dedícale una canción a {{owner}}" },
-    "opened": { "title": "La serenata de {{owner}}" },
+    "receiving": {
+      "titleLead": "Dedícale una canción a",
+      "titleAccent": "{{owner}}",
+      "text": "Busca la canción, escucha un fragmento y agrega un mensaje si quieres. No necesitas crear una cuenta."
+    },
+    "opened": {
+      "subtitle_one": "{{count}} canción que le dedicaron este {{date}}.",
+      "subtitle_other": "{{count}} canciones que le dedicaron este {{date}}.",
+      "title": "La serenata de {{owner}}"
+    },
     "preparing": {
       "title": "Esta serenata se está cocinando",
       "text": "Ya no se aceptan más dedicatorias. {{owner}} podrá escucharlas muy pronto.",
       "countdown": "Se abre en"
     },
-    "notFound": { "title": "No encontramos esta serenata", "text": "Revisa que el enlace esté completo." }
+    "notFound": {
+      "title": "No encontramos esta serenata",
+      "text": "Revisa que el enlace esté completo."
+    },
+    "headingLead": "La serenata",
+    "headingAccent": "de {{owner}}"
   },
   "dedicate": {
     "stepSong": "Elige la canción",
@@ -185,7 +242,7 @@
   },
   "dedication": {
     "from": "De {{name}}",
-    "fromAnonymous": "De alguien que te quiere",
+    "fromAnonymous": "Sin firma",
     "hidden": "Oculta",
     "visible": "Visible",
     "visibleToggle": "Mostrar “{{title}}” en tu serenata",
@@ -224,5 +281,100 @@
     "notFound": "No encontramos lo que buscas.",
     "tooMany": "Vas muy rápido. Espera un momento e inténtalo de nuevo.",
     "server": "Hubo un problema de nuestro lado. Inténtalo en unos minutos."
+  },
+  "band": {
+    "none": {
+      "title": "Aún no hay temporada",
+      "text": "Cuando empiece la próxima temporada, aquí verás cuánto falta."
+    },
+    "upcoming": {
+      "title": "Muy pronto",
+      "text": "La temporada está por comenzar. Las serenatas se abrirán el {{date}}.",
+      "countdown": "Empieza en"
+    },
+    "receiving": {
+      "title": "Se están recibiendo dedicatorias",
+      "noDiscs": "Crea tu serenata y comparte tu enlace. Todo se abre el {{date}}.",
+      "withDiscs_one": "Ya tienes <strong>{{count}} disco sellado</strong>. Comparte tu enlace para que lleguen más. Todo se abre el {{date}}.",
+      "withDiscs_other": "Ya tienes <strong>{{count}} discos sellados</strong>. Comparte tu enlace para que lleguen más. Todo se abre el {{date}}.",
+      "countdown": "Se cierra en"
+    },
+    "preparing": {
+      "title": "Tu serenata se está cocinando",
+      "text": "Ya no se aceptan más dedicatorias. Todo se abre el {{date}}.",
+      "countdown": "Se abre en"
+    },
+    "opened": {
+      "title": "Las serenatas ya se abrieron",
+      "text": "Entra a tu serenata para escuchar todo lo que te dedicaron."
+    }
+  },
+  "box": {
+    "sealed_one": "{{count}} disco sellado",
+    "sealed_other": "{{count}} discos sellados",
+    "ready": "Tu caja está lista",
+    "empty": "Comparte tu enlace",
+    "opens": "Se abren el {{date}}"
+  },
+  "timeline": {
+    "today": "Hoy",
+    "receiving": "Recibiendo dedicatorias",
+    "closes": "Se cierra la recepción",
+    "opens": "Mira cómo se abren"
+  },
+  "player": {
+    "from": "De {{name}}",
+    "noMessage": "Esta dedicatoria no trae mensaje, solo la canción.",
+    "showOnPage": "Mostrar en mi página",
+    "story": "Crear historia",
+    "onPage": "En tu página",
+    "private": "Privada",
+    "pick": "Elegir {{title}}"
+  },
+  "cta": {
+    "title": "¿Y a ti quién te canta?",
+    "button": "Crea tu serenata"
+  },
+  "stories": {
+    "title": "Crea tu historia",
+    "text": "Elige un formato y descarga la imagen para subirla a Instagram.",
+    "none": "Cuando tengas dedicatorias podrás crear tu historia.",
+    "serenadeOf": "La serenata de {{name}}",
+    "download": "Descargar imagen",
+    "share": "Compartir",
+    "error": "No pudimos crear la imagen. Prueba de nuevo.",
+    "kinds": {
+      "disc": {
+        "name": "El disco",
+        "text": "La canción que tienes en el reproductor."
+      },
+      "message": {
+        "name": "El mensaje",
+        "text": "Sus palabras, en grande."
+      },
+      "list": {
+        "name": "La lista",
+        "text": "Hasta cinco canciones de tu página."
+      },
+      "invite": {
+        "name": "La invitación",
+        "text": "Para que te dediquen canciones antes del día."
+      }
+    },
+    "disc": {
+      "lead": "Me dedicaron",
+      "accent": "esta canción"
+    },
+    "list": {
+      "lead": "Así suena",
+      "accent": "mi {{day}}"
+    },
+    "textInvite": "Descarga la imagen y súbela a tu historia. Pega tu enlace con el sticker de enlace de Instagram, o cópialo aquí.",
+    "invite": {
+      "lead": "Dedícame",
+      "accent": "una canción",
+      "cta": "Entra a mi serenata",
+      "opens": "Se abre el {{date}}"
+    }
   }
 }

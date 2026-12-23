@@ -7,11 +7,11 @@ const badgeVariants = cva("inline-flex items-center gap-1.5 rounded-full text-xs
     variant: {
       // The small uppercase pill that sits above every heading on corazonmio.love
       eyebrow:
-        "border border-white bg-white/80 px-3.5 py-2 uppercase tracking-[0.18em] text-rose-600 shadow-sm backdrop-blur",
-      rose: "bg-blush-200 px-3 py-1 text-rose-700",
-      lilac: "bg-lilac/20 px-3 py-1 text-plum",
-      ink: "bg-ink-800 px-3 py-1 text-white",
-      muted: "bg-ink-200/70 px-3 py-1 text-ink-500",
+        "border border-white bg-white/80 px-3.5 py-2 uppercase tracking-[0.18em] text-rose shadow-sm backdrop-blur",
+      rose: "bg-blush px-3 py-1 text-rose",
+      lilac: "bg-mist px-3 py-1 text-plum",
+      ink: "bg-plum px-3 py-1 text-white",
+      muted: "bg-plum/10 px-3 py-1 text-ink-soft",
     },
   },
   defaultVariants: { variant: "rose" },

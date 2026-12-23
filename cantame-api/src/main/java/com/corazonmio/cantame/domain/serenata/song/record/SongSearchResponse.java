@@ -7,5 +7,6 @@ public record SongSearchResponse(
     String externalId, 
     String title,
     String artist,
+    String artworkUrl,
     String previewUrl
 ) {}

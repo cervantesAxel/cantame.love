@@ -28,6 +28,7 @@ public class PublicEndpoints implements RequestMatcher {
             NOT_ME,
             new OrRequestMatcher(
                     pathPattern(HttpMethod.GET, "/api/v1/songs/search"),
+                    pathPattern(HttpMethod.GET, "/api/v1/songs/*/preview"),
                     pathPattern(HttpMethod.GET, "/api/v1/seasons/current"),
                     pathPattern(HttpMethod.GET, "/api/v1/serenades/*"),
                     pathPattern(HttpMethod.GET, "/api/v1/serenades/*/dedications"),

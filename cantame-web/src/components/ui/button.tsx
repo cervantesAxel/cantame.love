@@ -4,24 +4,33 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/cn";
 
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full font-semibold transition-all duration-200 outline-none focus-visible:ring-4 focus-visible:ring-rose-400/40 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:size-[1.1em] [&_svg]:shrink-0",
+  "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap font-semibold transition duration-200 outline-none focus-visible:ring-4 focus-visible:ring-rose/40 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:size-[1.1em] [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        ink: "bg-ink-800 text-white shadow-[0_14px_30px_-12px_rgb(39_31_53/0.6)] hover:-translate-y-0.5 hover:bg-ink-900",
-        rose: "bg-rose-600 text-white shadow-[0_14px_30px_-12px_rgb(233_92_124/0.75)] hover:-translate-y-0.5 hover:bg-rose-700",
-        soft: "bg-blush-100 text-rose-700 hover:bg-blush-200",
-        outline: "border border-ink-800/10 bg-white text-ink-800 hover:bg-blush-100",
-        ghost: "text-ink-500 hover:text-ink-900",
+        /* The main button: pill, rose */
+        rose: "rounded-full bg-rose text-white shadow-[0_12px_28px_-14px_rgb(194_50_90/0.8)] hover:-translate-y-0.5 hover:bg-[#a82a4d]",
+        /* The same button on a plum background */
+        peach: "rounded-full bg-peach text-plum hover:-translate-y-0.5 hover:bg-peach-soft",
+        plum: "rounded-full bg-plum text-white hover:-translate-y-0.5 hover:bg-vinyl",
+        outline: "rounded-full border border-plum/20 bg-white text-plum hover:bg-blush",
+        soft: "rounded-full bg-blush text-rose hover:bg-peach-soft",
+        /* A text link that looks like the underlined links of the design */
+        link: "rounded-sm font-bold text-ink underline underline-offset-4 decoration-2 hover:text-rose",
+        "link-light": "rounded-sm font-bold text-white underline underline-offset-4 decoration-2 hover:text-peach",
+        ghost: "rounded-full text-ink-soft hover:text-ink",
       },
       size: {
-        sm: "h-10 px-4 text-sm",
-        md: "h-12 px-6 text-[0.95rem]",
-        lg: "h-14 px-7 text-base",
+        /* 44px: the smallest touch target */
+        sm: "h-11 px-5 text-[0.95rem]",
+        /* 56px: the pill of the design */
+        md: "h-14 px-7 text-base",
+        lg: "h-14 px-8 text-base",
         icon: "size-11",
+        text: "min-h-11 px-1 text-[0.95rem]",
       },
     },
-    defaultVariants: { variant: "ink", size: "md" },
+    defaultVariants: { variant: "rose", size: "md" },
   },
 );
 

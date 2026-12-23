@@ -19,7 +19,7 @@ public class SerenadeMapper {
 
     private final FrontendProperties frontend;
 
-    public SerenadeResponse toResponse(Serenade serenade, Instant now) {
+    public SerenadeResponse toResponse(Serenade serenade, Instant now, long dedicationCount) {
         return new SerenadeResponse(
             serenade.getSerenadeId(),
             serenade.getSlug(),
@@ -29,7 +29,8 @@ public class SerenadeMapper {
             serenade.statusAt(now),
             SeasonMapper.toResponse(serenade.getSeason()),
             serenade.getCreatedAt(),
-            serenade.getClosedAt());
+            serenade.getClosedAt(),
+            dedicationCount);
     }
 
     public PublicSerenadeResponse toPublicResponse(Serenade serenade, Instant now) {

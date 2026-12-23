@@ -1,47 +1,41 @@
 @import "tailwindcss";
 @import "@fontsource-variable/playfair-display";
+@import "@fontsource-variable/playfair-display/wght-italic.css";
 @import "@fontsource-variable/dm-sans";
 
-/* Palette sampled from the corazonmio.love pages: warm cream paper, ink violet, rose accents,
-   and the lilac-to-peach-to-plum gradient of the album art. */
+/* Cántame, sister of corazonmio.love. Every dedication is a vinyl record, and the record is also the sun
+   setting over the horizon: light sky above, plum sea below with horizontal reflections. */
 @theme {
   --font-display: "Playfair Display Variable", Georgia, "Times New Roman", serif;
   --font-sans: "DM Sans Variable", ui-sans-serif, system-ui, sans-serif;
 
-  --color-cream: #fffaf9;
-  --color-cream-50: #fffefd;
-  --color-blush-100: #fff0f2;
-  --color-blush-200: #ffe7ea;
-  --color-blush-300: #ffd0d9;
-  --color-rose-300: #f6b2c2;
-  --color-rose-400: #f58aa4;
-  --color-rose-500: #f37b98;
-  --color-rose-600: #e95c7c;
-  --color-rose-700: #d2456a;
-  --color-ink-900: #1f1830;
-  --color-ink-800: #2e263b;
-  --color-ink-700: #271f35;
-  --color-ink-500: #6b6478;
-  --color-ink-400: #8d8799;
-  --color-ink-200: #e9e4ec;
-  --color-lilac: #c996c0;
-  --color-peach: #e2a29e;
-  --color-plum: #6b4a7d;
+  --color-paper: #fff6f5;
+  --color-blush: #ffe6e6;
+  --color-plum: #33204a;
+  --color-plum-mid: #5a3a78;
+  --color-vinyl: #1e1230;
+  --color-ink: #241a33;
+  --color-ink-soft: #55485f;
+  --color-mist: #e3d3ea;
+  --color-rose: #c2325a;
+  --color-rose-light: #f0708d;
+  --color-peach: #f8b98c;
+  --color-peach-soft: #ffd0ba;
+  --color-sunset-1: #c08fc6;
+  --color-sunset-2: #ee8e97;
+  --color-sunset-3: #f8b98c;
 
-  --shadow-card: 0 30px 80px -30px rgb(233 92 124 / 0.45);
-  --shadow-soft: 0 12px 40px -16px rgb(39 31 53 / 0.18);
+  --shadow-card: 0 24px 60px -28px rgb(51 32 74 / 0.45);
+  --shadow-soft: 0 10px 30px -16px rgb(51 32 74 / 0.28);
 
-  --animate-drift: drift 9s ease-in-out infinite alternate;
+  --animate-spin-record: spin-record 3.2s linear infinite;
   --animate-rise: rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-pulse-ring: pulse-ring 1.8s ease-out infinite;
 }
 
-@keyframes drift {
-  from {
-    transform: translate3d(0, 0, 0) rotate(var(--r, 0deg));
-  }
+@keyframes spin-record {
   to {
-    transform: translate3d(8px, -16px, 0) rotate(calc(var(--r, 0deg) + 14deg));
+    transform: rotate(360deg);
   }
 }
 
@@ -70,10 +64,14 @@
     scroll-behavior: smooth;
   }
 
+  html {
+    font-size: 17px;
+  }
+
   body {
     margin: 0;
-    background: var(--color-cream);
-    color: var(--color-ink-700);
+    background: var(--color-paper);
+    color: var(--color-ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
@@ -83,15 +81,16 @@
   h2,
   h3 {
     font-family: var(--font-display);
+    font-weight: 800;
     letter-spacing: -0.02em;
   }
 
   ::selection {
-    background: var(--color-blush-300);
+    background: var(--color-peach-soft);
   }
 
   :focus-visible {
-    outline: 3px solid color-mix(in srgb, var(--color-rose-500) 55%, transparent);
+    outline: 3px solid color-mix(in srgb, var(--color-rose) 60%, transparent);
     outline-offset: 2px;
   }
 }

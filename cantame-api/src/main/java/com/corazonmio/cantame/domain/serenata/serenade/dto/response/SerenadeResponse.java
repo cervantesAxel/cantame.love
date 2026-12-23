@@ -16,5 +16,7 @@ public record SerenadeResponse(
     SerenadeStatus status,
     SeasonResponse season,
     Instant createdAt,
-    Instant closedAt
+    Instant closedAt,
+    /* How many dedications arrived. Just the number: who sent what stays sealed until the serenade opens */
+    long dedicationCount
 ) {}

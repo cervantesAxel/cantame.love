@@ -6,7 +6,7 @@ function Switch({ className, ...props }: ComponentProps<typeof SwitchPrimitive.R
   return (
     <SwitchPrimitive.Root
       className={cn(
-        "peer inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent bg-ink-200 transition-colors outline-none focus-visible:ring-4 focus-visible:ring-rose-400/40 disabled:cursor-not-allowed disabled:opacity-60 data-[state=checked]:bg-rose-500",
+        "peer relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent bg-ink-soft/40 transition-colors outline-none before:absolute before:-inset-2 before:content-[''] focus-visible:ring-4 focus-visible:ring-rose/40 disabled:cursor-not-allowed disabled:opacity-60 data-[state=checked]:bg-rose",
         className,
       )}
       {...props}

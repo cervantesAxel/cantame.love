@@ -1,41 +1,43 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ChefHat } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { DedicateForm } from "@/components/dedication/dedicate-form";
-import { DedicationList } from "@/components/dedication/dedication-list";
+import { PublicGrid } from "@/components/dedication/public-grid";
+import { CtaBand } from "@/components/layout/cta-band";
 import { Notice } from "@/components/layout/notice";
 import { PageShell } from "@/components/layout/page-shell";
-import { Countdown } from "@/components/serenade/countdown";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import usePublicSerenade from "@/hooks/queries/use-public-serenade";
 import useSerenadeDedications from "@/hooks/queries/use-serenade-dedications";
 import useInvalidateAt from "@/hooks/use-invalidate-at";
+import useNow from "@/hooks/use-now";
 import { describeError } from "@/lib/error-message";
 import { isHttpError } from "@/lib/http-error";
 import { queryKeys } from "@/lib/query-keys";
+import { flattenPages } from "@/lib/cursor-pages";
+import { formatCountdown, formatDate } from "@/lib/time";
 
 export const Route = createFileRoute("/serenata/$slug")({ component: PublicSerenadePage });
 
 function PublicSerenadePage() {
   const { t } = useTranslation();
   const { slug } = Route.useParams();
+  const now = useNow();
   const serenade = usePublicSerenade(slug);
   const isOpen = serenade.data?.status === "CLOSED";
   const dedications = useSerenadeDedications(slug, isOpen);
-
   const status = serenade.data?.status;
   const season = serenade.data?.season;
+
   useInvalidateAt(status === "RECEIVING" ? season?.receivingEndsAt : status === "PREPARING" ? season?.opensAt : null, [
     queryKeys.serenade.public(slug),
   ]);
 
   if (serenade.isPending) {
     return (
-      <PageShell className="max-w-2xl space-y-6">
-        <Skeleton className="h-10 w-2/3" />
-        <Skeleton className="h-72 rounded-[2rem]" />
+      <PageShell className="max-w-3xl space-y-6">
+        <Skeleton className="h-14 w-2/3" />
+        <Skeleton className="h-72 rounded-[28px]" />
       </PageShell>
     );
   }
@@ -62,36 +64,56 @@ function PublicSerenadePage() {
     );
   }
 
-  const { ownerName } = serenade.data;
+  const { ownerName, season: current } = serenade.data;
+  const shown = flattenPages(dedications.data?.pages).length;
 
   return (
-    <PageShell className="max-w-2xl">
-      <Badge variant="eyebrow">{t("public.eyebrow")}</Badge>
-      <h1 className="mt-5 text-4xl leading-tight font-bold text-ink-900 sm:text-5xl">
-        {serenade.data.status === "CLOSED"
-          ? t("public.opened.title", { owner: ownerName })
-          : t("public.receiving.title", { owner: ownerName })}
-      </h1>
-      {serenade.data.description && <p className="mt-3 text-lg text-ink-500">{serenade.data.description}</p>}
-
-      <div className="mt-10">
-        {serenade.data.status === "RECEIVING" && <DedicateForm slug={slug} ownerName={ownerName} />}
-
-        {serenade.data.status === "PREPARING" && (
-          <div className="rounded-[2rem] bg-white p-8 text-center shadow-card">
-            <span className="mx-auto flex size-14 items-center justify-center rounded-full bg-blush-100 text-rose-500">
-              <ChefHat className="size-6" />
-            </span>
-            <h2 className="mt-5 font-display text-3xl font-bold text-ink-900">{t("public.preparing.title")}</h2>
-            <p className="mx-auto mt-2 max-w-md text-ink-500">{t("public.preparing.text", { owner: ownerName })}</p>
-            <div className="mt-6">
-              <Countdown target={serenade.data.season.opensAt} label={t("public.preparing.countdown")} />
+    <>
+      <section className="bg-paper">
+        <div className="mx-auto max-w-[1304px] px-5 py-12 sm:px-8 sm:py-14">
+          {status === "RECEIVING" ? (
+            <div className="mx-auto max-w-2xl">
+              <h1 className="text-[2.4rem] leading-tight font-extrabold text-ink sm:text-[3.2rem]">
+                {t("public.receiving.titleLead")}{" "}
+                <em className="whitespace-nowrap text-rose">{t("public.receiving.titleAccent", { owner: ownerName })}</em>
+              </h1>
+              <p className="mt-3 text-ink-soft">{t("public.receiving.text")}</p>
+              <div className="mt-10">
+                <DedicateForm slug={slug} ownerName={ownerName} />
+              </div>
             </div>
-          </div>
-        )}
-
-        {serenade.data.status === "CLOSED" && <DedicationList query={dedications} mode="public" />}
-      </div>
-    </PageShell>
+          ) : (
+            <>
+              <h1 className="text-[2.6rem] leading-tight font-extrabold text-ink sm:text-[3.8rem]">
+                {t("public.headingLead")} <em className="whitespace-nowrap text-rose">{t("public.headingAccent", { owner: ownerName })}</em>
+              </h1>
+              {status === "CLOSED" && dedications.isSuccess && (
+                <p className="mt-2 text-[0.9rem] text-ink-soft">
+                  {t("public.opened.subtitle", { count: shown, date: formatDate(current.opensAt) })}
+                </p>
+              )}
+              {serenade.data.description && <p className="mt-3 max-w-xl text-lg text-ink-soft">{serenade.data.description}</p>}
+              <div className="mt-8">
+                {status === "PREPARING" && (
+                  <div className="rounded-[28px] bg-plum p-8 text-mist sm:p-10">
+                    <h2 className="text-[1.8rem] leading-tight font-extrabold text-white">{t("public.preparing.title")}</h2>
+                    <p className="mt-2 max-w-lg">{t("public.preparing.text", { owner: ownerName })}</p>
+                    <p className="mt-6 flex flex-wrap items-baseline gap-x-4">
+                      <span className="text-[0.9rem]">{t("public.preparing.countdown")}</span>
+                      <span className="font-display text-4xl font-extrabold text-white tabular-nums">
+                        {formatCountdown(Date.parse(current.opensAt) - now)}
+                      </span>
+                    </p>
+                  </div>
+                )}
+                {status === "CLOSED" && <PublicGrid query={dedications} />}
+              </div>
+            </>
+          )}
+        </div>
+      </section>
+      <div className="flex-1 bg-paper" />
+      <CtaBand />
+    </>
   );
 }

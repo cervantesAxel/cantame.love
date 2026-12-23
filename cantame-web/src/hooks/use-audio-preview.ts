@@ -11,6 +11,9 @@ export type AudioStatus = "idle" | "loading" | "playing" | "error";
 function useAudioPreview(id: string, resolveUrl: () => Promise<string | null>) {
   const [status, setStatus] = useState<AudioStatus>("idle");
   const [error, setError] = useState<unknown>(null);
+  const [progress, setProgress] = useState(0);
+  const [elapsed, setElapsed] = useState(0);
+  const [duration, setDuration] = useState(0);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const mountedRef = useRef(true);
   const resolveRef = useRef(resolveUrl);
@@ -57,7 +60,17 @@ function useAudioPreview(id: string, resolveUrl: () => Promise<string | null>) {
       const audio = audioRef.current ?? new Audio();
       audioRef.current = audio;
       audio.src = url;
+      setProgress(0);
+      setElapsed(0);
+      audio.ontimeupdate = () => {
+        if (!mountedRef.current) return;
+        setElapsed(audio.currentTime);
+        setDuration(Number.isFinite(audio.duration) ? audio.duration : 0);
+        setProgress(audio.duration ? audio.currentTime / audio.duration : 0);
+      };
       audio.onended = () => {
+        setProgress(0);
+        setElapsed(0);
         setStatus("idle");
         if (useAudioPlayerStore.getState().playingId === id) setPlaying(null);
       };
@@ -72,7 +85,7 @@ function useAudioPreview(id: string, resolveUrl: () => Promise<string | null>) {
     }
   }, [status, id, setPlaying]);
 
-  return { status, error, toggle };
+  return { status, error, toggle, progress, elapsed, duration };
 }
 
 export default useAudioPreview;

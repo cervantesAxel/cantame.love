@@ -13,6 +13,7 @@ public class SongMapper {
             song.externalId(),
             song.title(),
             song.artist(),
+            song.artworkUrl(),
             song.previewUrl()
         );
     }

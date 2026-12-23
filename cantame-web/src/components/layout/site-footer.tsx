@@ -5,12 +5,15 @@ import { HEART_SITE_URL } from "@/lib/env";
 function SiteFooter() {
   const { t } = useTranslation();
   return (
-    <footer className="relative z-10 border-t border-ink-800/5 py-10">
-      <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-5 text-sm text-ink-400 sm:flex-row sm:px-8">
+    <footer className="relative z-10 border-t border-peach/40 bg-vinyl text-mist">
+      <div className="mx-auto flex max-w-[1304px] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 py-6 text-[0.9rem] sm:px-8">
         <p className="flex items-center gap-1.5">
-          {t("footer.madeWith")} <Heart aria-label={t("footer.love")} className="size-4 fill-rose-500 text-rose-500" />
+          {t("footer.madeWith")} <Heart aria-label={t("footer.love")} className="size-4 fill-rose-light text-rose-light" />
         </p>
-        <a href={HEART_SITE_URL} className="font-medium text-ink-500 underline-offset-4 hover:text-rose-600 hover:underline">
+        <a
+          href={HEART_SITE_URL}
+          className="inline-flex min-h-11 items-center rounded-sm font-bold text-white underline underline-offset-4 decoration-2 hover:text-peach"
+        >
           {t("footer.backToHeart")}
         </a>
       </div>

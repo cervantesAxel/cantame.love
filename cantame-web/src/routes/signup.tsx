@@ -55,13 +55,13 @@ function Signup() {
 
   return (
     <PageShell className="max-w-xl">
-      <form onSubmit={handleSubmit(onSubmit)} noValidate className="rounded-[2rem] bg-white p-8 shadow-card sm:p-12">
+      <form onSubmit={handleSubmit(onSubmit)} noValidate className="rounded-[28px] bg-white p-8 shadow-card sm:p-12">
         <Badge variant="eyebrow">{t("signup.eyebrow")}</Badge>
-        <h1 className="mt-5 text-4xl leading-tight font-bold text-ink-900">{t("signup.title")}</h1>
-        <p className="mt-3 text-ink-500">{t("signup.text")}</p>
+        <h1 className="mt-5 text-4xl leading-tight font-bold text-ink">{t("signup.title")}</h1>
+        <p className="mt-3 text-ink-soft">{t("signup.text")}</p>
 
         <div className="mt-8 space-y-2">
-          <label htmlFor="displayName" className="text-sm font-semibold text-ink-700">
+          <label htmlFor="displayName" className="text-sm font-semibold text-ink">
             {t("signup.displayName")}
           </label>
           <Input
@@ -71,8 +71,8 @@ function Signup() {
             aria-invalid={Boolean(errors.displayName)}
             {...field("displayName")}
           />
-          <p className="text-sm text-ink-400">{t("signup.displayNameHint")}</p>
-          {errors.displayName && <p className="text-sm text-rose-700">{t("signup.tooLong", { max: NAME_MAX })}</p>}
+          <p className="text-sm text-ink-soft">{t("signup.displayNameHint")}</p>
+          {errors.displayName && <p className="text-sm text-rose">{t("signup.tooLong", { max: NAME_MAX })}</p>}
         </div>
 
         <div className="mt-8 flex flex-wrap items-center gap-3">

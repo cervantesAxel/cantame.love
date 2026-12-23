@@ -10,4 +10,5 @@ import jakarta.validation.constraints.Min;
 @ConfigurationProperties(prefix = "app.rate-limit")
 public record RateLimitProperties(
         @DefaultValue("30") @Min(1) int searchPerMinute,
-        @DefaultValue("10") @Min(1) int dedicatePerMinute) {}
+        @DefaultValue("10") @Min(1) int dedicatePerMinute,
+        @DefaultValue("60") @Min(1) int previewPerMinute) {}

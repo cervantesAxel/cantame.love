@@ -28,19 +28,19 @@ function Login() {
 
   return (
     <PageShell className="max-w-xl">
-      <div className="rounded-[2rem] bg-white p-8 text-center shadow-card sm:p-12">
+      <div className="rounded-[28px] bg-white p-8 text-center shadow-card sm:p-12">
         <Badge variant="eyebrow">{t("login.eyebrow")}</Badge>
-        <h1 className="mt-5 text-4xl leading-tight font-bold text-ink-900">{t("login.title")}</h1>
-        <p className="mx-auto mt-3 max-w-sm text-ink-500">{t("login.text")}</p>
+        <h1 className="mt-5 text-4xl leading-tight font-bold text-ink">{t("login.title")}</h1>
+        <p className="mx-auto mt-3 max-w-sm text-ink-soft">{t("login.text")}</p>
 
         {error && (
-          <p role="alert" className="mt-6 rounded-2xl bg-blush-100 px-4 py-3 text-sm text-rose-700">
+          <p role="alert" className="mt-6 rounded-2xl bg-blush px-4 py-3 text-sm text-rose">
             {t(`login.errors.${error}`)}
           </p>
         )}
 
         <GoogleButton className="mt-8 w-full" onBeforeLeave={() => rememberRedirect(destination)} />
-        <p className="mt-5 text-xs text-ink-400">{t("login.privacy")}</p>
+        <p className="mt-5 text-xs text-ink-soft">{t("login.privacy")}</p>
       </div>
     </PageShell>
   );

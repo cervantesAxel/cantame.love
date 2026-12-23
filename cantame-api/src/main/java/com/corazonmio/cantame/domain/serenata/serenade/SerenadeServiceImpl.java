@@ -2,10 +2,13 @@ package com.corazonmio.cantame.domain.serenata.serenade;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -21,6 +24,7 @@ import com.corazonmio.cantame.domain.serenata.serenade.dto.mapper.SerenadeMapper
 import com.corazonmio.cantame.domain.serenata.serenade.dto.response.PublicSerenadeResponse;
 import com.corazonmio.cantame.domain.serenata.serenade.dto.response.SerenadeResponse;
 import com.corazonmio.cantame.domain.serenata.serenade.entity.Serenade;
+import com.corazonmio.cantame.domain.serenata.serenade.record.SerenadeDedicationCount;
 import com.corazonmio.cantame.domain.serenata.serenade.exception.SerenadeAlreadyExistsException;
 import com.corazonmio.cantame.domain.serenata.serenade.exception.SerenadeCreationClosedException;
 import com.corazonmio.cantame.domain.serenata.serenade.exception.SerenadeNotFoundException;
@@ -65,7 +69,8 @@ public class SerenadeServiceImpl implements SerenadeService {
         } catch (DataIntegrityViolationException e) {
             throw new SerenadeAlreadyExistsException();
         }
-        return serenadeMapper.toResponse(serenade, now);
+        // Nobody can have dedicated to it yet
+        return serenadeMapper.toResponse(serenade, now, 0);
     }
 
     @Override
@@ -75,7 +80,7 @@ public class SerenadeServiceImpl implements SerenadeService {
         return seasonRepository.findFirstByStartsAtLessThanEqualOrderByStartsAtDesc(now)
                 .flatMap(season -> serenadeRepository
                         .findByUser_UserIdAndSeason_SeasonId(userId, season.getSeasonId()))
-                .map(serenade -> serenadeMapper.toResponse(serenade, now));
+                .map(serenade -> withCount(serenade, now));
     }
 
     @Override
@@ -83,7 +88,7 @@ public class SerenadeServiceImpl implements SerenadeService {
     public Optional<SerenadeResponse> findLastMine(UUID userId) {
         Instant now = Instant.now();
         return serenadeRepository.findFirstByUser_UserIdOrderByCreatedAtDesc(userId)
-                .map(serenade -> serenadeMapper.toResponse(serenade, now));
+                .map(serenade -> withCount(serenade, now));
     }
 
     @Override
@@ -92,10 +97,20 @@ public class SerenadeServiceImpl implements SerenadeService {
         Instant now = Instant.now();
         Pageable pageable = PageRequest.of(query.page() - 1, query.limit(),
                 Sort.by(Sort.Order.desc("createdAt"), Sort.Order.desc("serenadeId")));
+        Page<Serenade> page = serenadeRepository.findByUser_UserId(userId, pageable);
+        // One query for the whole page instead of one per serenade
+        Map<UUID, Long> counts = serenadeRepository
+                .countDedications(page.getContent().stream().map(Serenade::getSerenadeId).toList())
+                .stream()
+                .collect(Collectors.toMap(SerenadeDedicationCount::serenadeId, SerenadeDedicationCount::total));
         return paginator.offset(
-                serenadeRepository.findByUser_UserId(userId, pageable),
+                page,
                 query.page(), query.limit(),
-                serenade -> serenadeMapper.toResponse(serenade, now));
+                serenade -> serenadeMapper.toResponse(serenade, now, counts.getOrDefault(serenade.getSerenadeId(), 0L)));
+    }
+
+    private SerenadeResponse withCount(Serenade serenade, Instant now) {
+        return serenadeMapper.toResponse(serenade, now, serenadeRepository.countDedications(serenade.getSerenadeId()));
     }
 
     @Override
