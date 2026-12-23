@@ -18,10 +18,11 @@ function Hero() {
           </h1>
           <p className="mt-6 max-w-md text-ink-soft">{t("landing.subtitle")}</p>
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2">
-            <Button asChild>
+            <Button asChild className="w-full sm:w-auto">
               <Link to={user ? "/dashboard" : "/login"}>{user ? t("landing.ctaDashboard") : t("landing.ctaStart")}</Link>
             </Button>
-            <Button asChild variant="link" size="text" className="px-0">
+            {/* The phone design has only the main button */}
+            <Button asChild variant="link" size="text" className="px-0 max-sm:hidden">
               <a href="#como-funciona">{t("landing.ctaHow")}</a>
             </Button>
           </div>
@@ -30,7 +31,7 @@ function Hero() {
         {/* On a phone it follows the text; on a wide screen it sits on the right, hanging off the hero */}
         <div className="relative flex justify-center lg:absolute lg:right-[-3.5rem] lg:bottom-0 lg:block lg:w-[min(780px,56vw)]">
           <HorizonDisc className="block w-[125%] max-w-none shrink-0 translate-y-[23.7%] lg:w-full" />
-          <div className="absolute top-2 left-0 -rotate-6 rounded-2xl bg-white px-4 py-3 shadow-card sm:left-6 lg:top-auto lg:bottom-7 lg:left-[6%]">
+          <div className="absolute top-2 left-0 hidden -rotate-6 rounded-2xl bg-white px-4 py-3 shadow-card sm:left-6 sm:block lg:top-auto lg:bottom-7 lg:left-[6%]">
             <p className="font-display text-[0.95rem] font-bold italic text-plum">{t("landing.chip.title")}</p>
             <p className="text-[0.75rem] text-ink-soft">{t("landing.chip.text")}</p>
           </div>

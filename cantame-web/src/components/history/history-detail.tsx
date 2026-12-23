@@ -17,7 +17,7 @@ function HistoryDetail({ serenade, displayName, isCurrent }: { serenade: Serenad
       <div className="mx-auto flex max-w-[1304px] flex-wrap items-center justify-between gap-x-8 gap-y-5 px-5 py-10 sm:px-8">
         <div>
           <p className="text-[0.85rem] font-medium text-peach">{t(`serenade.status.${serenade.status}`)}</p>
-          <h2 className="mt-1 text-[1.9rem] leading-tight font-extrabold text-white">
+          <h2 className="mt-1 text-[2rem] leading-tight font-extrabold text-white md:text-[1.9rem]">
             {serenadeTitle(serenade.title, displayName, t)}
           </h2>
           <p className="mt-2 text-[0.95rem]">
@@ -29,7 +29,7 @@ function HistoryDetail({ serenade, displayName, isCurrent }: { serenade: Serenad
           </p>
         </div>
 
-        <Button asChild variant="peach">
+        <Button asChild variant="peach" className="w-full sm:w-auto">
           {isCurrent ? (
             <Link to="/dashboard">{t("history.view")}</Link>
           ) : (

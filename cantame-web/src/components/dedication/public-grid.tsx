@@ -18,8 +18,8 @@ function PublicGrid({ query }: { query: DedicationsQuery }) {
 
   if (query.isPending) {
     return (
-      <div aria-busy className="grid gap-5 lg:grid-cols-12">
-        <Skeleton className="h-64 rounded-[28px] lg:col-span-7" />
+      <div aria-busy className="grid gap-5 md:grid-cols-2 lg:grid-cols-12">
+        <Skeleton className="h-64 rounded-[28px] md:col-span-2 lg:col-span-7" />
         <Skeleton className="h-64 rounded-[28px] lg:col-span-5" />
       </div>
     );
@@ -48,7 +48,7 @@ function PublicGrid({ query }: { query: DedicationsQuery }) {
 
   return (
     <div>
-      <ul className="grid gap-5 lg:grid-cols-12">
+      <ul className="grid gap-5 md:grid-cols-2 lg:grid-cols-12">
         {dedications.map((dedication, index) => (
           <PublicCard key={dedication.id} dedication={dedication} format={cardFormat(index)} />
         ))}

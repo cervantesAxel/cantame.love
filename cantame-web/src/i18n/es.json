@@ -17,6 +17,7 @@
     "history": "Historial",
     "greeting": "Hola, {{name}}",
     "logout": "Salir",
+    "account": "Cuenta",
     "start": "Empezar"
   },
   "footer": {
@@ -141,7 +142,8 @@
       "preparingText": "Tu serenata se está cocinando. Ya no se reciben dedicatorias, y en {{left}} se abre todo.",
       "closesIn": "Se cierra la recepción en",
       "opensIn": "Se abre en",
-      "story": "Crear historia de Instagram"
+      "story": "Crear historia de Instagram",
+      "storyShort": "Crear historia"
     },
     "opened": {
       "titleLead": "{{name}}, hoy",
@@ -192,6 +194,9 @@
     },
     "share": {
       "copy": "Copiar enlace",
+      "share": "Compartir",
+      "nativeTitle": "Mi serenata en Cántame",
+      "nativeText": "Quiero que me dediques una canción. Entra a mi serenata:",
       "copied": "Enlace copiado",
       "copyFailed": "No pudimos copiar el enlace. Cópialo a mano.",
       "label": "Tu enlace",
@@ -330,7 +335,10 @@
     "story": "Crear historia",
     "onPage": "En tu página",
     "private": "Privada",
-    "pick": "Elegir {{title}}"
+    "pick": "Elegir {{title}}",
+    "mini": "Reproductor",
+    "prev": "Disco anterior",
+    "next": "Siguiente disco"
   },
   "cta": {
     "title": "¿Y a ti quién te canta?",

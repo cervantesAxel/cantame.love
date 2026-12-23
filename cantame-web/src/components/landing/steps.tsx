@@ -1,3 +1,4 @@
+import { Heart } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { CoverArt } from "@/components/vinyl/cover-art";
 import { Vinyl } from "@/components/vinyl/vinyl";
@@ -46,25 +47,61 @@ function StepPanelOpen() {
   );
 }
 
+/** The same three screens, as the small square beside each step on a phone */
+function StepTileCreate() {
+  return (
+    <div aria-hidden className="flex size-16 shrink-0 flex-col items-center justify-center gap-1.5 rounded-2xl bg-blush md:hidden">
+      <span className="h-1.5 w-7 rounded-full bg-plum/25" />
+      <span className="h-3 w-9 rounded-full bg-plum" />
+    </div>
+  );
+}
+
+function StepTileDedicate() {
+  return (
+    <div aria-hidden className="flex size-16 shrink-0 items-center justify-center gap-[3px] rounded-2xl bg-peach-soft md:hidden">
+      {[38, 70, 100, 58, 84, 46, 72].map((height, i) => (
+        <span key={i} className="w-[3px] rounded-full bg-plum" style={{ height: `${height * 0.4}%` }} />
+      ))}
+    </div>
+  );
+}
+
+function StepTileOpen() {
+  return (
+    <div aria-hidden className="relative flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-mist md:hidden">
+      <Vinyl className="absolute left-[42%] w-9" />
+      <span className="relative z-10 -ml-3 flex size-9 -rotate-6 items-center justify-center rounded-md bg-rose-light shadow-card">
+        <Heart className="size-4 fill-plum text-plum" />
+      </span>
+    </div>
+  );
+}
+
 const STEPS = [
-  { key: "create", Panel: StepPanelCreate },
-  { key: "dedicate", Panel: StepPanelDedicate },
-  { key: "open", Panel: StepPanelOpen },
+  { key: "create", Panel: StepPanelCreate, Tile: StepTileCreate },
+  { key: "dedicate", Panel: StepPanelDedicate, Tile: StepTileDedicate },
+  { key: "open", Panel: StepPanelOpen, Tile: StepTileOpen },
 ] as const;
 
 function Steps() {
   const { t } = useTranslation();
   return (
-    <section id="como-funciona" className="mx-auto max-w-[1304px] scroll-mt-6 px-5 py-20 sm:px-8">
+    <section id="como-funciona" className="mx-auto max-w-[1304px] scroll-mt-6 px-5 py-16 sm:px-8 md:py-20">
       <h2 className="text-[2.2rem] leading-tight font-extrabold text-ink sm:text-[3.2rem]">
         {t("landing.steps.titleLead")} <em className="text-rose">{t("landing.steps.titleAccent")}</em>
       </h2>
-      <ol className="mt-8 grid gap-8 md:grid-cols-3 md:gap-5">
-        {STEPS.map(({ key, Panel }) => (
-          <li key={key}>
-            <Panel />
-            <h3 className="mt-5 font-sans text-[1.02rem] font-bold text-ink">{t(`landing.steps.${key}.title`)}</h3>
-            <p className="mt-1.5 text-[0.92rem] leading-relaxed text-ink-soft">{t(`landing.steps.${key}.text`)}</p>
+      <ol className="mt-8 grid gap-7 md:grid-cols-3 md:gap-5">
+        {STEPS.map(({ key, Panel, Tile }) => (
+          <li key={key} className="flex items-start gap-4 md:block">
+            <Tile />
+            <div className="hidden md:block">
+              <Panel />
+            </div>
+            <div className="min-w-0">
+              <h3 className="font-sans text-[1.06rem] font-bold text-ink md:mt-5 md:text-[1.02rem]">{t(`landing.steps.${key}.title`)}</h3>
+              <p className="mt-1.5 text-[0.95rem] leading-relaxed text-ink-soft md:text-[0.92rem]">{t(`landing.steps.${key}.text`)}</p>
+            </div>
           </li>
         ))}
       </ol>

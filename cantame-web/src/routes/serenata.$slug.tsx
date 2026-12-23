@@ -98,9 +98,9 @@ function PublicSerenadePage() {
                   <div className="rounded-[28px] bg-plum p-8 text-mist sm:p-10">
                     <h2 className="text-[1.8rem] leading-tight font-extrabold text-white">{t("public.preparing.title")}</h2>
                     <p className="mt-2 max-w-lg">{t("public.preparing.text", { owner: ownerName })}</p>
-                    <p className="mt-6 flex flex-wrap items-baseline gap-x-4">
-                      <span className="text-[0.9rem]">{t("public.preparing.countdown")}</span>
-                      <span className="font-display text-4xl font-extrabold text-white tabular-nums">
+                    <p className="mt-6 flex flex-col gap-1 sm:flex-row sm:flex-wrap sm:items-baseline sm:gap-x-4">
+                      <span className="text-[0.95rem]">{t("public.preparing.countdown")}</span>
+                      <span className="font-display text-[3.9rem] leading-none font-extrabold text-white tabular-nums max-[360px]:text-[3.2rem] sm:text-4xl">
                         {formatCountdown(Date.parse(current.opensAt) - now)}
                       </span>
                     </p>

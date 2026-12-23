@@ -9,7 +9,6 @@ import { serenadeHeading } from "@/lib/serenade-title";
 import { formatCountdown, formatDate, formatTime } from "@/lib/time";
 import type { Serenade } from "@/types/serenade";
 import { ShareLink } from "./share-link";
-import { StoryButton } from "./story-button";
 import { Timeline } from "./timeline";
 
 /** The owner's view while the serenade is still sealed: the link, the box and how long is left */
@@ -46,9 +45,7 @@ function OwnerPanel({ serenade, displayName }: { serenade: Serenade; displayName
             </p>
             {phase === "receiving" && (
               <div className="mt-7 max-w-xl">
-                <ShareLink url={serenade.url}>
-                  <StoryButton onClick={() => setStoryOpen(true)} />
-                </ShareLink>
+                <ShareLink url={serenade.url} onStory={() => setStoryOpen(true)} />
               </div>
             )}
           </div>
@@ -59,9 +56,11 @@ function OwnerPanel({ serenade, displayName }: { serenade: Serenade; displayName
 
       <section className="flex-1 bg-plum text-mist">
         <div className="mx-auto max-w-[1304px] px-5 py-10 sm:px-8">
-          <p className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-            <span className="text-[0.9rem]">{t(phase === "receiving" ? "dashboard.hero.closesIn" : "dashboard.hero.opensIn")}</span>
-            <span className="font-display text-4xl font-extrabold text-white tabular-nums sm:text-5xl">{left}</span>
+          <p className="flex flex-col gap-1 sm:flex-row sm:flex-wrap sm:items-baseline sm:gap-x-4">
+            <span className="text-[0.95rem]">{t(phase === "receiving" ? "dashboard.hero.closesIn" : "dashboard.hero.opensIn")}</span>
+            <span className="font-display text-[3.9rem] leading-none font-extrabold text-white tabular-nums max-[360px]:text-[3.2rem] sm:text-5xl">
+              {left}
+            </span>
           </p>
           <div className="mt-7">
             <Timeline season={season} phase={phase} />

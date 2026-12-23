@@ -4,24 +4,30 @@ import { SunsetCover } from "@/components/vinyl/sunset-cover";
 import { Vinyl } from "@/components/vinyl/vinyl";
 import { Waveform } from "@/components/vinyl/waveform";
 
-/** "Escucha con calma": what an opened dedication looks like. The example is labelled as one. */
+/**
+ * "Escucha con calma": what an opened dedication looks like. The example is labelled as one.
+ * On a phone the order is title, text, record, card (the card over the record); from 768px the record is
+ * on the left and the text on the right. The text column is `display: contents` on a phone so that its
+ * parts can be ordered around the record.
+ */
 function Listen() {
   const { t } = useTranslation();
   return (
     <section className="bg-blush">
-      <div className="mx-auto grid max-w-[1304px] items-center gap-12 px-5 py-20 sm:px-8 md:grid-cols-2">
-        <div aria-hidden className="relative mx-auto flex w-full max-w-xl items-center">
+      <div className="mx-auto grid max-w-[1304px] items-center gap-x-12 px-5 py-16 sm:px-8 md:grid-cols-2 md:py-20">
+        <div
+          aria-hidden
+          className="relative order-3 mt-8 flex items-center max-md:w-[112%] md:order-none md:mx-auto md:mt-0 md:w-full md:max-w-xl"
+        >
           <SunsetCover className="relative z-10 w-[64%] rounded-xl shadow-card" />
           <Vinyl className="-ml-[16%] w-[60%]" />
         </div>
-
-        <div>
-          <h2 className="text-[2.2rem] leading-tight font-extrabold text-ink sm:text-[3.2rem]">
+        <div className="contents md:block">
+          <h2 className="order-1 text-[2.2rem] leading-tight font-extrabold text-ink sm:text-[3.2rem]">
             {t("landing.listen.titleLead")} <em className="text-rose">{t("landing.listen.titleAccent")}</em>
           </h2>
-          <p className="mt-3 max-w-md text-ink-soft">{t("landing.listen.text")}</p>
-
-          <figure className="mt-7 rounded-[20px] bg-white p-5 shadow-soft">
+          <p className="order-2 mt-3 max-w-md text-ink-soft">{t("landing.listen.text")}</p>
+          <figure className="relative z-10 order-4 -mt-10 rounded-[20px] bg-white p-5 shadow-soft md:mt-7">
             <blockquote className="font-display text-[1.05rem] leading-snug font-bold italic text-ink">
               “{t("landing.listen.quote")}”
             </blockquote>

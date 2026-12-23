@@ -30,13 +30,16 @@ function OpenedSerenade({ serenade, displayName }: { serenade: Serenade; display
 
   const dedications = flattenPages(query.data?.pages);
   const current = dedications.find((d) => d.id === pick?.id) ?? dedications[0];
+  const currentIndex = current ? dedications.indexOf(current) : -1;
+  const previous = currentIndex > 0 ? dedications[currentIndex - 1] : undefined;
+  const next = currentIndex >= 0 ? dedications[currentIndex + 1] : undefined;
   const shown = dedications.filter((d) => d.status === "VISIBLE").length;
   const firstName = displayName.trim().split(/\s+/)[0] ?? "";
 
   return (
     <>
       <section className="bg-plum text-mist">
-        <div className="mx-auto max-w-[1304px] px-5 pt-12 pb-16 sm:px-8">
+        <div className="mx-auto max-w-[1304px] px-5 pt-10 pb-14 sm:px-8 md:pt-12 md:pb-16">
           <h1 className="text-[2.4rem] leading-tight font-extrabold text-white sm:text-[3.4rem]">
             {t("dashboard.opened.titleLead", { name: firstName })} <em className="whitespace-nowrap text-peach">{t("dashboard.opened.titleAccent")}</em>
           </h1>
@@ -65,6 +68,8 @@ function OpenedSerenade({ serenade, displayName }: { serenade: Serenade; display
                   )
                 }
                 onStory={() => setStoryOpen(true)}
+                onPrev={previous ? () => setPick({ id: previous.id, autoPlay: true }) : undefined}
+                onNext={next ? () => setPick({ id: next.id, autoPlay: true }) : undefined}
               />
             ) : (
               <p className="py-10 text-center font-display text-2xl italic text-white">{t("dashboard.opened.empty")}</p>
@@ -86,7 +91,8 @@ function OpenedSerenade({ serenade, displayName }: { serenade: Serenade; display
 
       {dedications.length > 0 && (
         <section aria-labelledby="my-discs" className="flex-1 bg-paper">
-          <div className="mx-auto max-w-[1304px] px-5 py-14 sm:px-8">
+          {/* The extra room at the bottom of a phone is for the small player that floats over the page */}
+          <div className="mx-auto max-w-[1304px] px-5 pt-12 pb-32 sm:px-8 md:py-14">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
                 <h2 id="my-discs" className="text-[2rem] leading-tight font-extrabold text-ink sm:text-[2.6rem]">
@@ -96,7 +102,7 @@ function OpenedSerenade({ serenade, displayName }: { serenade: Serenade; display
                   {shown > 0 ? t("dashboard.opened.shown", { count: shown }) : t("dashboard.opened.shownNone")}
                 </p>
               </div>
-              <Button asChild>
+              <Button asChild className="max-md:hidden">
                 <Link to="/serenata/$slug" params={{ slug: serenade.slug }}>
                   {t("dashboard.opened.viewPage")}
                 </Link>
@@ -115,6 +121,11 @@ function OpenedSerenade({ serenade, displayName }: { serenade: Serenade; display
                 </p>
               )}
             </div>
+            <Button asChild className="mt-8 w-full md:hidden">
+              <Link to="/serenata/$slug" params={{ slug: serenade.slug }}>
+                {t("dashboard.opened.viewPage")}
+              </Link>
+            </Button>
           </div>
         </section>
       )}

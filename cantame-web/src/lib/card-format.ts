@@ -10,9 +10,13 @@ export function cardFormat(index: number): CardFormat {
   return CARD_FORMATS[((index % CARD_FORMATS.length) + CARD_FORMATS.length) % CARD_FORMATS.length]!;
 }
 
-/** Columns each card takes in a 12-column grid, so each group of five fills exactly two rows */
+/**
+ * Columns each card takes in a 12-column grid, so each group of five fills exactly two rows.
+ * Between 768px and 1023px the grid has two columns: the wide card takes both, the rest go two by two.
+ * (The last class of each is the 12-column one: the test reads it.)
+ */
 export const CARD_SPAN: Record<CardFormat, string> = {
-  featured: "lg:col-span-7",
+  featured: "md:col-span-2 lg:col-span-7",
   message: "lg:col-span-5",
   cover: "lg:col-span-4",
   bubble: "lg:col-span-4",

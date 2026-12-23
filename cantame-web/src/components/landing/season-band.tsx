@@ -30,7 +30,7 @@ function SeasonBand() {
         {season && phase && target && (
           <div className="shrink-0 md:text-right">
             <p className="text-[0.85rem] font-medium text-peach">{t(`band.${phase}.countdown`)}</p>
-            <p className="font-display text-5xl font-extrabold text-white tabular-nums sm:text-[3.5rem]">
+            <p className="font-display text-[3.9rem] leading-none font-extrabold text-white tabular-nums max-[360px]:text-[3.2rem] sm:text-[3.5rem]">
               {formatCountdown(Date.parse(target) - now)}
             </p>
           </div>

@@ -28,7 +28,8 @@ function Shelf({
   const lastYear = ordered.length > 0 ? serenadeYear(ordered[ordered.length - 1]!) : new Date().getFullYear();
 
   return (
-    <div className="flex flex-wrap items-end gap-x-10 gap-y-10">
+    // On a phone only the shelf slides sideways, one sleeve at a time; from 768px it wraps like before
+    <div className="-mx-5 flex snap-x snap-mandatory items-end gap-6 overflow-x-auto px-5 pt-2 pb-8 [scrollbar-width:none] sm:-mx-8 sm:px-8 md:mx-0 md:snap-none md:flex-wrap md:gap-x-10 md:gap-y-10 md:overflow-visible md:p-0 [&::-webkit-scrollbar]:hidden">
       {ordered.map((serenade) => {
         const selected = serenade.id === selectedId;
         const year = serenadeYear(serenade);
@@ -40,7 +41,7 @@ function Shelf({
             aria-label={t("history.openYear", { year })}
             onClick={() => onSelect(serenade.id)}
             className={cn(
-              "group relative flex w-[min(100%,26rem)] cursor-pointer items-end rounded-2xl p-2 outline-none transition focus-visible:ring-4 focus-visible:ring-rose/40",
+              "group relative flex w-[78%] shrink-0 cursor-pointer snap-center items-end rounded-2xl p-2 outline-none transition focus-visible:ring-4 focus-visible:ring-rose/40 sm:w-[26rem] md:w-[min(100%,26rem)] md:shrink md:snap-align-none",
               serenades.length > 1 && (selected ? "bg-white/70 ring-2 ring-peach" : "hover:bg-white/50"),
             )}
           >
@@ -50,7 +51,7 @@ function Shelf({
         );
       })}
 
-      <ul aria-label={t("history.next3")} className="flex items-end gap-6 pb-2">
+      <ul aria-label={t("history.next3")} className="flex shrink-0 items-end gap-6 pb-2 pr-5 md:pr-0">
         {SLOT_SIZES.slice(0, FUTURE_SLOTS).map((size, i) => (
           <li
             key={size}
