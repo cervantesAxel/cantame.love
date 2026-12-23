@@ -40,13 +40,21 @@ function Shelf({
             aria-pressed={selected}
             aria-label={t("history.openYear", { year })}
             onClick={() => onSelect(serenade.id)}
-            className={cn(
-              "group relative flex w-[78%] shrink-0 cursor-pointer snap-center items-end rounded-2xl p-2 outline-none transition focus-visible:ring-4 focus-visible:ring-rose/40 sm:w-[26rem] md:w-[min(100%,26rem)] md:shrink md:snap-align-none",
-              serenades.length > 1 && (selected ? "bg-white/70 ring-2 ring-peach" : "hover:bg-white/50"),
-            )}
+            className="group relative flex w-[78%] shrink-0 cursor-pointer snap-center items-end rounded-2xl p-2 outline-none focus-visible:ring-4 focus-visible:ring-rose/40 sm:w-[26rem] md:w-[min(100%,26rem)] md:shrink md:snap-align-none"
           >
-            <SunsetCover year={year} className="relative z-10 w-[62%] shadow-card" />
-            <Vinyl className="-ml-[22%] mb-[4%] w-[58%] transition-transform duration-300 group-hover:translate-x-2" />
+            {/* No box behind it: the chosen one lifts its sleeve and pulls the record out a little more */}
+            <SunsetCover
+              year={year}
+              className={cn("relative z-10 w-[62%] shadow-card transition duration-300", selected && serenades.length > 1 && "-translate-y-2")}
+            />
+            <Vinyl
+              covers={serenade.covers}
+              ring={serenade.dedicationCount > 0 ? t("history.discRing", { count: serenade.dedicationCount, year }) : undefined}
+              className={cn(
+                "-ml-[22%] mb-[4%] w-[58%] transition-transform duration-300",
+                selected && serenades.length > 1 ? "translate-x-3" : "group-hover:translate-x-2",
+              )}
+            />
           </button>
         );
       })}

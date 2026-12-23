@@ -14,6 +14,8 @@ export type Serenade = {
   closedAt: string | null;
   /** How many dedications arrived. Only the number: the rest stays sealed until the serenade opens. */
   dedicationCount: number;
+  /** A few song covers, only once the serenade has opened and only in the history. Empty everywhere else. */
+  covers: string[];
 };
 
 export type PublicSerenade = {

@@ -24,6 +24,8 @@ import com.corazonmio.cantame.domain.serenata.serenade.dto.mapper.SerenadeMapper
 import com.corazonmio.cantame.domain.serenata.serenade.dto.response.PublicSerenadeResponse;
 import com.corazonmio.cantame.domain.serenata.serenade.dto.response.SerenadeResponse;
 import com.corazonmio.cantame.domain.serenata.serenade.entity.Serenade;
+import com.corazonmio.cantame.domain.serenata.serenade.enums.SerenadeStatus;
+import com.corazonmio.cantame.domain.serenata.serenade.record.SerenadeCover;
 import com.corazonmio.cantame.domain.serenata.serenade.record.SerenadeDedicationCount;
 import com.corazonmio.cantame.domain.serenata.serenade.exception.SerenadeAlreadyExistsException;
 import com.corazonmio.cantame.domain.serenata.serenade.exception.SerenadeCreationClosedException;
@@ -40,6 +42,8 @@ import lombok.RequiredArgsConstructor;
 public class SerenadeServiceImpl implements SerenadeService {
 
     private static final int MAX_SLUG_ATTEMPTS = 5;
+    // Covers on a record of the history: the label has room for four
+    private static final int COVERS_PER_SERENADE = 4;
 
     private final SerenadeRepository serenadeRepository;
     private final SeasonRepository seasonRepository;
@@ -98,15 +102,32 @@ public class SerenadeServiceImpl implements SerenadeService {
         Pageable pageable = PageRequest.of(query.page() - 1, query.limit(),
                 Sort.by(Sort.Order.desc("createdAt"), Sort.Order.desc("serenadeId")));
         Page<Serenade> page = serenadeRepository.findByUser_UserId(userId, pageable);
-        // One query for the whole page instead of one per serenade
+        //One query for the whole page instead of one per serenade
         Map<UUID, Long> counts = serenadeRepository
                 .countDedications(page.getContent().stream().map(Serenade::getSerenadeId).toList())
                 .stream()
                 .collect(Collectors.toMap(SerenadeDedicationCount::serenadeId, SerenadeDedicationCount::total));
+        Map<UUID, List<String>> covers = coversOfOpened(page.getContent(), now);
         return paginator.offset(
                 page,
                 query.page(), query.limit(),
-                serenade -> serenadeMapper.toResponse(serenade, now, counts.getOrDefault(serenade.getSerenadeId(), 0L)));
+                serenade -> serenadeMapper.toResponse(serenade, now,
+                        counts.getOrDefault(serenade.getSerenadeId(), 0L),
+                        covers.getOrDefault(serenade.getSerenadeId(), List.of())));
+    }
+
+    /* What a record on the shelf shows. Only serenades that have opened: before that the songs stay a secret. */
+    private Map<UUID, List<String>> coversOfOpened(List<Serenade> serenades, Instant now) {
+        List<UUID> opened = serenades.stream()
+                .filter(serenade -> serenade.statusAt(now) == SerenadeStatus.CLOSED)
+                .map(Serenade::getSerenadeId)
+                .toList();
+        if (opened.isEmpty()) {
+            return Map.of();
+        }
+        return serenadeRepository.findCovers(opened, COVERS_PER_SERENADE).stream()
+                .collect(Collectors.groupingBy(SerenadeCover::getSerenadeId,
+                        Collectors.mapping(SerenadeCover::getThumbnailUrl, Collectors.toList())));
     }
 
     private SerenadeResponse withCount(Serenade serenade, Instant now) {

@@ -13,6 +13,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import com.corazonmio.cantame.domain.serenata.serenade.entity.Serenade;
+import com.corazonmio.cantame.domain.serenata.serenade.record.SerenadeCover;
 import com.corazonmio.cantame.domain.serenata.serenade.record.SerenadeDedicationCount;
 
 public interface SerenadeRepository extends JpaRepository<Serenade, UUID> {
@@ -46,4 +47,23 @@ public interface SerenadeRepository extends JpaRepository<Serenade, UUID> {
             group by d.serenade.serenadeId
             """)
     List<SerenadeDedicationCount> countDedications(@Param("serenadeIds") Collection<UUID> serenadeIds);
+
+    /*
+     * The first covers of each serenade, in the order they arrived, at most `perSerenade` for each one. Native because
+     * "the first N of each group" needs a window function. Dedications without a picture are skipped.
+     */
+    @Query(value = """
+            select ranked.serenade_id as "serenadeId", ranked.song_thumbnail_url as "thumbnailUrl"
+            from (
+                select d.serenade_id, d.song_thumbnail_url,
+                       row_number() over (partition by d.serenade_id order by d.created_at asc, d.dedication_id asc) as position
+                from dedications d
+                where d.serenade_id in (:serenadeIds)
+                  and d.song_thumbnail_url is not null
+            ) ranked
+            where ranked.position <= :perSerenade
+            order by ranked.serenade_id, ranked.position
+            """, nativeQuery = true)
+    List<SerenadeCover> findCovers(@Param("serenadeIds") Collection<UUID> serenadeIds,
+            @Param("perSerenade") int perSerenade);
 }

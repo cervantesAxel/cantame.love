@@ -1,6 +1,7 @@
 package com.corazonmio.cantame.domain.serenata.serenade.dto.response;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 import com.corazonmio.cantame.domain.serenata.season.dto.response.SeasonResponse;
@@ -18,5 +19,7 @@ public record SerenadeResponse(
     Instant createdAt,
     Instant closedAt,
     /* How many dedications arrived. Just the number: who sent what stays sealed until the serenade opens */
-    long dedicationCount
+    long dedicationCount,
+    /* Up to a few song covers, only once the serenade has opened (before that they stay sealed). Only in the history. */
+    List<String> covers
 ) {}

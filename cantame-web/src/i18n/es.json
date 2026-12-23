@@ -167,6 +167,8 @@
       "text": "Cuando crees tu primera serenata aparecerá aquí.",
       "cta": "Crear mi serenata"
     },
+    "discRing_one": "{{count}} canción · {{year}}",
+    "discRing_other": "{{count}} canciones · {{year}}",
     "pagination": "Paginación",
     "previous": "Anterior",
     "next": "Siguiente",

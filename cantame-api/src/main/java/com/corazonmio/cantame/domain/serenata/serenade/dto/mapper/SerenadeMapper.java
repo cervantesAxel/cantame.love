@@ -1,6 +1,7 @@
 package com.corazonmio.cantame.domain.serenata.serenade.dto.mapper;
 
 import java.time.Instant;
+import java.util.List;
 
 import org.springframework.stereotype.Component;
 
@@ -20,6 +21,10 @@ public class SerenadeMapper {
     private final FrontendProperties frontend;
 
     public SerenadeResponse toResponse(Serenade serenade, Instant now, long dedicationCount) {
+        return toResponse(serenade, now, dedicationCount, List.of());
+    }
+
+    public SerenadeResponse toResponse(Serenade serenade, Instant now, long dedicationCount, List<String> covers) {
         return new SerenadeResponse(
             serenade.getSerenadeId(),
             serenade.getSlug(),
@@ -30,7 +35,8 @@ public class SerenadeMapper {
             SeasonMapper.toResponse(serenade.getSeason()),
             serenade.getCreatedAt(),
             serenade.getClosedAt(),
-            dedicationCount);
+            dedicationCount,
+            covers);
     }
 
     public PublicSerenadeResponse toPublicResponse(Serenade serenade, Instant now) {
