@@ -10,6 +10,13 @@ export const queryKeys = {
     mine: ["dedications", "mine"] as const,
     bySerenade: (slug: string) => ["dedications", "serenade", slug] as const,
   },
+  portraits: {
+    all: ["portraits"] as const,
+    mine: ["portraits", "mine"] as const,
+    detail: (slug: string) => ["portraits", "detail", slug] as const,
+    songs: (slug: string, side: "SELF" | "OTHERS") => ["portraits", "songs", slug, side] as const,
+    public: (slug: string) => ["portraits", "public", slug] as const,
+  },
   songs: {
     search: (term: string) => ["songs", "search", term] as const,
     preview: (externalId: string) => ["songs", "preview", externalId] as const,

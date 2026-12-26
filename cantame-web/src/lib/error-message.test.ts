@@ -15,6 +15,19 @@ describe("describeError", () => {
     expect(describeError(new HttpError(422, ["Song with id 123 was not found"]), t)).toBe("No encontramos esa canción. Elige otra.");
   });
 
+  it("explains the errors of the mariachi in Spanish, whatever number the API puts in them", () => {
+    const explain = (status: number, message: string) => describeError(new HttpError(status, [message]), t);
+
+    expect(explain(409, "You can have at most 3 active portraits; archive one first")).toContain("máximo de mariachis activos");
+    expect(explain(409, "A portrait takes at most 5 songs of its owner")).toContain("canciones propias");
+    expect(explain(409, "You can send at most 3 songs to a portrait")).toContain("máximo de canciones a este mariachi");
+    expect(explain(409, "This portrait is archived and no longer changes")).toContain("ya está terminado");
+    expect(explain(409, "That song is already among your picks")).toBe("Esa canción ya está entre las tuyas.");
+    expect(explain(409, "You already sent that song to this portrait")).toBe("Esa canción ya la mandaste a este mariachi.");
+    expect(explain(404, "Portrait ana-abc123 not found")).toBe("No encontramos ese mariachi.");
+    expect(explain(404, "Portrait song 4c1e not found")).toBe("No encontramos esa canción. Elige otra.");
+  });
+
   it("falls back to the status for unknown messages and never leaks the English text", () => {
     const text = describeError(new HttpError(429, ["Too many requests"]), t);
     expect(text).toBe("Vas muy rápido. Espera un momento e inténtalo de nuevo.");
@@ -28,7 +41,8 @@ describe("describeError", () => {
   });
 
   it("has a Spanish text for every key it can return", () => {
-    const keys = ["noSeason", "serenadeExists", "creationClosed", "notReceiving", "sealed", "catalogDown", "accountDisabled", "songNotFound", "noSerenade"];
+    const keys = ["noSeason", "serenadeExists", "creationClosed", "notReceiving", "sealed", "catalogDown", "accountDisabled", "songNotFound", "noSerenade",
+      "portraitNotFound", "portraitLimit", "portraitArchived", "ownSongLimit", "ownSongAlreadyAdded", "contributionLimit", "songAlreadySent"];
     for (const key of keys) expect(i18n.exists(`errors.${key}`)).toBe(true);
   });
 });

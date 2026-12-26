@@ -104,6 +104,10 @@ export async function apiPatch<T>(path: string, body?: unknown): Promise<T> {
   return (await apiRequest<T>(path, { method: "PATCH", body })).data;
 }
 
+export async function apiDelete(path: string): Promise<void> {
+  await apiRequest<void>(path, { method: "DELETE" });
+}
+
 export async function apiGetCursorPage<T>(
   path: string,
   query: Record<string, QueryValue>,

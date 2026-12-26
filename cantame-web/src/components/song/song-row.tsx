@@ -11,9 +11,15 @@ type SongRowProps = {
   song: SongSearchResult;
   selected?: boolean;
   onSelect?: (song: SongSearchResult) => void;
+  /** The words of the button, when "Elegir" / "Elegida" are not the right ones */
+  actionLabel?: string;
+  selectedLabel?: string;
+  /** Not pickable right now (already taken, or something is being sent) */
+  disabled?: boolean;
+  busy?: boolean;
 };
 
-function SongRow({ song, selected = false, onSelect }: SongRowProps) {
+function SongRow({ song, selected = false, onSelect, actionLabel, selectedLabel, disabled = false, busy = false }: SongRowProps) {
   const { t } = useTranslation();
   const preview = useSongPreview({ externalId: song.externalId, previewUrl: song.previewUrl });
 
@@ -31,9 +37,17 @@ function SongRow({ song, selected = false, onSelect }: SongRowProps) {
       </div>
       {song.previewUrl && <PlayButton status={preview.status} onToggle={() => void preview.toggle()} label={song.title} />}
       {onSelect && (
-        <Button size="sm" variant={selected ? "rose" : "soft"} className="px-4" onClick={() => onSelect(song)} aria-pressed={selected}>
+        <Button
+          size="sm"
+          variant={selected ? "rose" : "soft"}
+          className="px-4"
+          onClick={() => onSelect(song)}
+          aria-pressed={selected}
+          disabled={disabled}
+          aria-busy={busy || undefined}
+        >
           {selected ? <Check /> : null}
-          {selected ? t("song.selected") : t("song.choose")}
+          {selected ? (selectedLabel ?? t("song.selected")) : (actionLabel ?? t("song.choose"))}
         </Button>
       )}
     </li>

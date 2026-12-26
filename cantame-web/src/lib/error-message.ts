@@ -10,11 +10,19 @@ const KNOWN_MESSAGES: Record<string, string> = {
   "The dedications stay sealed until the serenade opens": "errors.sealed",
   "The song catalog is unavailable right now": "errors.catalogDown",
   "Your account is disabled": "errors.accountDisabled",
+  "This portrait is archived and no longer changes": "errors.portraitArchived",
+  "That song is already among your picks": "errors.ownSongAlreadyAdded",
+  "You already sent that song to this portrait": "errors.songAlreadySent",
 };
 
 const KNOWN_PREFIXES: Array<[prefix: string, key: string]> = [
   ["Song with id", "errors.songNotFound"],
   ["You have no serenade", "errors.noSerenade"],
+  ["You can have at most", "errors.portraitLimit"],
+  ["A portrait takes at most", "errors.ownSongLimit"],
+  ["You can send at most", "errors.contributionLimit"],
+  ["Portrait song", "errors.songNotFound"],
+  ["Portrait ", "errors.portraitNotFound"],
 ];
 
 export function describeError(error: unknown, t: TFunction): string {

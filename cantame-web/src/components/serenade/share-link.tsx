@@ -12,8 +12,16 @@ import { StoryButton } from "./story-button";
  * menu, or the link copied when there is none) and the story; a wide screen gets the copy button and the
  * WhatsApp shortcut.
  */
-function ShareLink({ url, onStory }: { url: string; onStory?: () => void }) {
+type ShareTexts = { nativeTitle: string; nativeText: string; whatsappText: string };
+
+function ShareLink({ url, onStory, texts }: { url: string; onStory?: () => void; texts?: ShareTexts }) {
   const { t } = useTranslation();
+  // Serenades are the default: another page that shares a link passes its own words
+  const words = texts ?? {
+    nativeTitle: t("serenade.share.nativeTitle"),
+    nativeText: t("serenade.share.nativeText"),
+    whatsappText: t("serenade.share.whatsappText", { url }),
+  };
   const [copied, setCopied] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => void (timer.current && clearTimeout(timer.current)), []);
@@ -44,7 +52,7 @@ function ShareLink({ url, onStory }: { url: string; onStory?: () => void }) {
       return;
     }
     try {
-      await navigator.share({ title: t("serenade.share.nativeTitle"), text: t("serenade.share.nativeText"), url });
+      await navigator.share({ title: words.nativeTitle, text: words.nativeText, url });
     } catch (error) {
       // Closing the menu is not a failure
       if (error instanceof DOMException && error.name === "AbortError") return;
@@ -104,7 +112,7 @@ function ShareLink({ url, onStory }: { url: string; onStory?: () => void }) {
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-x-6">
           <Button asChild variant="link" size="text" className="px-0">
-            <a href={whatsappShareUrl(url, t("serenade.share.whatsappText", { url }))} target="_blank" rel="noopener noreferrer">
+            <a href={whatsappShareUrl(url, words.whatsappText)} target="_blank" rel="noopener noreferrer">
               {t("serenade.share.whatsapp")}
             </a>
           </Button>

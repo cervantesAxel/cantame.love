@@ -108,3 +108,26 @@
     transition-duration: 0.001ms !important;
   }
 }
+
+/* The mariachi hops a little while it waits for the music; it stays still for people who ask for less motion */
+@keyframes mariachi-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+.mariachi-bob {
+  animation: mariachi-bob 1.7s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mariachi-bob {
+    animation: none;
+  }
+}

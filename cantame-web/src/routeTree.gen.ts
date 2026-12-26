@@ -16,7 +16,10 @@ import { Route as PrivacidadRouteImport } from './routes/privacidad'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated.dashboard'
 import { Route as AuthenticatedHistoryRouteImport } from './routes/_authenticated.history'
+import { Route as RetratoSlugRouteImport } from './routes/retrato.$slug'
 import { Route as SerenataSlugRouteImport } from './routes/serenata.$slug'
+import { Route as AuthenticatedMariachiIndexRouteImport } from './routes/_authenticated.mariachi.index'
+import { Route as AuthenticatedMariachiSlugRouteImport } from './routes/_authenticated.mariachi.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -52,11 +55,28 @@ const AuthenticatedHistoryRoute = AuthenticatedHistoryRouteImport.update({
   path: '/history',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const RetratoSlugRoute = RetratoSlugRouteImport.update({
+  id: '/retrato/$slug',
+  path: '/retrato/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SerenataSlugRoute = SerenataSlugRouteImport.update({
   id: '/serenata/$slug',
   path: '/serenata/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedMariachiIndexRoute =
+  AuthenticatedMariachiIndexRouteImport.update({
+    id: '/mariachi/',
+    path: '/mariachi/',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedMariachiSlugRoute =
+  AuthenticatedMariachiSlugRouteImport.update({
+    id: '/mariachi/$slug',
+    path: '/mariachi/$slug',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -65,7 +85,10 @@ export interface FileRoutesByFullPath {
   '/signup': typeof SignupRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/history': typeof AuthenticatedHistoryRoute
+  '/retrato/$slug': typeof RetratoSlugRoute
   '/serenata/$slug': typeof SerenataSlugRoute
+  '/mariachi/$slug': typeof AuthenticatedMariachiSlugRoute
+  '/mariachi/': typeof AuthenticatedMariachiIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -74,7 +97,10 @@ export interface FileRoutesByTo {
   '/signup': typeof SignupRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/history': typeof AuthenticatedHistoryRoute
+  '/retrato/$slug': typeof RetratoSlugRoute
   '/serenata/$slug': typeof SerenataSlugRoute
+  '/mariachi/$slug': typeof AuthenticatedMariachiSlugRoute
+  '/mariachi': typeof AuthenticatedMariachiIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -85,7 +111,10 @@ export interface FileRoutesById {
   '/signup': typeof SignupRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/history': typeof AuthenticatedHistoryRoute
+  '/retrato/$slug': typeof RetratoSlugRoute
   '/serenata/$slug': typeof SerenataSlugRoute
+  '/_authenticated/mariachi/$slug': typeof AuthenticatedMariachiSlugRoute
+  '/_authenticated/mariachi/': typeof AuthenticatedMariachiIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -96,7 +125,10 @@ export interface FileRouteTypes {
     | '/signup'
     | '/dashboard'
     | '/history'
+    | '/retrato/$slug'
     | '/serenata/$slug'
+    | '/mariachi/$slug'
+    | '/mariachi/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -105,7 +137,10 @@ export interface FileRouteTypes {
     | '/signup'
     | '/dashboard'
     | '/history'
+    | '/retrato/$slug'
     | '/serenata/$slug'
+    | '/mariachi/$slug'
+    | '/mariachi'
   id:
     | '__root__'
     | '/'
@@ -115,7 +150,10 @@ export interface FileRouteTypes {
     | '/signup'
     | '/_authenticated/dashboard'
     | '/_authenticated/history'
+    | '/retrato/$slug'
     | '/serenata/$slug'
+    | '/_authenticated/mariachi/$slug'
+    | '/_authenticated/mariachi/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -124,6 +162,7 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   PrivacidadRoute: typeof PrivacidadRoute
   SignupRoute: typeof SignupRoute
+  RetratoSlugRoute: typeof RetratoSlugRoute
   SerenataSlugRoute: typeof SerenataSlugRoute
 }
 
@@ -178,6 +217,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedHistoryRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/retrato/$slug': {
+      id: '/retrato/$slug'
+      path: '/retrato/$slug'
+      fullPath: '/retrato/$slug'
+      preLoaderRoute: typeof RetratoSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/serenata/$slug': {
       id: '/serenata/$slug'
       path: '/serenata/$slug'
@@ -185,17 +231,35 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SerenataSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/mariachi/': {
+      id: '/_authenticated/mariachi/'
+      path: '/mariachi'
+      fullPath: '/mariachi/'
+      preLoaderRoute: typeof AuthenticatedMariachiIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/mariachi/$slug': {
+      id: '/_authenticated/mariachi/$slug'
+      path: '/mariachi/$slug'
+      fullPath: '/mariachi/$slug'
+      preLoaderRoute: typeof AuthenticatedMariachiSlugRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
   }
 }
 
 interface AuthenticatedRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedHistoryRoute: typeof AuthenticatedHistoryRoute
+  AuthenticatedMariachiSlugRoute: typeof AuthenticatedMariachiSlugRoute
+  AuthenticatedMariachiIndexRoute: typeof AuthenticatedMariachiIndexRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedHistoryRoute: AuthenticatedHistoryRoute,
+  AuthenticatedMariachiSlugRoute: AuthenticatedMariachiSlugRoute,
+  AuthenticatedMariachiIndexRoute: AuthenticatedMariachiIndexRoute,
 }
 
 const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
@@ -208,6 +272,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   PrivacidadRoute: PrivacidadRoute,
   SignupRoute: SignupRoute,
+  RetratoSlugRoute: RetratoSlugRoute,
   SerenataSlugRoute: SerenataSlugRoute,
 }
 export const routeTree = rootRouteImport
