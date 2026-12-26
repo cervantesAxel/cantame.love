@@ -1,16 +1,25 @@
 package com.corazonmio.cantame.domain.serenata.portrait.look.entity;
 
 import java.time.Instant;
+import java.util.Collections;
+import java.util.EnumMap;
+import java.util.Map;
 
 import org.hibernate.annotations.Immutable;
 
 import com.corazonmio.cantame.domain.serenata.portrait.look.enums.LookSlot;
+import com.corazonmio.cantame.domain.serenata.portrait.look.enums.StyleFamily;
 
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.MapKeyColumn;
+import jakarta.persistence.MapKeyEnumerated;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -42,10 +51,32 @@ public class LookItem {
     @Column(name = "retired_at", insertable = false, updatable = false)
     private Instant retiredAt;
 
+    /* How much the item suits each style, 1 (a little) to 10 (made for it). It is what the rules read. */
+    @ElementCollection
+    @CollectionTable(name = "look_item_styles", joinColumns = @JoinColumn(name = "look_item_id"))
+    @MapKeyColumn(name = "style_family")
+    @MapKeyEnumerated(EnumType.STRING)
+    @Column(name = "weight", nullable = false)
+    private Map<StyleFamily, Integer> styles = new EnumMap<>(StyleFamily.class);
+
     /* Only to build items in memory (tests); the application never persists them, migrations do */
     public LookItem(String lookItemId, LookSlot slot) {
         this.lookItemId = lookItemId;
         this.slot = slot;
+    }
+
+    public LookItem(String lookItemId, LookSlot slot, Map<StyleFamily, Integer> styles) {
+        this(lookItemId, slot);
+        this.styles.putAll(styles);
+    }
+
+    public Map<StyleFamily, Integer> getStyles() {
+        return Collections.unmodifiableMap(styles);
+    }
+
+    /* 0 when the item has nothing to do with the style */
+    public int weightFor(StyleFamily family) {
+        return styles.getOrDefault(family, 0);
     }
 
     public boolean isRetired() {
