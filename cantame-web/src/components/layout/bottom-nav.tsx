@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Guitar, Heart, House, Library } from "lucide-react";
+import { Guitar, Heart, House } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useShowBottomNav } from "@/hooks/use-app-chrome";
 
@@ -7,7 +7,6 @@ const ITEMS = [
   { to: "/", key: "home", Icon: House, exact: true },
   { to: "/dashboard", key: "serenade", Icon: Heart, exact: false },
   { to: "/mariachi", key: "mariachi", Icon: Guitar, exact: false },
-  { to: "/history", key: "history", Icon: Library, exact: false },
 ] as const;
 
 /** The phone's navigation: fixed to the bottom of the window, over the home indicator when there is one */
@@ -20,7 +19,7 @@ function BottomNav() {
       aria-label={t("nav.label")}
       className="fixed inset-x-0 bottom-0 z-40 border-t border-plum/10 bg-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
     >
-      <ul className="mx-auto grid max-w-md grid-cols-4">
+      <ul className="mx-auto grid max-w-md grid-cols-3">
         {ITEMS.map(({ to, key, Icon, exact }) => (
           <li key={to}>
             <Link

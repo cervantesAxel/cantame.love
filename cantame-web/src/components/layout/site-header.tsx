@@ -25,7 +25,6 @@ function SiteHeader() {
       ? [
           { to: "/dashboard", label: t("nav.serenade"), exact: false },
           { to: "/mariachi", label: t("nav.mariachi"), exact: false },
-          { to: "/history", label: t("nav.history"), exact: false },
         ]
       : []),
   ] as const;

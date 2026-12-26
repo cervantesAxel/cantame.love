@@ -14,7 +14,6 @@
     "label": "Principal",
     "home": "Inicio",
     "serenade": "Mi serenata",
-    "history": "Historial",
     "greeting": "Hola, {{name}}",
     "logout": "Salir",
     "account": "Cuenta",
@@ -170,11 +169,6 @@
   "history": {
     "title": "Tu historial",
     "text": "Las serenatas de todas tus temporadas. Cada 14 de febrero suma un disco a tu repisa.",
-    "empty": {
-      "title": "Todavía no hay nada",
-      "text": "Cuando crees tu primera serenata aparecerá aquí.",
-      "cta": "Crear mi serenata"
-    },
     "discRing_one": "{{count}} canción · {{year}}",
     "discRing_other": "{{count}} canciones · {{year}}",
     "pagination": "Paginación",
@@ -191,7 +185,6 @@
     "opened_other": "{{count}} discos",
     "dates": "Creada el {{created}}, se abre el {{opens}}.",
     "datesOpened": "Creada el {{created}}, se abrió el {{opens}}.",
-    "view": "Ver mi serenata",
     "viewPast": "Ver esta serenata"
   },
   "serenade": {

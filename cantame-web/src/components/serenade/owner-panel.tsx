@@ -54,7 +54,7 @@ function OwnerPanel({ serenade, displayName }: { serenade: Serenade; displayName
         </div>
       </section>
 
-      <section className="flex-1 bg-plum text-mist">
+      <section className="flex-1 bg-plum text-mist group-data-[past=true]:flex-none">
         <div className="mx-auto max-w-[1304px] px-5 py-10 sm:px-8">
           <p className="flex flex-col gap-1 sm:flex-row sm:flex-wrap sm:items-baseline sm:gap-x-4">
             <span className="text-[0.95rem]">{t(phase === "receiving" ? "dashboard.hero.closesIn" : "dashboard.hero.opensIn")}</span>

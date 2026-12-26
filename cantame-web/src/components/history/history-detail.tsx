@@ -5,8 +5,8 @@ import { serenadeTitle } from "@/lib/serenade-title";
 import { formatDate } from "@/lib/time";
 import type { Serenade } from "@/types/serenade";
 
-/** The plum band under the shelf: the data of the selected serenade */
-function HistoryDetail({ serenade, displayName, isCurrent }: { serenade: Serenade; displayName: string; isCurrent: boolean }) {
+/** The plum band under the shelf: the data of the selected earlier serenade */
+function HistoryDetail({ serenade, displayName }: { serenade: Serenade; displayName: string }) {
   const { t } = useTranslation();
   const opened = serenade.status === "CLOSED";
   const count = Number.isFinite(serenade.dedicationCount) ? serenade.dedicationCount : 0;
@@ -30,13 +30,9 @@ function HistoryDetail({ serenade, displayName, isCurrent }: { serenade: Serenad
         </div>
 
         <Button asChild variant="peach" className="w-full sm:w-auto">
-          {isCurrent ? (
-            <Link to="/dashboard">{t("history.view")}</Link>
-          ) : (
-            <Link to="/serenata/$slug" params={{ slug: serenade.slug }}>
-              {t("history.viewPast")}
-            </Link>
-          )}
+          <Link to="/serenata/$slug" params={{ slug: serenade.slug }}>
+            {t("history.viewPast")}
+          </Link>
         </Button>
       </div>
     </section>

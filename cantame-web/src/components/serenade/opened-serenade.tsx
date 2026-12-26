@@ -90,7 +90,7 @@ function OpenedSerenade({ serenade, displayName }: { serenade: Serenade; display
       />
 
       {dedications.length > 0 && (
-        <section aria-labelledby="my-discs" className="flex-1 bg-paper">
+        <section aria-labelledby="my-discs" className="flex-1 bg-paper group-data-[past=true]:flex-none">
           {/* The extra room at the bottom of a phone is for the small player that floats over the page */}
           <div className="mx-auto max-w-[1304px] px-5 pt-12 pb-32 sm:px-8 md:py-14">
             <div className="flex flex-wrap items-end justify-between gap-4">

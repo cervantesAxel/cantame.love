@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
+import { WithPastSerenades } from "@/components/history/past-serenades";
 import { Notice } from "@/components/layout/notice";
 import { PageShell } from "@/components/layout/page-shell";
 import { Countdown } from "@/components/serenade/countdown";
@@ -51,28 +52,40 @@ function Dashboard() {
 
   // While sealed (and the empty-box invitation) the page is full width: it has its own bands
   if (mine && user) {
-    return isOpen ? (
-      <OpenedSerenade serenade={mine} displayName={user.displayName} />
-    ) : (
-      <OwnerPanel serenade={mine} displayName={user.displayName} />
+    return (
+      <WithPastSerenades>
+        {isOpen ? (
+          <OpenedSerenade serenade={mine} displayName={user.displayName} />
+        ) : (
+          <OwnerPanel serenade={mine} displayName={user.displayName} />
+        )}
+      </WithPastSerenades>
     );
   }
-  if (!mine && current && seasonPhase(current, now) === "receiving") return <CreateSerenadeCard season={current} />;
+  if (!mine && current && seasonPhase(current, now) === "receiving") {
+    return (
+      <WithPastSerenades>
+        <CreateSerenadeCard season={current} />
+      </WithPastSerenades>
+    );
+  }
 
   return (
-    <PageShell className="max-w-3xl space-y-10">
-      {!current ? (
-        <Notice title={t("dashboard.noSeason.title")}>{t("dashboard.noSeason.text")}</Notice>
-      ) : seasonPhase(current, now) === "upcoming" ? (
-        <Notice title={t("dashboard.upcoming.title")}>
-          {t("dashboard.upcoming.text")}
-          <span className="mt-6 block">
-            <Countdown target={current.startsAt} label={t("dashboard.upcoming.countdown")} />
-          </span>
-        </Notice>
-      ) : (
-        <Notice title={t("dashboard.late.title")}>{t("dashboard.late.text")}</Notice>
-      )}
-    </PageShell>
+    <WithPastSerenades>
+      <PageShell className="max-w-3xl space-y-10">
+        {!current ? (
+          <Notice title={t("dashboard.noSeason.title")}>{t("dashboard.noSeason.text")}</Notice>
+        ) : seasonPhase(current, now) === "upcoming" ? (
+          <Notice title={t("dashboard.upcoming.title")}>
+            {t("dashboard.upcoming.text")}
+            <span className="mt-6 block">
+              <Countdown target={current.startsAt} label={t("dashboard.upcoming.countdown")} />
+            </span>
+          </Notice>
+        ) : (
+          <Notice title={t("dashboard.late.title")}>{t("dashboard.late.text")}</Notice>
+        )}
+      </PageShell>
+    </WithPastSerenades>
   );
 }

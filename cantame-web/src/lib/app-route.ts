@@ -3,6 +3,5 @@ export const APP_ROUTE = {
   LOGIN: "/login",
   SIGNUP: "/signup",
   DASHBOARD: "/dashboard",
-  HISTORY: "/history",
   MARIACHI: "/mariachi",
 } as const;
