@@ -78,7 +78,7 @@
       "eyebrow": "Todo el año",
       "titleLead": "Tu",
       "titleAccent": "mariachi",
-      "text": "Fuera de temporada también hay algo que hacer: arma un mariachi con las canciones que te definen y compáralo con el que los demás visten para ti.",
+      "text": "Tú te ves así. Tus amigos te ven así. Arma un mariachi con las canciones que te definen y compáralo con el que los demás visten para ti.",
       "mine": "Lo que armé yo",
       "mineHint": "Se viste con las canciones que tú eliges.",
       "others": "Lo que piensan de mí",
@@ -90,10 +90,10 @@
   },
   "login": {
     "eyebrow": "Bienvenido",
-    "title": "Entra para crear tu serenata",
+    "title": "Entra a Cántame",
     "text": "Usamos tu cuenta de Google solo para saber quién eres. Nunca publicamos nada.",
     "google": "Continuar con Google",
-    "privacy": "Al continuar aceptas que usemos tu nombre y correo para tu serenata. Lee el <link>aviso de privacidad</link>.",
+    "privacy": "Al continuar aceptas que usemos tu nombre y correo para tu cuenta. Lee el <link>aviso de privacidad</link>.",
     "errors": {
       "email_not_verified": "Tu cuenta de Google no tiene el correo verificado. Verifícalo e inténtalo de nuevo.",
       "login_rejected": "No pudimos validar tu inicio de sesión. Inténtalo de nuevo.",

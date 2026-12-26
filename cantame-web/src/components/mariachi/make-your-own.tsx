@@ -1,8 +1,8 @@
-import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import useMe from "@/hooks/queries/use-me";
 import { MariachiFigure } from "./mariachi-figure";
+import { MariachiLink } from "./mariachi-link";
 
 /**
  * The end of the public page: whoever came to dress somebody else's mariachi may want one of their own. It is the only
@@ -21,7 +21,7 @@ function MakeYourOwn() {
         <h2 className="font-display text-2xl font-bold text-white">{t("mariachi.public.own.title")}</h2>
         <p className="mt-1.5 max-w-md text-[0.95rem]">{t("mariachi.public.own.text")}</p>
         <Button asChild variant="peach" className="mt-5 w-full sm:w-auto">
-          <Link to={user ? "/mariachi" : "/login"}>{user ? t("mariachi.public.own.ctaMine") : t("mariachi.public.own.cta")}</Link>
+          <MariachiLink signedIn={Boolean(user)}>{user ? t("mariachi.public.own.ctaMine") : t("mariachi.public.own.cta")}</MariachiLink>
         </Button>
       </div>
     </section>

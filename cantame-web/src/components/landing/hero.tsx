@@ -2,13 +2,22 @@ import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { AROUND_BADGE, FloatingHearts } from "@/components/layout/floating-hearts";
 import { Badge } from "@/components/ui/badge";
+import { MariachiLink } from "@/components/mariachi/mariachi-link";
 import { Button } from "@/components/ui/button";
 import { HorizonDisc } from "@/components/vinyl/horizon-disc";
+import useCurrentSeason from "@/hooks/queries/use-current-season";
 import useMe from "@/hooks/queries/use-me";
+import useNow from "@/hooks/use-now";
+import { seasonPhase } from "@/lib/season";
 
 function Hero() {
   const { t } = useTranslation();
   const { data: user } = useMe();
+  const { data: season } = useCurrentSeason();
+  const now = useNow(30_000);
+  // A serenade can only be created while the season is receiving: the rest of the year the big button is the
+  // mariachi, which is always open. Until the season is known the safe answer is the mariachi.
+  const creatingSerenades = season ? seasonPhase(season, now) === "receiving" : false;
 
   return (
     // Above the plum band that follows: the disc hangs over its edge, like a sun on the horizon
@@ -27,19 +36,26 @@ function Hero() {
           <p className="mt-6 max-w-md text-ink-soft">{t("landing.subtitle")}</p>
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2">
             <Button asChild className="w-full sm:w-auto">
-              <Link to={user ? "/dashboard" : "/login"}>{user ? t("landing.ctaDashboard") : t("landing.ctaStart")}</Link>
+              {creatingSerenades ? (
+                <Link to={user ? "/dashboard" : "/login"}>{user ? t("landing.ctaDashboard") : t("landing.ctaStart")}</Link>
+              ) : (
+                <MariachiLink signedIn={Boolean(user)}>{user ? t("landing.mariachi.ctaDashboard") : t("landing.mariachi.cta")}</MariachiLink>
+              )}
             </Button>
             {/* The phone design has only the main button */}
             <Button asChild variant="link" size="text" className="px-0 max-sm:hidden">
               <a href="#como-funciona">{t("landing.ctaHow")}</a>
             </Button>
           </div>
-          {/* The other thing the site does, said quietly: the headline and the main button are the season's */}
-          <div className="mt-4">
-            <Button asChild variant="link" size="text" className="px-0 text-ink-soft">
-              <a href="#mariachi">{t("landing.ctaMariachi")}</a>
-            </Button>
-          </div>
+          {/* The other thing the site does, said quietly. Out of season there is nothing to start for a serenade, but whoever
+              has one still wants to get back to it (the history lives there) */}
+          {(creatingSerenades || user) && (
+            <div className="mt-4">
+              <Button asChild variant="link" size="text" className="px-0 text-ink-soft">
+                {creatingSerenades ? <a href="#mariachi">{t("landing.ctaMariachi")}</a> : <Link to="/dashboard">{t("landing.ctaDashboard")}</Link>}
+              </Button>
+            </div>
+          )}
         </div>
 
         {/* On a phone it follows the text; on a wide screen it sits on the right, hanging off the hero */}

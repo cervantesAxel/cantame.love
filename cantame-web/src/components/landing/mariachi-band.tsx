@@ -1,7 +1,7 @@
-import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { MariachiLink } from "@/components/mariachi/mariachi-link";
 import { MariachiStage } from "@/components/mariachi/mariachi-stage";
 import useMe from "@/hooks/queries/use-me";
 import type { Look } from "@/types/portrait";
@@ -33,7 +33,7 @@ function MariachiAction() {
   return (
     <>
       <Button asChild variant="plum" className="w-full sm:w-auto">
-        <Link to={user ? "/mariachi" : "/login"}>{user ? t("landing.mariachi.ctaDashboard") : t("landing.mariachi.cta")}</Link>
+        <MariachiLink signedIn={Boolean(user)}>{user ? t("landing.mariachi.ctaDashboard") : t("landing.mariachi.cta")}</MariachiLink>
       </Button>
       <p className="text-sm text-ink-soft">{t("landing.mariachi.note")}</p>
     </>
