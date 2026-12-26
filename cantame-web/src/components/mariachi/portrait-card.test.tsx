@@ -35,11 +35,37 @@ afterEach(() => {
 });
 
 describe("PortraitCard", () => {
-  it("shows one generic figure for a mariachi still in construction, without asking for anything", () => {
+  it("shows both figures as they are going for a mariachi still in construction", async () => {
+    fetchMock.mockImplementation(async (url) => {
+      if (String(url).endsWith("/portraits/me/ana-1")) {
+        return ok({
+          ...summary({}),
+          self: side(look({ bodyAccessory: "body_accessory.guitar" })),
+          others: side(look({ headAccessory: "head_accessory.headphones", shirt: "shirt.sparkle" })),
+        });
+      }
+      throw new Error(`unexpected request ${String(url)}`);
+    });
     const { container } = renderWithQuery(<PortraitCard portrait={summary({})} />);
 
-    expect(container.querySelectorAll("svg")).toHaveLength(1);
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(await screen.findByText("Lo que armé")).toBeInTheDocument();
+    expect(screen.getByText("Lo que piensan de mí")).toBeInTheDocument();
+    const dances = [...container.querySelectorAll("svg[data-dance]")].map((figure) => figure.getAttribute("data-dance"));
+    expect(dances).toEqual(["guitar", "dj"]);
+    expect(screen.getByText(/4 canciones tuyas/)).toBeInTheDocument();
+  });
+
+  it("dims the side that has no songs yet, which is the generic figure", async () => {
+    fetchMock.mockImplementation(async () =>
+      ok({ ...summary({ othersSongCount: 0 }), self: side(look({ bodyAccessory: "body_accessory.guitar" })), others: { look: null, songCount: 0, stored: null, current: null } }),
+    );
+    const { container } = renderWithQuery(<PortraitCard portrait={summary({ othersSongCount: 0 })} />);
+
+    await screen.findByText("Lo que armé");
+    const figures = [...container.querySelectorAll("svg[data-dance]")];
+    expect(figures).toHaveLength(2);
+    expect(figures[0]!.getAttribute("class") ?? "").not.toContain("opacity-70");
+    expect(figures[1]!.getAttribute("class") ?? "").toContain("opacity-70");
   });
 
   it("shows both frozen figures of a finished one, each dancing its own dance", async () => {

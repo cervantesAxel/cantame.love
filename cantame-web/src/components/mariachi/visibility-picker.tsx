@@ -8,17 +8,19 @@ type VisibilityPickerProps = {
   value: PortraitVisibility;
   onChange: (visibility: PortraitVisibility) => void;
   disabled?: boolean;
+  /** Inside another card: no card of its own, and a smaller heading */
+  embedded?: boolean;
 };
 
 /** What a visitor of the link may read. A choice among four, like the radio buttons they are. */
-function VisibilityPicker({ value, onChange, disabled = false }: VisibilityPickerProps) {
+function VisibilityPicker({ value, onChange, disabled = false, embedded = false }: VisibilityPickerProps) {
   const { t } = useTranslation();
   return (
-    <section className="space-y-4 rounded-[28px] bg-paper p-5 sm:p-7">
+    <section className={cn("space-y-4", !embedded && "rounded-[28px] bg-paper p-5 sm:p-7")}>
       <div>
-        <h2 id="visibility-title" className="font-display text-2xl font-bold text-ink">
+        <h3 id="visibility-title" className={cn("font-display font-bold text-ink", embedded ? "text-xl" : "text-2xl")}>
           {t("mariachi.builder.visibility.title")}
-        </h2>
+        </h3>
         <p className="mt-1 text-[0.92rem] text-ink-soft">{t("mariachi.builder.visibility.text")}</p>
       </div>
       <div role="radiogroup" aria-labelledby="visibility-title" className="grid gap-2 sm:grid-cols-2">

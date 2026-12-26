@@ -22,6 +22,8 @@ import { describeError } from "@/lib/error-message";
 import { isHttpError } from "@/lib/http-error";
 import type { PortraitSideDetail } from "@/types/portrait";
 
+const SAVED_TOAST_MS = 1000;
+
 export const Route = createFileRoute("/_authenticated/mariachi/$slug")({ component: MariachiBuilderPage });
 
 function MariachiBuilderPage() {
@@ -104,6 +106,18 @@ function MariachiBuilderPage() {
                 {archived ? t("mariachi.builder.share.locked") : t("mariachi.builder.share.text")}
               </p>
             </div>
+            <VisibilityPicker
+              embedded
+              value={data.visibility}
+              disabled={updateVisibility.isPending}
+              onChange={(visibility) =>
+                updateVisibility.mutate(visibility, {
+                  // A confirmation of a click, not news: gone before the eye leaves the button
+                  onSuccess: () => toast.success(t("mariachi.builder.visibility.saved"), { duration: SAVED_TOAST_MS }),
+                  onError: (error) => toast.error(describeError(error, t)),
+                })
+              }
+            />
             <ShareLink
               url={data.url}
               texts={{
@@ -120,17 +134,6 @@ function MariachiBuilderPage() {
           <OthersSongsPanel slug={slug} locked={archived} />
         </div>
       </div>
-
-      <VisibilityPicker
-        value={data.visibility}
-        disabled={updateVisibility.isPending}
-        onChange={(visibility) =>
-          updateVisibility.mutate(visibility, {
-            onSuccess: () => toast.success(t("mariachi.builder.visibility.saved")),
-            onError: (error) => toast.error(describeError(error, t)),
-          })
-        }
-      />
 
       {!archived && <ArchivePortrait slug={slug} />}
 

@@ -80,6 +80,13 @@ describe("ContributePanel", () => {
     expect(screen.getByLabelText("Buscar una canción")).toBeInTheDocument();
   });
 
+  it("says who decides what comes next when the owner shows neither mariachi", () => {
+    renderWithQuery(<ContributePanel slug="ana-1" ownerName="Ana" youContributed hidden />);
+
+    expect(screen.getByText("Ana decide si muestra cómo quedó. Si quieres, manda otra.")).toBeInTheDocument();
+    expect(screen.queryByText("Si quieres, manda otra.")).not.toBeInTheDocument();
+  });
+
   it("does not thank someone who has not sent anything", () => {
     renderWithQuery(<ContributePanel slug="ana-1" ownerName="Ana" youContributed={false} />);
 

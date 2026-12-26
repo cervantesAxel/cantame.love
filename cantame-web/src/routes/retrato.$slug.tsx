@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Notice } from "@/components/layout/notice";
 import { PageShell } from "@/components/layout/page-shell";
 import { ContributePanel } from "@/components/mariachi/contribute-panel";
+import { MakeYourOwn } from "@/components/mariachi/make-your-own";
 import { MariachiStage } from "@/components/mariachi/mariachi-stage";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -71,10 +72,11 @@ function PublicPortraitPage() {
       </div>
 
       {acceptsSongs ? (
-        <ContributePanel slug={slug} ownerName={ownerName} youContributed={youContributed} />
+        <ContributePanel slug={slug} ownerName={ownerName} youContributed={youContributed} hidden={self === null && others === null} />
       ) : (
         <p className="rounded-2xl bg-blush px-5 py-4 text-rose">{t("mariachi.public.closed")}</p>
       )}
+      <MakeYourOwn />
     </PageShell>
   );
 }

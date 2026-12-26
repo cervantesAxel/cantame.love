@@ -4,15 +4,18 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import useMyPortrait from "@/hooks/queries/portrait/use-my-portrait";
+import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/time";
 import type { PortraitSummary } from "@/types/portrait";
 import { MariachiFigure } from "./mariachi-figure";
 
 /**
- * A finished mariachi shows both of its figures dancing, as they were frozen. The list carries no looks (it never runs
- * the rules), so each one is asked for on its own; the answer is the one the builder page will use too.
+ * Both figures of a mariachi dancing: as they were frozen when it is finished, as they are going while it is not. The
+ * list carries no looks (it never runs the rules), so each portrait is asked for on its own; the answer is the one the
+ * builder page uses too. Only one mariachi can be in construction, so that is one request at most. A side with no songs
+ * yet is the generic figure, dimmed.
  */
-function FinishedFigures({ slug }: { slug: string }) {
+function BothFigures({ slug, empty }: { slug: string; empty: { mine: boolean; others: boolean } }) {
   const { t } = useTranslation();
   const portrait = useMyPortrait(slug);
   if (portrait.isPending) {
@@ -31,7 +34,12 @@ function FinishedFigures({ slug }: { slug: string }) {
     <div className="mt-4 grid grid-cols-2 gap-2">
       {sides.map((side) => (
         <figure key={side.key} className="flex flex-col items-center">
-          <MariachiFigure look={side.look} animate label={t(`mariachi.list.bothLabel.${side.key}`)} className="max-w-[130px]" />
+          <MariachiFigure
+            look={side.look}
+            animate
+            label={t(`mariachi.list.bothLabel.${side.key}`)}
+            className={cn("max-w-[130px]", empty[side.key] && "opacity-70 saturate-[0.6]")}
+          />
           <figcaption className="mt-2 text-center text-[0.8rem] leading-tight font-semibold text-ink-soft">
             {t(`mariachi.list.bothLabel.${side.key}`)}
           </figcaption>
@@ -41,7 +49,7 @@ function FinishedFigures({ slug }: { slug: string }) {
   );
 }
 
-/** A mariachi in the owner's list. One in construction shows the generic figure; a finished one shows its two. */
+/** A mariachi in the owner's list, with its two figures: how they are going, or how they ended up */
 function PortraitCard({ portrait }: { portrait: PortraitSummary }) {
   const { t } = useTranslation();
   const archived = portrait.status === "ARCHIVED";
@@ -57,13 +65,7 @@ function PortraitCard({ portrait }: { portrait: PortraitSummary }) {
             : t("mariachi.list.created", { date: formatDate(portrait.createdAt) })}
         </span>
       </div>
-      {archived ? (
-        <FinishedFigures slug={portrait.slug} />
-      ) : (
-        <div className="mx-auto mt-4 w-full max-w-[150px]">
-          <MariachiFigure look={null} />
-        </div>
-      )}
+      <BothFigures slug={portrait.slug} empty={{ mine: portrait.selfSongCount === 0, others: portrait.othersSongCount === 0 }} />
       <p className="mt-4 text-center text-sm text-ink-soft">
         {t("mariachi.list.mine", { count: portrait.selfSongCount })} · {t("mariachi.list.others", { count: portrait.othersSongCount })}
       </p>

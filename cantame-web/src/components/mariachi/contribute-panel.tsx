@@ -7,7 +7,18 @@ import { describeError } from "@/lib/error-message";
 import { SONGS_PER_DEVICE_LIMIT } from "@/lib/mariachi";
 
 /** What a visitor does on the public page: pick songs that remind them of the owner */
-function ContributePanel({ slug, ownerName, youContributed }: { slug: string; ownerName: string; youContributed: boolean }) {
+function ContributePanel({
+  slug,
+  ownerName,
+  youContributed,
+  hidden = false,
+}: {
+  slug: string;
+  ownerName: string;
+  youContributed: boolean;
+  /** The owner shows neither mariachi: the visitor will not see the result, and is told so */
+  hidden?: boolean;
+}) {
   const { t } = useTranslation();
   const contribute = useContributeToPortrait(slug);
   const [sent, setSent] = useState<ReadonlySet<string>>(new Set());
@@ -27,7 +38,7 @@ function ContributePanel({ slug, ownerName, youContributed }: { slug: string; ow
       {youContributed && (
         <div role="status" className="rounded-2xl bg-blush px-4 py-3 text-rose">
           <p className="font-bold">{t("mariachi.public.thanks", { owner: ownerName })}</p>
-          <p className="text-sm">{t("mariachi.public.thanksMore")}</p>
+          <p className="text-sm">{hidden ? t("mariachi.public.thanksHidden", { owner: ownerName }) : t("mariachi.public.thanksMore")}</p>
         </div>
       )}
       <div>

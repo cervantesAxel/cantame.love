@@ -635,8 +635,8 @@
         "resultStory": "Compartir el resultado en Instagram"
       },
       "visibility": {
-        "title": "¿Qué ve quien tenga tu enlace?",
-        "text": "Tú siempre ves los dos mariachis. Aquí decides qué ven los demás, y puedes cambiarlo cuando quieras.",
+        "title": "¿Qué verá quien aporte?",
+        "text": "Tú siempre ves los dos mariachis. Elige qué ven los demás antes de compartir; puedes cambiarlo cuando quieras.",
         "NONE": {
           "label": "Nada",
           "text": "El enlace solo sirve para mandarte canciones."
@@ -686,6 +686,13 @@
       "notFound": {
         "title": "No encontramos ese mariachi",
         "text": "Puede que el enlace esté incompleto. Pídele a quien te lo mandó que lo vuelva a compartir."
+      },
+      "thanksHidden": "{{owner}} decide si muestra cómo quedó. Si quieres, manda otra.",
+      "own": {
+        "title": "¿Y el tuyo?",
+        "text": "Arma tu mariachi con las canciones que te definen y mira cómo te visten los demás.",
+        "cta": "Armar mi mariachi",
+        "ctaMine": "Ir a mi mariachi"
       }
     },
     "figureStanding": "Mariachi de ejemplo"
