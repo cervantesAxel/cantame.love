@@ -21,6 +21,16 @@ describe("PrivacyNotice", () => {
     expect(screen.getByText(/No vendemos tus datos/)).toBeInTheDocument();
   });
 
+  it("says what the mariachi keeps: the own songs, the anonymous ones and the device cookie", () => {
+    renderWithQuery(<PrivacyNotice />);
+
+    expect(screen.getByRole("heading", { level: 3, name: /armas tu mariachi/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 3, name: /mandas una canción a un mariachi/i })).toBeInTheDocument();
+    expect(screen.getByText(/huella cifrada \(hash\) junto a tu canción/)).toBeInTheDocument();
+    expect(screen.getByText(/se crea cuando mandas tu primera canción/)).toBeInTheDocument();
+    expect(screen.getByText(/no podemos buscar las tuyas/)).toBeInTheDocument();
+  });
+
   it("tells where to send a request even when no contact email is configured", () => {
     renderWithQuery(<PrivacyNotice />);
 

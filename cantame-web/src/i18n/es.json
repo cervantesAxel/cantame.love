@@ -84,6 +84,12 @@
       "email_not_verified": "Tu cuenta de Google no tiene el correo verificado. Verifícalo e inténtalo de nuevo.",
       "login_rejected": "No pudimos validar tu inicio de sesión. Inténtalo de nuevo.",
       "server_error": "Hubo un problema de nuestro lado. Inténtalo en unos minutos."
+    },
+    "embedded": {
+      "title": "Ábrelo en tu navegador",
+      "text": "Google no deja iniciar sesión desde el navegador de Instagram, Facebook o TikTok. Toca los tres puntos (⋯) o el icono de la brújula y elige «Abrir en el navegador» o «Abrir en Safari». También puedes copiar el enlace y pegarlo en tu navegador.",
+      "copy": "Copiar enlace",
+      "force": "Intentar de todos modos"
     }
   },
   "signup": {
@@ -417,7 +423,7 @@
   "privacy": {
     "eyebrow": "Tus datos",
     "title": "Aviso de privacidad",
-    "updated": "Última actualización: 23 de diciembre de 2026",
+    "updated": "Última actualización: 25 de diciembre de 2026",
     "intro": "En Cántame cuidamos tus datos y las canciones que te dedican. Aquí te explicamos, sin letra chiquita, qué guardamos, para qué lo usamos y cómo puedes pedirnos que lo borremos.",
     "contact": {
       "lead": "Para ejercer tus derechos o resolver cualquier duda, escríbenos a",
@@ -443,6 +449,22 @@
             ]
           },
           {
+            "heading": "Si armas tu mariachi (con tu cuenta de Google)",
+            "items": [
+              "Las canciones que eliges para representarte (hasta 5 por mariachi). De cada una guardamos su título, su artista, su portada y su género musical.",
+              "Tu mariachi: su enlace, si sigue abierto o ya lo terminaste, lo que dejas ver a quien tenga tu enlace y, al terminarlo, cómo quedaron las dos figuras (qué prendas lleva cada una).",
+              "Las canciones que otras personas te mandan, sin saber quiénes son."
+            ]
+          },
+          {
+            "heading": "Si le mandas una canción a un mariachi (sin cuenta)",
+            "items": [
+              "La canción que elegiste. No hay nombre ni mensaje: solo canciones.",
+              "Una cookie en tu navegador con un código al azar, que guardamos solo como una huella cifrada (hash) junto a tu canción. Sirve para limitar cuántas canciones se mandan a un mismo mariachi desde un navegador y para recordarte que ya mandaste.",
+              "Quien tiene el mariachi nunca ve quién mandó cada canción, ni ese código. No te pedimos correo ni cuenta, y no guardamos tu dirección IP junto con la canción."
+            ]
+          },
+          {
             "heading": "Si le dedicas una canción a alguien (sin cuenta)",
             "items": [
               "La canción que elegiste.",
@@ -463,8 +485,10 @@
         "title": "Para qué los usamos",
         "items": [
           "Crear tu serenata y recibir las dedicatorias.",
+          "Armar las figuras de tu mariachi con las canciones que elegiste y las que te mandan, y mostrártelas.",
           "Iniciar tu sesión y mantenerla abierta.",
           "Mostrarte las canciones el día de la serenata, y avisarte por correo una sola vez cuando tu serenata abra. Ese correo lleva tu nombre y el enlace a tu serenata.",
+          "Limitar cuántas canciones se mandan a un mariachi desde un mismo navegador, para evitar abusos.",
           "Evitar abusos y mantener el servicio funcionando."
         ],
         "closing": [
@@ -477,6 +501,9 @@
           "Mientras tu serenata está sellada, tú solo ves cuántas dedicatorias llegaron. Las canciones y los mensajes se abren al mismo tiempo, el día de la serenata.",
           "Cuando abre, tú decides qué dedicatorias se muestran en tu página y cuáles guardas solo para ti. Lo que muestres lo puede ver cualquier persona con tu enlace, incluidos el nombre y el mensaje que haya escrito quien dedicó.",
           "Si dejas el nombre vacío al dedicar, para quien recibe tu dedicatoria eres anónimo.",
+          "En tu mariachi tú siempre ves las dos figuras y las canciones que te mandan, sin saber quién las mandó. Si alguna no va contigo, puedes ocultarla y deja de contar.",
+          "Tú decides qué ve quien tenga el enlace de tu mariachi: nada, solo tu figura, solo la de los demás, o las dos. Lo puedes cambiar cuando quieras, incluso después de terminarlo.",
+          "En la página de tu mariachi aparece tu nombre, tal como viene de tu cuenta de Google. En las imágenes para historias que creas solo aparece tu primer nombre.",
           "Quien administra el servicio puede acceder a los datos únicamente para operarlo y darte soporte."
         ]
       },
@@ -485,6 +512,7 @@
         "items": [
           "Google: para iniciar sesión. Su tratamiento de tus datos se rige por su propio aviso de privacidad.",
           "Apple (iTunes): para buscar canciones. Nuestro servidor le envía solo el texto que buscas, sin tu nombre ni tu IP. Las portadas y los fragmentos de audio de 30 segundos se cargan directamente desde los servidores de Apple, que pueden ver tu dirección IP al hacerlo.",
+          "Instagram, WhatsApp u otras apps donde compartas tu enlace o la imagen de tu historia: lo haces tú, y lo que publiques allí lo rigen sus propios avisos. Las imágenes se crean en tu navegador y no pasan por nuestro servidor.",
           "Nuestro servidor: aloja la aplicación y la base de datos, y envía los correos."
         ],
         "closing": [
@@ -494,13 +522,14 @@
       "cookies": {
         "title": "Cookies",
         "paragraphs": [
-          "Usamos únicamente las cookies necesarias para mantener tu sesión iniciada; sin ellas no podrías entrar a tu serenata. No usamos cookies de publicidad ni de analítica, ni herramientas de seguimiento."
+          "Usamos únicamente cookies necesarias. Una mantiene tu sesión iniciada; sin ella no podrías entrar a tu serenata ni a tu mariachi. La otra, que se crea cuando mandas tu primera canción a un mariachi, guarda un código al azar durante un año para limitar cuántas canciones se mandan desde un navegador y recordarte que ya mandaste. No usamos cookies de publicidad ni de analítica, ni herramientas de seguimiento."
         ]
       },
       "retention": {
         "title": "Cuánto tiempo los conservamos",
         "paragraphs": [
-          "Conservamos tus datos mientras tengas tu cuenta y tus serenatas: son tu historial y se guardan de una temporada a otra. Cuando nos pidas borrarlos, eliminamos tu cuenta, tus serenatas y sus dedicatorias."
+          "Conservamos tus datos mientras tengas tu cuenta y tus serenatas: son tu historial y se guardan de una temporada a otra. Los mariachis que terminas quedan guardados con las dos figuras tal como quedaron. Cuando nos pidas borrar tus datos, eliminamos tu cuenta, tus serenatas con sus dedicatorias y tus mariachis con todas sus canciones.",
+          "Las canciones que se mandan a un mariachi sin cuenta no se ligan a ninguna persona, así que no podemos buscar las tuyas si las mandaste tú; se borran junto con el mariachi al que pertenecen."
         ]
       },
       "security": {
