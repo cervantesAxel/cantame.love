@@ -10,17 +10,19 @@ const chain: ItemDrawing = () => (
 );
 
 const guitar: ItemDrawing = () => (
-  <g transform="rotate(-26 128 214)">
-    {/* A long neck with its headstock, and the body held against the chest with its sound hole and strings */}
-    <rect x={121} y={70} width={14} height={140} rx={6} fill="#4a2c18" />
-    <rect x={116} y={56} width={24} height={26} rx={6} fill="#4a2c18" />
-    <circle cx={122} cy={64} r={2.5} fill={GOLD} />
-    <circle cx={134} cy={64} r={2.5} fill={GOLD} />
-    <ellipse cx={128} cy={232} rx={42} ry={36} fill="#c98a4e" stroke={LEATHER} strokeWidth={3} />
-    <ellipse cx={128} cy={208} rx={30} ry={24} fill="#c98a4e" stroke={LEATHER} strokeWidth={3} />
-    <circle cx={128} cy={222} r={11} fill={VINYL} />
-    <path d="M125 76 L125 246 M131 76 L131 246" stroke="#ffffff" strokeWidth={1.2} opacity={0.75} />
-    <rect x={114} y={246} width={28} height={7} rx={3.5} fill="#4a2c18" />
+  <g className="mariachi-strum">
+    <g transform="rotate(-26 128 214)">
+      {/* A long neck with its headstock, and the body held against the chest with its sound hole and strings */}
+      <rect x={121} y={70} width={14} height={140} rx={6} fill="#4a2c18" />
+      <rect x={116} y={56} width={24} height={26} rx={6} fill="#4a2c18" />
+      <circle cx={122} cy={64} r={2.5} fill={GOLD} />
+      <circle cx={134} cy={64} r={2.5} fill={GOLD} />
+      <ellipse cx={128} cy={232} rx={42} ry={36} fill="#c98a4e" stroke={LEATHER} strokeWidth={3} />
+      <ellipse cx={128} cy={208} rx={30} ry={24} fill="#c98a4e" stroke={LEATHER} strokeWidth={3} />
+      <circle cx={128} cy={222} r={11} fill={VINYL} />
+      <path d="M125 76 L125 246 M131 76 L131 246" stroke="#ffffff" strokeWidth={1.2} opacity={0.75} />
+      <rect x={114} y={246} width={28} height={7} rx={3.5} fill="#4a2c18" />
+    </g>
   </g>
 );
 

@@ -18,7 +18,7 @@ describe("describeError", () => {
   it("explains the errors of the mariachi in Spanish, whatever number the API puts in them", () => {
     const explain = (status: number, message: string) => describeError(new HttpError(status, [message]), t);
 
-    expect(explain(409, "You can have at most 3 active portraits; archive one first")).toContain("máximo de mariachis activos");
+    expect(explain(409, "You can have at most 1 active portrait; archive one first")).toContain("Ya tienes un mariachi en construcción");
     expect(explain(409, "A portrait takes at most 5 songs of its owner")).toContain("canciones propias");
     expect(explain(409, "You can send at most 3 songs to a portrait")).toContain("máximo de canciones a este mariachi");
     expect(explain(409, "This portrait is archived and no longer changes")).toContain("ya está terminado");

@@ -293,7 +293,7 @@
     "tooMany": "Vas muy rápido. Espera un momento e inténtalo de nuevo.",
     "server": "Hubo un problema de nuestro lado. Inténtalo en unos minutos.",
     "portraitNotFound": "No encontramos ese mariachi.",
-    "portraitLimit": "Ya tienes el máximo de mariachis activos. Termina uno para armar otro.",
+    "portraitLimit": "Ya tienes un mariachi en construcción. Termínalo para armar otro.",
     "portraitArchived": "Este mariachi ya está terminado y no cambia.",
     "ownSongLimit": "Ya llegaste al máximo de canciones propias. Quita una para agregar otra.",
     "ownSongAlreadyAdded": "Esa canción ya está entre las tuyas.",
@@ -396,6 +396,22 @@
       "accent": "una canción",
       "cta": "Entra a mi serenata",
       "opens": "Se abre el {{date}}"
+    },
+    "portrait": {
+      "of": "El mariachi de {{name}}",
+      "lead": "Ayúdame a armar",
+      "accent": "mi mariachi",
+      "cta": "Mándame una canción",
+      "hint": "Cada canción le pone una prenda. Es anónimo.",
+      "text": "Los monitos de la imagen son inventados: el tuyo se queda escondido. Descarga la imagen y súbela a tu historia. Pega tu enlace con el sticker de enlace de Instagram, o cópialo aquí.",
+      "shuffle": "Otra combinación"
+    },
+    "portraitResult": {
+      "of": "El mariachi de {{name}}",
+      "lead": "Así quedó",
+      "accent": "mi mariachi",
+      "cta": "Míralo aquí",
+      "text": "Tus dos monitos, tal como quedaron. Descarga la imagen y súbela a tu historia. Pega tu enlace con el sticker de enlace de Instagram, o cópialo aquí."
     }
   },
   "privacy": {
@@ -516,7 +532,7 @@
       "text": "Un mariachi con tu estilo, vestido con las canciones que te definen. Y otro, vestido con las que los demás eligen para ti.",
       "create": "Armar un mariachi",
       "creating": "Armando…",
-      "limit": "Tienes {{count}} mariachis en construcción, el máximo. Termina uno para armar otro.",
+      "limit": "Ya tienes un mariachi en construcción. Termínalo para armar otro.",
       "empty": "Todavía no tienes ningún mariachi. Arma el primero y elige las canciones que te representan.",
       "active": "En construcción",
       "archived": "Terminados",
@@ -529,7 +545,11 @@
       "mine_other": "{{count}} canciones tuyas",
       "others_one": "{{count}} de los demás",
       "others_other": "{{count}} de los demás",
-      "loadError": "No pudimos cargar tus mariachis."
+      "loadError": "No pudimos cargar tus mariachis.",
+      "bothLabel": {
+        "mine": "Lo que armé",
+        "others": "Lo que piensan de mí"
+      }
     },
     "builder": {
       "back": "Mis mariachis",
@@ -570,10 +590,12 @@
       "share": {
         "title": "Invita a tus amigos",
         "text": "Quien entre con tu enlace te manda canciones desde su teléfono, sin cuenta y sin que sepas quién fue.",
-        "locked": "Este mariachi ya está terminado y no recibe más canciones.",
+        "locked": "Este mariachi ya está terminado y no recibe más canciones. Puedes compartir cómo quedó.",
         "nativeTitle": "Mi mariachi en Cántame",
         "nativeText": "Mándame canciones y ayúdame a armar mi mariachi:",
-        "whatsappText": "Mándame canciones y ayúdame a armar mi mariachi: {{url}}"
+        "whatsappText": "Mándame canciones y ayúdame a armar mi mariachi: {{url}}",
+        "titleDone": "Comparte cómo quedó",
+        "resultStory": "Compartir el resultado en Instagram"
       },
       "visibility": {
         "title": "¿Qué ve quien tenga tu enlace?",
@@ -628,6 +650,7 @@
         "title": "No encontramos ese mariachi",
         "text": "Puede que el enlace esté incompleto. Pídele a quien te lo mandó que lo vuelva a compartir."
       }
-    }
+    },
+    "figureStanding": "Mariachi de ejemplo"
   }
 }

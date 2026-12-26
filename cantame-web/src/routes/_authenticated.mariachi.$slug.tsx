@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft } from "lucide-react";
+import { useState } from "react";
+import { ArrowLeft, ImagePlus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Notice } from "@/components/layout/notice";
@@ -8,6 +9,7 @@ import { ArchivePortrait } from "@/components/mariachi/archive-portrait";
 import { MariachiStage } from "@/components/mariachi/mariachi-stage";
 import { OthersSongsPanel } from "@/components/mariachi/others-songs-panel";
 import { OwnSongsPanel } from "@/components/mariachi/own-songs-panel";
+import { PortraitStoryDialog } from "@/components/mariachi/portrait-story-dialog";
 import { VisibilityPicker } from "@/components/mariachi/visibility-picker";
 import { ShareLink } from "@/components/serenade/share-link";
 import { Badge } from "@/components/ui/badge";
@@ -15,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import useUpdatePortraitVisibility from "@/hooks/mutations/portrait/use-update-portrait-visibility";
 import useMyPortrait from "@/hooks/queries/portrait/use-my-portrait";
+import useMe from "@/hooks/queries/use-me";
 import { describeError } from "@/lib/error-message";
 import { isHttpError } from "@/lib/http-error";
 import type { PortraitSideDetail } from "@/types/portrait";
@@ -26,6 +29,8 @@ function MariachiBuilderPage() {
   const { slug } = Route.useParams();
   const portrait = useMyPortrait(slug);
   const updateVisibility = useUpdatePortraitVisibility(slug);
+  const { data: user } = useMe();
+  const [storyOpen, setStoryOpen] = useState(false);
 
   if (portrait.isPending) {
     return (
@@ -94,7 +99,7 @@ function MariachiBuilderPage() {
         <div className="space-y-8">
           <section className="space-y-4 rounded-[28px] bg-paper p-5 sm:p-7">
             <div>
-              <h2 className="font-display text-2xl font-bold text-ink">{t("mariachi.builder.share.title")}</h2>
+              <h2 className="font-display text-2xl font-bold text-ink">{t(archived ? "mariachi.builder.share.titleDone" : "mariachi.builder.share.title")}</h2>
               <p className="mt-1 text-[0.92rem] text-ink-soft">
                 {archived ? t("mariachi.builder.share.locked") : t("mariachi.builder.share.text")}
               </p>
@@ -107,6 +112,10 @@ function MariachiBuilderPage() {
                 whatsappText: t("mariachi.builder.share.whatsappText", { url: data.url }),
               }}
             />
+            <Button type="button" variant="soft" onClick={() => setStoryOpen(true)} className="w-full sm:w-auto">
+              <ImagePlus />
+              {t(archived ? "mariachi.builder.share.resultStory" : "dashboard.hero.story")}
+            </Button>
           </section>
           <OthersSongsPanel slug={slug} locked={archived} />
         </div>
@@ -124,6 +133,19 @@ function MariachiBuilderPage() {
       />
 
       {!archived && <ArchivePortrait slug={slug} />}
+
+      <PortraitStoryDialog
+        open={storyOpen}
+        onOpenChange={setStoryOpen}
+        slug={slug}
+        ownerName={user?.displayName.trim().split(/\s+/)[0] ?? ""}
+        url={data.url}
+        result={
+          archived
+            ? { self: data.self.look, others: data.others.look, selfSongs: data.self.songCount, othersSongs: data.others.songCount }
+            : undefined
+        }
+      />
     </PageShell>
   );
 }

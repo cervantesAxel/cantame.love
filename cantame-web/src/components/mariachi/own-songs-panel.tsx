@@ -87,6 +87,7 @@ function OwnSongsPanel({ slug, locked }: { slug: string; locked: boolean }) {
           {full && <p className="rounded-2xl bg-blush px-4 py-3 text-sm text-rose">{t("mariachi.builder.own.full")}</p>}
           <SongSearch
             onSelect={(song) => pick(song.externalId)}
+            clearOnSelect
             taken={taken}
             busyId={busyId}
             disabled={full}

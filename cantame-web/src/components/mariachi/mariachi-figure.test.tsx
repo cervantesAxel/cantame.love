@@ -38,11 +38,33 @@ describe("MariachiFigure", () => {
     expect(withHat).not.toBe(plain);
   });
 
-  it("only hops when asked to", () => {
+  it("only dances when asked to", () => {
     const still = render(<MariachiFigure look={GENERIC_LOOK} />).container;
     const hopping = render(<MariachiFigure look={GENERIC_LOOK} animate />).container;
 
-    expect(still.querySelector(".mariachi-bob")).toBeNull();
-    expect(hopping.querySelector(".mariachi-bob")).not.toBeNull();
+    expect(still.querySelector(".mariachi-pace")).toBeNull();
+    expect(still.querySelector(".mariachi-note")).toBeNull();
+    expect(hopping.querySelector(".mariachi-pace .mariachi-step")).not.toBeNull();
+    expect(hopping.querySelectorAll(".mariachi-note")).toHaveLength(3);
+  });
+
+  it("dances the dance its clothes ask for, and none when it is still", () => {
+    const guitarist = { ...GENERIC_LOOK, bodyAccessory: "body_accessory.guitar" };
+    const dancing = render(<MariachiFigure look={guitarist} animate />).container;
+    const still = render(<MariachiFigure look={guitarist} />).container;
+
+    expect(dancing.querySelector("svg")?.getAttribute("data-dance")).toBe("guitar");
+    expect(dancing.querySelector(".mariachi-strum")).not.toBeNull();
+    expect(still.querySelector("svg")?.hasAttribute("data-dance")).toBe(false);
+  });
+
+  it("puts the stage of the dance around the figure", () => {
+    const stage = (look: Partial<typeof GENERIC_LOOK>) =>
+      render(<MariachiFigure look={{ ...GENERIC_LOOK, ...look }} animate />).container;
+
+    expect(stage({ shirt: "shirt.sparkle" }).querySelector(".mariachi-ball")).not.toBeNull();
+    expect(stage({ headAccessory: "head_accessory.headphones" }).querySelectorAll(".mariachi-bar")).toHaveLength(6);
+    expect(stage({ outerwear: "outerwear.leather-black" }).querySelectorAll(".mariachi-spark")).toHaveLength(2);
+    expect(stage({}).querySelector(".mariachi-ball, .mariachi-bar, .mariachi-spark")).toBeNull();
   });
 });

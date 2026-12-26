@@ -48,14 +48,28 @@ describe("ContributePanel", () => {
     expect(JSON.parse(String(post[1]?.body))).toEqual({ externalId: "900" });
   });
 
-  it("marks a sent song so it is not sent twice", async () => {
+  it("empties the search once a song is sent, and keeps the typing going in the same box", async () => {
     serve(() => ok(publicPortrait));
     const user = userEvent.setup();
     renderWithQuery(<ContributePanel slug="ana-1" ownerName="Ana" youContributed={false} />);
 
     await user.click(await search(user));
 
-    const sent = await screen.findByRole("button", { name: "Enviada" });
+    const box = screen.getByLabelText("Buscar una canción");
+    expect(box).toHaveValue("");
+    expect(box).toHaveFocus();
+    expect(screen.queryByRole("button", { name: "Mandar" })).not.toBeInTheDocument();
+  });
+
+  it("marks a sent song so it is not sent twice, even if it is searched again", async () => {
+    serve(() => ok(publicPortrait));
+    const user = userEvent.setup();
+    renderWithQuery(<ContributePanel slug="ana-1" ownerName="Ana" youContributed={false} />);
+
+    await user.click(await search(user));
+    await user.type(screen.getByLabelText("Buscar una canción"), "balvin");
+
+    const sent = await screen.findByRole("button", { name: "Enviada" }, { timeout: 2000 });
     expect(sent).toBeDisabled();
   });
 
@@ -81,6 +95,8 @@ describe("ContributePanel", () => {
     await user.click(await search(user));
 
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Ya mandaste el máximo de canciones a este mariachi. ¡Gracias!"));
-    expect(screen.queryByRole("button", { name: "Enviada" })).not.toBeInTheDocument();
+    // it was not sent, so searching for it again offers it again
+    await user.type(screen.getByLabelText("Buscar una canción"), "balvin");
+    expect(await screen.findByRole("button", { name: "Mandar" }, { timeout: 2000 })).toBeEnabled();
   });
 });

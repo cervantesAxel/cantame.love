@@ -36,6 +36,7 @@ function ContributePanel({ slug, ownerName, youContributed }: { slug: string; ow
       </div>
       <SongSearch
         onSelect={(song) => pick(song.externalId)}
+        clearOnSelect
         taken={sent}
         busyId={busyId}
         actionLabel={t("mariachi.public.send")}

@@ -46,7 +46,7 @@ function MariachiListPage() {
             {create.isPending ? <Spinner /> : <Plus />}
             {create.isPending ? t("mariachi.list.creating") : t("mariachi.list.create")}
           </Button>
-          {atLimit && <p className="mt-3 text-sm text-ink-soft">{t("mariachi.list.limit", { count: ACTIVE_PORTRAITS_LIMIT })}</p>}
+          {atLimit && <p className="mt-3 text-sm text-ink-soft">{t("mariachi.list.limit")}</p>}
         </div>
       </header>
 

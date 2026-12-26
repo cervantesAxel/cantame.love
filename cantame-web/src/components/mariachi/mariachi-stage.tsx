@@ -11,7 +11,7 @@ type MariachiStageProps = {
   figureLabel: string;
   /** Something under the title: how many songs it has, or why it cannot be seen */
   footer?: ReactNode;
-  /** A figure that stands in for one that cannot be shown: dimmer, and it keeps hopping */
+  /** A figure that stands in for one that cannot be shown: dimmer */
   stand?: boolean;
   className?: string;
 };
@@ -24,7 +24,7 @@ function MariachiStage({ title, hint, look, figureLabel, footer, stand = false, 
         <MariachiFigure
           look={look}
           label={figureLabel}
-          animate={stand}
+          animate
           className={stand ? "opacity-70 saturate-[0.6]" : undefined}
         />
       </div>

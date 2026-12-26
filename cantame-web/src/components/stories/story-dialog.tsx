@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/cn";
 import { availableStories, STORY_HEIGHT, STORY_WIDTH, storyFileName, type StoryKind } from "@/lib/story";
+import { useStoryExport } from "./use-story-export";
 import type { Dedication } from "@/types/dedication";
 import { Story } from "./story-templates";
 
@@ -31,34 +32,8 @@ function StoryDialog({ open, onOpenChange, ownerName, selected, dedications, ope
   const kinds = useMemo(() => availableStories(selected, dedications, opened), [selected, dedications, opened]);
   const [picked, setPicked] = useState<StoryKind>("invite");
   const kind = kinds.includes(picked) ? picked : (kinds[0] ?? "disc");
-  const [busy, setBusy] = useState<"download" | "share" | null>(null);
   const exportRef = useRef<HTMLDivElement>(null);
-
-  async function render(): Promise<Blob> {
-    const node = exportRef.current;
-    if (!node) throw new Error("story-missing");
-    // Loaded on demand: it is only needed here, and it is not small
-    const { toBlob } = await import("html-to-image");
-    const blob = await toBlob(node, { width: STORY_WIDTH, height: STORY_HEIGHT, pixelRatio: 1, cacheBust: true });
-    if (!blob) throw new Error("story-empty");
-    return blob;
-  }
-
-  async function download() {
-    setBusy("download");
-    try {
-      const url = URL.createObjectURL(await render());
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = storyFileName(kind);
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 10_000);
-    } catch {
-      toast.error(t("stories.error"));
-    } finally {
-      setBusy(null);
-    }
-  }
+  const { busy, download, share, canShare } = useStoryExport(exportRef, storyFileName(kind));
 
   async function copyLink() {
     try {
@@ -69,21 +44,6 @@ function StoryDialog({ open, onOpenChange, ownerName, selected, dedications, ope
     }
   }
 
-  async function share() {
-    setBusy("share");
-    try {
-      const file = new File([await render()], storyFileName(kind), { type: "image/png" });
-      if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file] });
-      else await download();
-    } catch (error) {
-      // Closing the share sheet is not a failure
-      if (!(error instanceof DOMException && error.name === "AbortError")) toast.error(t("stories.error"));
-    } finally {
-      setBusy(null);
-    }
-  }
-
-  const canShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
   const storyProps = { kind, ownerName, dedication: selected, dedications, opensAt, url };
 
   return (

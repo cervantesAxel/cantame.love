@@ -1,5 +1,5 @@
 import { Search } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -20,25 +20,37 @@ type SongSearchProps = {
   disabled?: boolean;
   actionLabel?: string;
   takenLabel?: string;
+  /** Empty the box once a song is picked, ready for the next one. The focus comes back to it. */
+  clearOnSelect?: boolean;
 };
 
 const SEARCH_DELAY_MS = 350;
 
 /** The search of the catalog: a box and the songs it finds. What to do with a song is the caller's business. */
-function SongSearch({ onSelect, taken, busyId = null, disabled = false, actionLabel, takenLabel }: SongSearchProps) {
+function SongSearch({ onSelect, taken, busyId = null, disabled = false, actionLabel, takenLabel, clearOnSelect = false }: SongSearchProps) {
   const { t } = useTranslation();
   const [term, setTerm] = useState("");
+  const input = useRef<HTMLInputElement>(null);
   const debounced = useDebouncedValue(term, SEARCH_DELAY_MS);
   const search = useSearchSongs(debounced);
 
   const typedEnough = term.trim().length >= SEARCH_MIN_LENGTH;
   const waiting = typedEnough && (term !== debounced || (search.isFetching && !search.data));
 
+  function select(song: SongSearchResult) {
+    onSelect(song);
+    if (clearOnSelect) {
+      setTerm("");
+      input.current?.focus();
+    }
+  }
+
   return (
     <div className="space-y-4">
       <div className="relative">
         <Search aria-hidden className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-ink-soft" />
         <Input
+          ref={input}
           type="search"
           value={term}
           onChange={(event) => setTerm(event.target.value)}
@@ -73,7 +85,7 @@ function SongSearch({ onSelect, taken, busyId = null, disabled = false, actionLa
                 key={song.externalId}
                 song={song}
                 selected={isTaken}
-                onSelect={onSelect}
+                onSelect={select}
                 actionLabel={actionLabel}
                 selectedLabel={takenLabel}
                 disabled={disabled || isTaken || busyId !== null}

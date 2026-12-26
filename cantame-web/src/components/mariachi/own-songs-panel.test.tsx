@@ -69,6 +69,8 @@ describe("OwnSongsPanel", () => {
     const post = fetchMock.mock.calls.find(([, init]) => init?.method === "POST")!;
     expect(String(post[0])).toBe("/api/v1/portraits/me/ana-1/songs");
     expect(JSON.parse(String(post[1]?.body))).toEqual({ externalId: "900" });
+
+    expect(screen.getByLabelText("Buscar una canción")).toHaveValue("");
   });
 
   it("does not offer a song that is already among the picks", async () => {

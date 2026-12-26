@@ -109,25 +109,288 @@
   }
 }
 
-/* The mariachi hops a little while it waits for the music; it stays still for people who ask for less motion */
-@keyframes mariachi-bob {
+/*
+ * The mariachi dances to a beat of 120 per minute: a step every half second, a tilt to each side every second, and a
+ * slow walk from one side of the base to the other every four seconds. The three run on separate properties (translate,
+ * rotate, transform) so they add up instead of replacing each other. Everything stops for people who ask for less motion.
+ */
+@keyframes mariachi-pace {
   0%,
   100% {
-    transform: translateY(0);
+    transform: translateX(16px);
   }
   50% {
-    transform: translateY(-7px);
+    transform: translateX(-16px);
   }
 }
 
-.mariachi-bob {
-  animation: mariachi-bob 1.7s ease-in-out infinite;
+@keyframes mariachi-hop {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -8px;
+  }
+}
+
+@keyframes mariachi-tilt {
+  0%,
+  100% {
+    rotate: -3deg;
+  }
+  50% {
+    rotate: 3deg;
+  }
+}
+
+.mariachi-pace {
+  animation: mariachi-pace 4s ease-in-out infinite;
+}
+
+.mariachi-step {
+  animation:
+    mariachi-hop 0.5s ease-out infinite,
+    mariachi-tilt 1s ease-in-out infinite;
   transform-box: fill-box;
   transform-origin: 50% 100%;
 }
 
+@keyframes mariachi-note {
+  0% {
+    opacity: 0;
+    transform: translateY(0) rotate(-8deg);
+  }
+  15% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-70px) rotate(10deg);
+  }
+}
+
+.mariachi-note {
+  opacity: 0;
+  animation: mariachi-note 3s ease-out infinite;
+}
+
+.mariachi-note-1 {
+  animation-delay: 0s;
+}
+
+.mariachi-note-2 {
+  animation-delay: 1s;
+}
+
+.mariachi-note-3 {
+  animation-delay: 2s;
+}
+
+/*
+ * Each dance changes the base one (see data-dance on the figure). The guitar is strummed, the charro stomps in place,
+ * the rocker bangs, the one in sparkles sways wide under a disco ball, the urban one bounces and the DJ nods at the booth.
+ */
+@keyframes mariachi-strum {
+  0%,
+  100% {
+    rotate: -7deg;
+  }
+  50% {
+    rotate: 7deg;
+  }
+}
+
+@keyframes mariachi-stomp {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -5px;
+  }
+}
+
+@keyframes mariachi-bang {
+  0%,
+  100% {
+    rotate: -3deg;
+  }
+  50% {
+    rotate: 8deg;
+  }
+}
+
+@keyframes mariachi-wide-tilt {
+  0%,
+  100% {
+    rotate: -7deg;
+  }
+  50% {
+    rotate: 7deg;
+  }
+}
+
+@keyframes mariachi-bounce {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -12px;
+  }
+}
+
+.mariachi-strum {
+  transform-box: fill-box;
+  transform-origin: 50% 70%;
+}
+
+[data-dance="guitar"] .mariachi-strum {
+  animation: mariachi-strum 0.25s ease-in-out infinite;
+}
+
+[data-dance="guitar"] .mariachi-pace {
+  animation-duration: 6s;
+}
+
+[data-dance="regional"] .mariachi-pace,
+[data-dance="rock"] .mariachi-pace,
+[data-dance="urban"] .mariachi-pace,
+[data-dance="dj"] .mariachi-pace {
+  animation: none;
+}
+
+[data-dance="regional"] .mariachi-step {
+  animation:
+    mariachi-stomp 0.25s ease-out infinite,
+    mariachi-tilt 0.5s ease-in-out infinite;
+}
+
+[data-dance="rock"] .mariachi-step {
+  animation:
+    mariachi-hop 0.5s ease-out infinite,
+    mariachi-bang 0.5s ease-in-out infinite;
+}
+
+[data-dance="disco"] .mariachi-pace {
+  animation-duration: 3s;
+}
+
+[data-dance="disco"] .mariachi-step {
+  animation:
+    mariachi-hop 0.5s ease-out infinite,
+    mariachi-wide-tilt 1s ease-in-out infinite;
+}
+
+[data-dance="urban"] .mariachi-step {
+  animation:
+    mariachi-bounce 0.5s ease-in-out infinite,
+    mariachi-tilt 1s ease-in-out infinite;
+}
+
+[data-dance="dj"] .mariachi-step {
+  animation:
+    mariachi-hop 0.5s ease-out infinite,
+    mariachi-bang 0.5s ease-in-out infinite;
+}
+
+/* The stage around the figure: lights on the base, a disco ball, an equalizer and sparks */
+@keyframes mariachi-light {
+  0%,
+  100% {
+    opacity: 0.1;
+  }
+  50% {
+    opacity: 0.75;
+  }
+}
+
+@keyframes mariachi-ball {
+  0%,
+  100% {
+    rotate: -10deg;
+  }
+  50% {
+    rotate: 10deg;
+  }
+}
+
+@keyframes mariachi-bar {
+  0%,
+  100% {
+    transform: scaleY(0.25);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes mariachi-spark {
+  0%,
+  100% {
+    opacity: 0;
+    scale: 0.4;
+  }
+  50% {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+.mariachi-light {
+  opacity: 0.1;
+  animation: mariachi-light 1s ease-in-out infinite;
+}
+
+.mariachi-light-2 {
+  animation-delay: 0.33s;
+}
+
+.mariachi-light-3 {
+  animation-delay: 0.66s;
+}
+
+.mariachi-ball {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+  animation: mariachi-ball 2s ease-in-out infinite;
+}
+
+.mariachi-bar {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: mariachi-bar 0.5s ease-in-out infinite;
+}
+
+.mariachi-bar-2 {
+  animation-delay: 0.12s;
+}
+
+.mariachi-bar-3 {
+  animation-delay: 0.25s;
+}
+
+.mariachi-spark {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  opacity: 0;
+  animation: mariachi-spark 0.5s ease-in-out infinite;
+}
+
+.mariachi-spark-2 {
+  animation-delay: 0.25s;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .mariachi-bob {
-    animation: none;
+  .mariachi-pace,
+  .mariachi-step,
+  .mariachi-note,
+  .mariachi-strum,
+  .mariachi-light,
+  .mariachi-ball,
+  .mariachi-bar,
+  .mariachi-spark {
+    animation: none !important;
   }
 }

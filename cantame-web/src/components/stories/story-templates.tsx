@@ -19,8 +19,8 @@ type StoryProps = {
   url: string;
 };
 
-/** Brand on top of every story: the logo word on the left, whose serenade it is on the right */
-function Header({ ownerName, light = false }: { ownerName: string; light?: boolean }) {
+/** Brand on top of every story: the logo word on the left, whose serenade (or mariachi) it is on the right */
+function Header({ ownerName, light = false, label }: { ownerName: string; light?: boolean; label?: string }) {
   const { t } = useTranslation();
   return (
     <div className="flex items-baseline justify-between" style={{ padding: "96px 80px 0" }}>
@@ -28,7 +28,7 @@ function Header({ ownerName, light = false }: { ownerName: string; light?: boole
         Cántame
       </span>
       <span className={light ? "text-white" : "text-ink-soft"} style={{ fontSize: 30 }}>
-        {t("stories.serenadeOf", { name: ownerName })}
+        {label ?? t("stories.serenadeOf", { name: ownerName })}
       </span>
     </div>
   );
@@ -196,4 +196,4 @@ const Story = forwardRef<HTMLDivElement, StoryProps>(function Story({ kind, owne
   );
 });
 
-export { Story };
+export { Header, Story };

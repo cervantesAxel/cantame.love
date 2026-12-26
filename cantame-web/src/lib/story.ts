@@ -40,6 +40,12 @@ export function storyFileName(kind: StoryKind): string {
   return `cantame-historia-${names[kind]}.png`;
 }
 
+/** The file of the mariachi invitation: "cantame-historia-mariachi.png" */
+export const PORTRAIT_STORY_FILE = "cantame-historia-mariachi.png";
+
+/** The file of the finished mariachi: "cantame-historia-mariachi-resultado.png" */
+export const PORTRAIT_RESULT_STORY_FILE = "cantame-historia-mariachi-resultado.png";
+
 /** Quote size that keeps long messages inside the picture */
 export function quoteFontSize(message: string): number {
   const length = message.trim().length;

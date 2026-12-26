@@ -53,7 +53,7 @@ export function sameLook(a: Look | null, b: Look | null): boolean {
  * The limits of the API, so the screens can say them before the API has to refuse. The API is the one that enforces
  * them (PortraitLimits and the triggers of the migration): keep these in step.
  */
-export const ACTIVE_PORTRAITS_LIMIT = 3;
+export const ACTIVE_PORTRAITS_LIMIT = 1;
 export const OWN_SONGS_LIMIT = 5;
 export const SONGS_PER_DEVICE_LIMIT = 3;
 

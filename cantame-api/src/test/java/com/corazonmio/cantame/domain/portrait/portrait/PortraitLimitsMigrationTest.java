@@ -3,20 +3,25 @@ package com.corazonmio.cantame.domain.portrait.portrait;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 
 /*
  * The limits live twice: in PortraitLimits for the friendly errors and in the triggers of the migration as the backstop
  * for requests that arrive at the same moment. Each number in the SQL says which constant it must equal; this test is
- * what notices when one side changes and the other does not.
+ * what notices when one side changes and the other does not. A migration that replaces a function (V8 did it for the
+ * active portraits) overrides the number of the earlier ones, so the migrations are read in order and the last wins.
  */
 class PortraitLimitsMigrationTest {
 
@@ -26,9 +31,11 @@ class PortraitLimitsMigrationTest {
     @Test
     void theNumbersOfTheMigrationAreTheOnesOfTheApplication() throws Exception {
         Map<String, Integer> inSql = new TreeMap<>();
-        Matcher matcher = LIMIT_IN_SQL.matcher(migration());
-        while (matcher.find()) {
-            inSql.put(matcher.group(2), Integer.parseInt(matcher.group(1)));
+        for (String migration : migrations()) {
+            Matcher matcher = LIMIT_IN_SQL.matcher(migration);
+            while (matcher.find()) {
+                inSql.put(matcher.group(2), Integer.parseInt(matcher.group(1)));
+            }
         }
 
         // all three are there: deleting the comment does not silence the test
@@ -41,7 +48,7 @@ class PortraitLimitsMigrationTest {
 
     @Test
     void theStatesTheServicesTranslateAreTheOnesTheMigrationRaises() throws Exception {
-        String sql = migration();
+        String sql = String.join("\n", migrations());
 
         assertThat(sql).contains("ERRCODE = '" + PortraitSqlState.ACTIVE_PORTRAITS_LIMIT + "'");
         assertThat(sql).contains("ERRCODE = '" + PortraitSqlState.OWN_SONGS_LIMIT + "'");
@@ -57,10 +64,24 @@ class PortraitLimitsMigrationTest {
         assertThat(PortraitSqlState.of(null)).isNull();
     }
 
-    private static String migration() throws IOException {
-        try (InputStream in = PortraitLimitsMigrationTest.class.getResourceAsStream("/db/migration/V5__create_portraits.sql")) {
-            assertThat(in).as("V5 migration on the classpath").isNotNull();
-            return new String(in.readAllBytes(), StandardCharsets.UTF_8);
-        }
+    /* Every migration of the application, in the order Flyway applies them */
+    private static List<String> migrations() throws IOException {
+        Resource[] found = new PathMatchingResourcePatternResolver().getResources("classpath:/db/migration/V*.sql");
+        assertThat(found).as("migrations on the classpath").isNotEmpty();
+        return Arrays.stream(found)
+                .sorted(Comparator.comparingInt(PortraitLimitsMigrationTest::versionOf))
+                .map(resource -> {
+                    try {
+                        return new String(resource.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+                    } catch (IOException e) {
+                        throw new IllegalStateException(e);
+                    }
+                })
+                .toList();
+    }
+
+    private static int versionOf(Resource migration) {
+        String name = migration.getFilename();
+        return Integer.parseInt(name.substring(1, name.indexOf("__")));
     }
 }
