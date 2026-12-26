@@ -137,29 +137,52 @@ CREATE TRIGGER trg_portraits_archived_is_final
     BEFORE UPDATE ON portraits
     FOR EACH ROW EXECUTE FUNCTION portraits_reject_change_when_archived();
 
--- An archived portrait receives no songs and no moderation. FOR SHARE makes a song that arrives while the portrait is
--- being archived wait for that transaction and then see the final status: it is either in the frozen look or refused,
--- never accepted and forgotten.
-CREATE FUNCTION portrait_songs_reject_when_archived() RETURNS trigger AS $$
+-- The songs of a portrait: refused once it is archived, and capped. The checks of the application give the friendly
+-- errors; this is what holds when two requests arrive at the same moment and both pass them.
+--
+-- FOR NO KEY UPDATE on the portrait does two things. Requests for the same portrait take turns, so the counts below
+-- are never stale. And a song that arrives while the portrait is being archived waits for that transaction and then
+-- sees the final status: it is either in the frozen look or refused, never accepted and forgotten.
+--
+-- SQLSTATE 23L02 / 23L03 are ours (class 23, integrity constraint violation); the application translates them.
+CREATE FUNCTION portrait_songs_guard() RETURNS trigger AS $$
 DECLARE
+    max_own_songs        CONSTANT INTEGER := 5; -- keep in step with PortraitLimits.MAX_OWN_SONGS
+    max_songs_per_device CONSTANT INTEGER := 3; -- keep in step with PortraitLimits.MAX_SONGS_PER_DEVICE
     current_status TEXT;
 BEGIN
     SELECT portrait_status INTO current_status
     FROM portraits
     WHERE portrait_id = NEW.portrait_id
-    FOR SHARE;
+    FOR NO KEY UPDATE;
 
     IF current_status = 'ARCHIVED' THEN
         RAISE EXCEPTION 'portrait % is archived and does not accept changes to its songs', NEW.portrait_id
             USING ERRCODE = 'check_violation';
     END IF;
+
+    IF TG_OP = 'INSERT' THEN
+        IF NEW.author = 'SELF'
+           AND (SELECT count(*) FROM portrait_songs
+                WHERE portrait_id = NEW.portrait_id AND author = 'SELF') >= max_own_songs THEN
+            RAISE EXCEPTION 'portrait % already has % songs of its owner', NEW.portrait_id, max_own_songs
+                USING ERRCODE = '23L02';
+        END IF;
+        IF NEW.author = 'OTHERS'
+           AND (SELECT count(*) FROM portrait_songs
+                WHERE portrait_id = NEW.portrait_id AND author = 'OTHERS'
+                  AND contributor_token_hash = NEW.contributor_token_hash) >= max_songs_per_device THEN
+            RAISE EXCEPTION 'a device already sent % songs to portrait %', max_songs_per_device, NEW.portrait_id
+                USING ERRCODE = '23L03';
+        END IF;
+    END IF;
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
 
-CREATE TRIGGER trg_portrait_songs_only_while_active
+CREATE TRIGGER trg_portrait_songs_guard
     BEFORE INSERT OR UPDATE ON portrait_songs
-    FOR EACH ROW EXECUTE FUNCTION portrait_songs_reject_when_archived();
+    FOR EACH ROW EXECUTE FUNCTION portrait_songs_guard();
 
 -- A frozen look is never rewritten
 CREATE FUNCTION portrait_results_reject_update() RETURNS trigger AS $$
@@ -172,3 +195,27 @@ $$ LANGUAGE plpgsql;
 CREATE TRIGGER trg_portrait_results_are_final
     BEFORE UPDATE ON portrait_results
     FOR EACH ROW EXECUTE FUNCTION portrait_results_reject_update();
+
+
+-- 6. At most three active portraits per person. Creations by the same person take turns (FOR NO KEY UPDATE on their
+--    user row), so two requests at the same moment cannot both count two and both insert. SQLSTATE 23L01 is ours.
+CREATE FUNCTION portraits_limit_active_per_user() RETURNS trigger AS $$
+DECLARE
+    max_active CONSTANT INTEGER := 3; -- keep in step with PortraitLimits.MAX_ACTIVE_PORTRAITS
+BEGIN
+    IF NEW.portrait_status = 'ACTIVE' THEN
+        PERFORM 1 FROM users WHERE user_id = NEW.user_id FOR NO KEY UPDATE;
+
+        IF (SELECT count(*) FROM portraits
+            WHERE user_id = NEW.user_id AND portrait_status = 'ACTIVE') >= max_active THEN
+            RAISE EXCEPTION 'user % already has % active portraits', NEW.user_id, max_active
+                USING ERRCODE = '23L01';
+        END IF;
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_portraits_active_limit
+    BEFORE INSERT ON portraits
+    FOR EACH ROW EXECUTE FUNCTION portraits_limit_active_per_user();

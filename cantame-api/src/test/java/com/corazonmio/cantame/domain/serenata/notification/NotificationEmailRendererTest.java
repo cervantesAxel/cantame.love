@@ -19,7 +19,7 @@ import com.corazonmio.cantame.infrastructure.config.FrontendProperties;
 class NotificationEmailRendererTest {
 
     private static final FrontendProperties FRONTEND =
-            new FrontendProperties("https://cantame.example", "/", "/signup", "/login", "/serenata/{slug}");
+            new FrontendProperties("https://cantame.example", "/", "/signup", "/login", "/serenata/{slug}", "/retrato/{slug}");
 
     private EmailContent render(String displayName, long dedications) {
         UUID serenadeId = UUID.randomUUID();

@@ -33,5 +33,7 @@ public class WebConfig implements WebMvcConfigurer {
                 .addPathPatterns("/api/v1/songs/*/preview");
         registry.addInterceptor(new RateLimitInterceptor(HttpMethod.POST, rateLimit.dedicatePerMinute(), Duration.ofMinutes(1)))
                 .addPathPatterns("/api/v1/serenades/*/dedications");
+        registry.addInterceptor(new RateLimitInterceptor(HttpMethod.POST, rateLimit.contributePerMinute(), Duration.ofMinutes(1)))
+                .addPathPatterns("/api/v1/portraits/*/songs");
     }
 }

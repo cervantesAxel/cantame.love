@@ -22,7 +22,9 @@ public class PublicEndpoints implements RequestMatcher {
     // "me" belongs to the logged-in owner under any sub-path, even though it looks like a slug
     private static final RequestMatcher NOT_ME = new NegatedRequestMatcher(new OrRequestMatcher(
             pathPattern("/api/v1/serenades/me"),
-            pathPattern("/api/v1/serenades/me/**")));
+            pathPattern("/api/v1/serenades/me/**"),
+            pathPattern("/api/v1/portraits/me"),
+            pathPattern("/api/v1/portraits/me/**")));
 
     private final RequestMatcher delegate = new AndRequestMatcher(
             NOT_ME,
@@ -32,7 +34,9 @@ public class PublicEndpoints implements RequestMatcher {
                     pathPattern(HttpMethod.GET, "/api/v1/seasons/current"),
                     pathPattern(HttpMethod.GET, "/api/v1/serenades/*"),
                     pathPattern(HttpMethod.GET, "/api/v1/serenades/*/dedications"),
-                    pathPattern(HttpMethod.POST, "/api/v1/serenades/*/dedications")));
+                    pathPattern(HttpMethod.POST, "/api/v1/serenades/*/dedications"),
+                    pathPattern(HttpMethod.GET, "/api/v1/portraits/*"),
+                    pathPattern(HttpMethod.POST, "/api/v1/portraits/*/songs")));
 
     @Override
     public boolean matches(HttpServletRequest request) {

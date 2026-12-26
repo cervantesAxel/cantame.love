@@ -14,10 +14,15 @@ public record FrontendProperties(
         @DefaultValue("/") String successPath,
         @DefaultValue("/signup") String signupPath,
         @DefaultValue("/login") String errorPath,
-        @DefaultValue("/serenata/{slug}") @Pattern(regexp = ".*\\{slug}.*") String serenadePath) {
+        @DefaultValue("/serenata/{slug}") @Pattern(regexp = ".*\\{slug}.*") String serenadePath,
+        @DefaultValue("/retrato/{slug}") @Pattern(regexp = ".*\\{slug}.*") String portraitPath) {
 
     public String serenadeUrl(String slug) {
         return baseUrl + serenadePath.replace("{slug}", slug);
+    }
+
+    public String portraitUrl(String slug) {
+        return baseUrl + portraitPath.replace("{slug}", slug);
     }
 
     /* Public file of the front end (emails need absolute URLs for their images) */
