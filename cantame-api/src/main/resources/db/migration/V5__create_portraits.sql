@@ -2,7 +2,8 @@
 --
 -- While a portrait is ACTIVE its look is computed on every read from its songs and nothing derived is stored.
 -- Archiving is a one-way decision: it freezes the look of each side into portrait_results, and from then on the
--- portrait neither receives nor changes anything.
+-- portrait neither receives songs nor changes anything, except its visibility: the owner decides at any time what
+-- visitors of the link may read.
 
 
 -- 1. Catalog of what a figure can wear. Rows are added (and retired) by migrations, never by the application, and
@@ -30,9 +31,14 @@ CREATE TABLE portraits (
     portrait_status TEXT        NOT NULL DEFAULT 'ACTIVE',
     created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
     archived_at     TIMESTAMPTZ,
+    -- What visitors of the public link can read. Private until the owner decides otherwise.
+    visibility      TEXT        NOT NULL DEFAULT 'NONE',
     CONSTRAINT uq_portraits_slug UNIQUE (slug),
     CONSTRAINT ck_portraits_status
         CHECK (portrait_status IN ('ACTIVE', 'ARCHIVED')),
+    -- Keep in step with the PortraitVisibility enum
+    CONSTRAINT ck_portraits_visibility
+        CHECK (visibility IN ('NONE', 'SELF', 'OTHERS', 'BOTH')),
     CONSTRAINT ck_portraits_archived_at
         CHECK ((portrait_status = 'ARCHIVED') = (archived_at IS NOT NULL))
 );
@@ -84,7 +90,8 @@ CREATE INDEX ix_portrait_songs_portrait_author
     ON portrait_songs (portrait_id, author, created_at);
 
 
--- 4. Frozen looks, written once when the portrait is archived: one per author, so two per portrait.
+-- 4. Frozen looks, written once when the portrait is archived: one per side that has at least one song, so up to two
+--    per portrait. A side without songs has nothing to freeze and gets no row.
 --    Each slot is a foreign key to the catalog. Required slots mirror LookSlot.isRequired().
 CREATE TABLE portrait_results (
     portrait_result_id          UUID        PRIMARY KEY,
@@ -111,11 +118,15 @@ CREATE TABLE portrait_results (
 -- 5. Archiving is irreversible: the database itself refuses what would undo it.
 --    Deleting stays possible, because a person asking for their data to be removed deletes their portraits by cascade.
 
--- An archived portrait never changes again (the update that archives it passes: it is still ACTIVE when it runs)
+-- An archived portrait never changes again, except its visibility (the update that archives it passes: it is still
+-- ACTIVE when it runs)
 CREATE FUNCTION portraits_reject_change_when_archived() RETURNS trigger AS $$
 BEGIN
-    IF OLD.portrait_status = 'ARCHIVED' THEN
-        RAISE EXCEPTION 'portrait % is archived and cannot change', OLD.portrait_id
+    IF OLD.portrait_status = 'ARCHIVED'
+       AND (NEW.portrait_id, NEW.user_id, NEW.slug, NEW.portrait_status, NEW.created_at, NEW.archived_at)
+           IS DISTINCT FROM
+           (OLD.portrait_id, OLD.user_id, OLD.slug, OLD.portrait_status, OLD.created_at, OLD.archived_at) THEN
+        RAISE EXCEPTION 'portrait % is archived and only its visibility can change', OLD.portrait_id
             USING ERRCODE = 'check_violation';
     END IF;
     RETURN NEW;
