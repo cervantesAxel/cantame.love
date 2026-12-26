@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { AROUND_COUNTDOWN, FloatingHearts } from "@/components/layout/floating-hearts";
 import { StoryDialog } from "@/components/stories/story-dialog";
 import { SealedBox } from "@/components/vinyl/sealed-box";
 import useInvalidateAt from "@/hooks/use-invalidate-at";
@@ -54,14 +55,17 @@ function OwnerPanel({ serenade, displayName }: { serenade: Serenade; displayName
         </div>
       </section>
 
-      <section className="flex-1 bg-plum text-mist group-data-[past=true]:flex-none">
+      <section className="flex-1 overflow-x-clip bg-plum text-mist group-data-[past=true]:flex-none">
         <div className="mx-auto max-w-[1304px] px-5 py-10 sm:px-8">
-          <p className="flex flex-col gap-1 sm:flex-row sm:flex-wrap sm:items-baseline sm:gap-x-4">
-            <span className="text-[0.95rem]">{t(phase === "receiving" ? "dashboard.hero.closesIn" : "dashboard.hero.opensIn")}</span>
-            <span className="font-display text-[3.9rem] leading-none font-extrabold text-white tabular-nums max-[360px]:text-[3.2rem] sm:text-5xl">
-              {left}
-            </span>
-          </p>
+          <div className="relative w-fit">
+            <FloatingHearts spots={AROUND_COUNTDOWN} />
+            <p className="relative z-10 flex flex-col gap-1 sm:flex-row sm:flex-wrap sm:items-baseline sm:gap-x-4">
+              <span className="text-[0.95rem]">{t(phase === "receiving" ? "dashboard.hero.closesIn" : "dashboard.hero.opensIn")}</span>
+              <span className="font-display text-[3.9rem] leading-none font-extrabold text-white tabular-nums max-[360px]:text-[3.2rem] sm:text-5xl">
+                {left}
+              </span>
+            </p>
+          </div>
           <div className="mt-7">
             <Timeline season={season} phase={phase} />
           </div>

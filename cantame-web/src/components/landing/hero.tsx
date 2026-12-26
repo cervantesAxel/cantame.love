@@ -1,5 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
+import { AROUND_BADGE, FloatingHearts } from "@/components/layout/floating-hearts";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { HorizonDisc } from "@/components/vinyl/horizon-disc";
 import useMe from "@/hooks/queries/use-me";
@@ -13,6 +15,12 @@ function Hero() {
     <section className="relative z-20 bg-paper">
       <div className="relative mx-auto max-w-[1304px] px-5 sm:px-8 lg:min-h-[560px]">
         <div className="animate-rise pt-12 pb-0 lg:max-w-[600px] lg:pt-[4.5rem] lg:pb-24">
+          <span className="relative mb-5 inline-block">
+            <FloatingHearts spots={AROUND_BADGE} />
+            <Badge variant="eyebrow" className="relative z-10">
+              {t("landing.season")}
+            </Badge>
+          </span>
           <h1 className="text-[2.7rem] leading-[1.04] font-extrabold text-ink sm:text-6xl lg:text-[4.7rem]">
             {t("landing.titleLead")} <em className="text-rose">{t("landing.titleAccent")}</em>
           </h1>
@@ -24,6 +32,12 @@ function Hero() {
             {/* The phone design has only the main button */}
             <Button asChild variant="link" size="text" className="px-0 max-sm:hidden">
               <a href="#como-funciona">{t("landing.ctaHow")}</a>
+            </Button>
+          </div>
+          {/* The other thing the site does, said quietly: the headline and the main button are the season's */}
+          <div className="mt-4">
+            <Button asChild variant="link" size="text" className="px-0 text-ink-soft">
+              <a href="#mariachi">{t("landing.ctaMariachi")}</a>
             </Button>
           </div>
         </div>

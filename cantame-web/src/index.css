@@ -95,6 +95,27 @@
   }
 }
 
+/* The hearts around everything that is the season's: they bob in place, each on its own beat */
+.heart-float {
+  transform: rotate(var(--heart-tilt, 0deg));
+  animation: heart-float var(--heart-duration, 4.5s) ease-in-out var(--heart-delay, 0s) infinite alternate;
+}
+
+@keyframes heart-float {
+  from {
+    transform: translateY(5px) rotate(calc(var(--heart-tilt, 0deg) - 7deg)) scale(0.92);
+  }
+  to {
+    transform: translateY(-9px) rotate(calc(var(--heart-tilt, 0deg) + 7deg)) scale(1.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heart-float {
+    animation: none !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

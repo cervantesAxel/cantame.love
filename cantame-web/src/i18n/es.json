@@ -71,6 +71,21 @@
       "text": "Cada dedicatoria llega como un disco, con su canción y sus palabras, lista para sonar.",
       "quote": "La escuché camino a tu casa y ya no pude pensar en nadie más.",
       "sampleLabel": "Dedicatoria de ejemplo"
+    },
+    "season": "Temporada · 14 de febrero",
+    "ctaMariachi": "O arma tu mariachi, sin esperar a febrero",
+    "mariachi": {
+      "eyebrow": "Todo el año",
+      "titleLead": "Tu",
+      "titleAccent": "mariachi",
+      "text": "Fuera de temporada también hay algo que hacer: arma un mariachi con las canciones que te definen y compáralo con el que los demás visten para ti.",
+      "mine": "Lo que armé yo",
+      "mineHint": "Se viste con las canciones que tú eliges.",
+      "others": "Lo que piensan de mí",
+      "othersHint": "Se viste con las canciones que te mandan los demás.",
+      "cta": "Armar mi mariachi",
+      "ctaDashboard": "Ir a mi mariachi",
+      "note": "No depende de la temporada: ábrelo cuando quieras."
     }
   },
   "login": {

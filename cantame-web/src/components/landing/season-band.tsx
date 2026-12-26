@@ -1,4 +1,5 @@
 import { Trans, useTranslation } from "react-i18next";
+import { AROUND_COUNTDOWN, AROUND_TITLE, FloatingHearts } from "@/components/layout/floating-hearts";
 import useCurrentSeason from "@/hooks/queries/use-current-season";
 import useMe from "@/hooks/queries/use-me";
 import useMySerenade from "@/hooks/queries/use-my-serenade";
@@ -20,17 +21,19 @@ function SeasonBand() {
   const sealed = serenade?.dedicationCount ?? 0;
 
   return (
-    <section aria-live="off" className="relative z-10 bg-plum text-mist">
+    <section aria-live="off" className="relative z-10 overflow-x-clip bg-plum text-mist">
       <div className="mx-auto flex max-w-[1304px] flex-col gap-6 px-5 pt-24 pb-14 sm:px-8 md:flex-row md:items-end md:justify-between">
-        <div className="max-w-xl">
-          <h2 className="text-[1.8rem] leading-tight font-extrabold text-white sm:text-[2.2rem]">{title(phase, t)}</h2>
-          <p className="mt-2 text-base">{description({ phase, season, sealed, t })}</p>
+        <div className="relative max-w-xl">
+          <FloatingHearts spots={AROUND_TITLE} />
+          <h2 className="relative z-10 text-[1.8rem] leading-tight font-extrabold text-white sm:text-[2.2rem]">{title(phase, t)}</h2>
+          <p className="relative z-10 mt-2 text-base">{description({ phase, season, sealed, t })}</p>
         </div>
 
         {season && phase && target && (
-          <div className="shrink-0 md:text-right">
-            <p className="text-[0.85rem] font-medium text-peach">{t(`band.${phase}.countdown`)}</p>
-            <p className="font-display text-[3.9rem] leading-none font-extrabold text-white tabular-nums max-[360px]:text-[3.2rem] sm:text-[3.5rem]">
+          <div className="relative shrink-0 md:text-right">
+            <FloatingHearts spots={AROUND_COUNTDOWN} />
+            <p className="relative z-10 text-[0.85rem] font-medium text-peach">{t(`band.${phase}.countdown`)}</p>
+            <p className="relative z-10 font-display text-[3.9rem] leading-none font-extrabold text-white tabular-nums max-[360px]:text-[3.2rem] sm:text-[3.5rem]">
               {formatCountdown(Date.parse(target) - now)}
             </p>
           </div>

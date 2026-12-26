@@ -1,6 +1,7 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { Hero } from "@/components/landing/hero";
 import { Listen } from "@/components/landing/listen";
+import { MariachiBand } from "@/components/landing/mariachi-band";
 import { SeasonBand } from "@/components/landing/season-band";
 import { Steps } from "@/components/landing/steps";
 import { consumeRedirect } from "@/lib/redirect";
@@ -24,6 +25,7 @@ function Landing() {
       <SeasonBand />
       <Steps />
       <Listen />
+      <MariachiBand />
     </>
   );
 }
