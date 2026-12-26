@@ -431,7 +431,7 @@
   "privacy": {
     "eyebrow": "Tus datos",
     "title": "Aviso de privacidad",
-    "updated": "Última actualización: 25 de diciembre de 2026",
+    "updated": "Última actualización: 26 de diciembre de 2026",
     "intro": "En Cántame cuidamos tus datos y las canciones que te dedican. Aquí te explicamos, sin letra chiquita, qué guardamos, para qué lo usamos y cómo puedes pedirnos que lo borremos.",
     "contact": {
       "lead": "Para ejercer tus derechos o resolver cualquier duda, escríbenos a",
@@ -461,6 +461,7 @@
             "items": [
               "Las canciones que eliges para representarte (hasta 5 por mariachi). De cada una guardamos su título, su artista, su portada y su género musical.",
               "Tu mariachi: su enlace, si sigue abierto o ya lo terminaste, lo que dejas ver a quien tenga tu enlace y, al terminarlo, cómo quedaron las dos figuras (qué prendas lleva cada una).",
+              "Si quieres recibir un correo cuando te mandan canciones (viene activado y lo puedes apagar cuando quieras). Es un ajuste de tu cuenta: vale para todos tus mariachis.",
               "Las canciones que otras personas te mandan, sin saber quiénes son."
             ]
           },
@@ -496,6 +497,7 @@
           "Armar las figuras de tu mariachi con las canciones que elegiste y las que te mandan, y mostrártelas.",
           "Iniciar tu sesión y mantenerla abierta.",
           "Mostrarte las canciones el día de la serenata, y avisarte por correo una sola vez cuando tu serenata abra. Ese correo lleva tu nombre y el enlace a tu serenata.",
+          "Avisarte por correo cuando alguien le manda canciones a tu mariachi. Si llegan varias seguidas, te mandamos un solo correo; dice cuántas llegaron, y nunca quién las mandó ni cuáles son. Ese correo lleva tu primer nombre y el enlace a tu mariachi. Lo puedes apagar en tu mariachi, y si lo apagas no te escribimos por eso.",
           "Limitar cuántas canciones se mandan a un mariachi desde un mismo navegador, para evitar abusos.",
           "Evitar abusos y mantener el servicio funcionando."
         ],
@@ -536,7 +538,7 @@
       "retention": {
         "title": "Cuánto tiempo los conservamos",
         "paragraphs": [
-          "Conservamos tus datos mientras tengas tu cuenta y tus serenatas: son tu historial y se guardan de una temporada a otra. Los mariachis que terminas quedan guardados con las dos figuras tal como quedaron. Cuando nos pidas borrar tus datos, eliminamos tu cuenta, tus serenatas con sus dedicatorias y tus mariachis con todas sus canciones.",
+          "Conservamos tus datos mientras tengas tu cuenta y tus serenatas: son tu historial y se guardan de una temporada a otra. Los mariachis que terminas quedan guardados con las dos figuras tal como quedaron. Cuando nos pidas borrar tus datos, eliminamos tu cuenta, tus ajustes, tus serenatas con sus dedicatorias y tus mariachis con todas sus canciones.",
           "Las canciones que se mandan a un mariachi sin cuenta no se ligan a ninguna persona, así que no podemos buscar las tuyas si las mandaste tú; se borran junto con el mariachi al que pertenecen."
         ]
       },
@@ -665,7 +667,13 @@
         "cancel": "Todavía no",
         "done": "Tu mariachi quedó terminado"
       },
-      "loadError": "No pudimos cargar este mariachi."
+      "loadError": "No pudimos cargar este mariachi.",
+      "notify": {
+        "title": "Avisos por correo",
+        "text": "Te escribimos cuando lleguen canciones nuevas a tu mariachi. Si llegan varias seguidas, te mandamos un solo correo, que dice cuántas y nunca quién ni cuáles. Vale para todos tus mariachis.",
+        "on": "Avisos activados",
+        "off": "Avisos apagados"
+      }
     },
     "public": {
       "headingLead": "El mariachi de",

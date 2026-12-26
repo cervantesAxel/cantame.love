@@ -14,11 +14,13 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.corazonmio.cantame.domain.serenata.notification.entity.Notification;
+import com.corazonmio.cantame.domain.serenata.notification.enums.NotificationType;
 
 /*
  * The notifications table doubles as the work queue, so there is no separate broker.
- * A notification is "claimable" when it is PENDING, has attempts left, belongs to an ACTIVE user and its last
- * attempt is older than the backoff. enqueueForSeason, claimBatch and nextClaimableAt must share that definition.
+ * A notification is "claimable" when it is PENDING, is available (available_at has passed), has attempts left,
+ * belongs to an ACTIVE user and its last attempt is older than the backoff. claimBatch and nextClaimableAt must
+ * share that definition.
  */
 public interface NotificationRepository extends JpaRepository<Notification, UUID> {
 
@@ -58,8 +60,9 @@ public interface NotificationRepository extends JpaRepository<Notification, UUID
                 WHERE n.notification_status = 'PENDING'
                   AND n.attempts < :maxAttempts
                   AND u.status = 'ACTIVE'
+                  AND n.available_at <= now()
                   AND (n.last_attempt_at IS NULL OR n.last_attempt_at <= :retryBefore)
-                ORDER BY n.created_at, n.notification_id
+                ORDER BY n.available_at, n.notification_id
                 LIMIT :limit
                 FOR UPDATE OF n SKIP LOCKED
             )
@@ -69,7 +72,51 @@ public interface NotificationRepository extends JpaRepository<Notification, UUID
                           @Param("retryBefore") Instant retryBefore,
                           @Param("limit") int limit);
 
-    @EntityGraph(attributePaths = { "user", "serenade" })
+    /*
+     * Queues the email about new songs of a portrait, to go out after :delaySeconds. While one is already waiting
+     * for that portrait this does nothing (uq_notifications_portrait_waiting), which is what makes a burst of songs
+     * one email. It also does nothing when the portrait is archived, or its owner is not ACTIVE or turned the
+     * notice off. Runs in the transaction that stored the song. Returns how many were created: 0 or 1.
+     * The default of a user without preferences is the one of UserPreferences (V9).
+     */
+    @Modifying
+    @Transactional
+    @Query(nativeQuery = true, value = """
+            INSERT INTO notifications (notification_id, user_id, portrait_id, notification_type, available_at)
+            SELECT gen_random_uuid(), p.user_id, p.portrait_id, 'PORTRAIT_SONG_ADDED',
+                   now() + make_interval(secs => :delaySeconds)
+            FROM portraits p
+            JOIN users u ON u.user_id = p.user_id
+            LEFT JOIN user_preferences up ON up.user_id = p.user_id
+            WHERE p.portrait_id = :portraitId
+              AND p.portrait_status = 'ACTIVE'
+              AND u.status = 'ACTIVE'
+              AND COALESCE(up.notify_portrait_songs, true)
+            ON CONFLICT (portrait_id)
+                WHERE notification_type = 'PORTRAIT_SONG_ADDED' AND notification_status = 'PENDING'
+                DO NOTHING
+            """)
+    int enqueueForPortrait(@Param("portraitId") UUID portraitId, @Param("delaySeconds") double delaySeconds);
+
+    /* What was waiting for a user who turned a notice off. Returns how many were removed. */
+    @Modifying
+    @Transactional
+    @Query(nativeQuery = true, value = """
+            DELETE FROM notifications
+            WHERE user_id = :userId AND notification_type = :type AND notification_status = 'PENDING'
+            """)
+    int deletePending(@Param("userId") UUID userId, @Param("type") String type);
+
+    /* When the last email about a portrait went out: what came after is what the next one counts */
+    @Query("""
+            select max(n.sentAt) from Notification n
+            where n.portrait.portraitId = :portraitId
+              and n.notificationType = :type
+              and n.notificationStatus = com.corazonmio.cantame.domain.serenata.notification.enums.NotificationStatus.SENT
+            """)
+    Optional<Instant> findLastSentAt(@Param("portraitId") UUID portraitId, @Param("type") NotificationType type);
+
+    @EntityGraph(attributePaths = { "user", "serenade", "portrait" })
     List<Notification> findAllByNotificationIdIn(Collection<UUID> ids);
 
     @Modifying
@@ -105,7 +152,7 @@ public interface NotificationRepository extends JpaRepository<Notification, UUID
      * there is nothing left to send. This is what lets the sender sleep instead of polling.
      */
     @Query(nativeQuery = true, value = """
-            SELECT MIN(COALESCE(n.last_attempt_at + make_interval(secs => :backoffSeconds), n.created_at))
+            SELECT MIN(COALESCE(n.last_attempt_at + make_interval(secs => :backoffSeconds), n.available_at))
             FROM notifications n
             JOIN users u ON u.user_id = n.user_id
             WHERE n.notification_status = 'PENDING'

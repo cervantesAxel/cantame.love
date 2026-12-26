@@ -1,11 +1,13 @@
 package com.corazonmio.cantame.domain.portrait.portraitsong;
 
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -22,6 +24,7 @@ import com.corazonmio.cantame.domain.portrait.portraitsong.dto.mapper.PortraitSo
 import com.corazonmio.cantame.domain.portrait.portraitsong.dto.response.PortraitSongResponse;
 import com.corazonmio.cantame.domain.portrait.portraitsong.entity.PortraitSong;
 import com.corazonmio.cantame.domain.portrait.portraitsong.enums.PortraitSongStatus;
+import com.corazonmio.cantame.domain.portrait.portraitsong.event.OthersSongAddedEvent;
 import com.corazonmio.cantame.domain.portrait.portraitsong.exception.ContributionLimitReachedException;
 import com.corazonmio.cantame.domain.portrait.portraitsong.exception.OwnSongAlreadyAddedException;
 import com.corazonmio.cantame.domain.portrait.portraitsong.exception.OwnSongCannotBeHiddenException;
@@ -52,6 +55,7 @@ public class PortraitSongServiceImpl implements PortraitSongService {
     private final SongCatalogService songCatalogService;
     private final CursorCodec cursorCodec;
     private final Paginator paginator;
+    private final ApplicationEventPublisher events;
 
     @Override
     @Transactional
@@ -112,6 +116,14 @@ public class PortraitSongServiceImpl implements PortraitSongService {
             throw new ContributionLimitReachedException(PortraitLimits.MAX_SONGS_PER_DEVICE);
         }
         save(new PortraitSong(portrait, songRefOf(externalId), contributorHash));
+        events.publishEvent(new OthersSongAddedEvent(portrait.getPortraitId()));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public long countOthersSince(Portrait portrait, Instant since) {
+        return songRepository.countByPortrait_PortraitIdAndAuthorAndCreatedAtAfter(
+                portrait.getPortraitId(), PortraitAuthor.OTHERS, since == null ? Instant.EPOCH : since);
     }
 
     @Override

@@ -6,6 +6,7 @@ import java.util.UUID;
 import org.hibernate.annotations.CreationTimestamp;
 
 import com.corazonmio.cantame.domain.identityaccess.user.entity.User;
+import com.corazonmio.cantame.domain.portrait.portrait.entity.Portrait;
 import com.corazonmio.cantame.domain.serenata.notification.enums.NotificationStatus;
 import com.corazonmio.cantame.domain.serenata.notification.enums.NotificationType;
 import com.corazonmio.cantame.domain.serenata.serenade.entity.Serenade;
@@ -63,7 +64,16 @@ public class Notification {
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
+    /* What the notification is about: a serenade or a portrait, depending on the type (ck_notifications_subject) */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "serenade_id")
     private Serenade serenade;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "portrait_id")
+    private Portrait portrait;
+
+    /* Not before this moment: how a notification waits (a few minutes to gather what happens meanwhile). Filled by the database. */
+    @Column(name = "available_at", nullable = false, insertable = false, updatable = false)
+    private Instant availableAt;
 }

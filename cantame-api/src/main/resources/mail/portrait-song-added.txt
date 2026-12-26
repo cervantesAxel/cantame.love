@@ -1,0 +1,13 @@
+{{name}}, tu mariachi tiene {{newSongs}}
+
+{{summary}} Nadie sabe quién las mandó, pero cada una cambia cómo se viste.
+
+Ver mi mariachi:
+{{portraitUrl}}
+
+Lo que armaste y lo que piensan de ti. Cada canción que llega cambia la ropa de tu mariachi. Entra para compararlo con el que armaste tú y decidir qué canciones dejar.
+
+--
+Recibes este correo porque tu mariachi en Cántame recibe canciones. Si llegan varias seguidas, te mandamos un solo aviso.
+Puedes apagar estos avisos desde tu mariachi: {{settingsUrl}}
+corazonmio.love

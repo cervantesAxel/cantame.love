@@ -27,6 +27,8 @@ public interface PortraitSongRepository extends JpaRepository<PortraitSong, UUID
 
     boolean existsByPortrait_PortraitIdAndContributorTokenHash(UUID portraitId, String hash);
 
+    long countByPortrait_PortraitIdAndAuthorAndCreatedAtAfter(UUID portraitId, PortraitAuthor author, Instant since);
+
     /* One query for a whole page of portraits instead of two per portrait */
     @Query("""
             select new com.corazonmio.cantame.domain.portrait.portraitsong.record.PortraitSongCount(s.portrait.portraitId, s.author, count(s))

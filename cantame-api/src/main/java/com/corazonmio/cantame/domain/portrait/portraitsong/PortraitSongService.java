@@ -1,5 +1,6 @@
 package com.corazonmio.cantame.domain.portrait.portraitsong;
 
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -32,6 +33,9 @@ public interface PortraitSongService {
     void contribute(Portrait portrait, String externalId, String contributorHash);
 
     boolean hasContributed(Portrait portrait, String contributorHash);
+
+    /* How many songs others added after a moment, whatever their status; null counts them all */
+    long countOthersSince(Portrait portrait, Instant since);
 
     /* Visible songs of each side, for a whole page of portraits at once */
     Map<UUID, Map<PortraitAuthor, Long>> countVisible(Collection<UUID> portraitIds);

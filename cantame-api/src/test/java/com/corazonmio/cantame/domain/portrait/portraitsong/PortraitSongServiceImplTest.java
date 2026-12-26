@@ -7,9 +7,11 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.sql.SQLException;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -18,6 +20,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Pageable;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -32,6 +35,7 @@ import com.corazonmio.cantame.domain.portrait.portrait.exception.PortraitArchive
 import com.corazonmio.cantame.domain.portrait.portraitsong.dto.response.PortraitSongResponse;
 import com.corazonmio.cantame.domain.portrait.portraitsong.entity.PortraitSong;
 import com.corazonmio.cantame.domain.portrait.portraitsong.enums.PortraitSongStatus;
+import com.corazonmio.cantame.domain.portrait.portraitsong.event.OthersSongAddedEvent;
 import com.corazonmio.cantame.domain.portrait.portraitsong.exception.ContributionLimitReachedException;
 import com.corazonmio.cantame.domain.portrait.portraitsong.exception.OwnSongAlreadyAddedException;
 import com.corazonmio.cantame.domain.portrait.portraitsong.exception.OwnSongCannotBeHiddenException;
@@ -55,13 +59,16 @@ class PortraitSongServiceImplTest {
     private final Portrait portrait = new Portrait(mock(User.class), "ana-abc123");
     private final UUID portraitId = UUID.randomUUID();
 
+    private final ApplicationEventPublisher events = mock(ApplicationEventPublisher.class);
+
     private PortraitSongServiceImpl service;
 
     @BeforeEach
     void setUp() {
         ReflectionTestUtils.setField(portrait, "portraitId", portraitId);
         CursorCodec cursorCodec = mock(CursorCodec.class);
-        service = new PortraitSongServiceImpl(songRepository, songCatalog, cursorCodec, new Paginator(cursorCodec));
+        service = new PortraitSongServiceImpl(songRepository, songCatalog, cursorCodec, new Paginator(cursorCodec),
+                events);
 
         when(songRepository.saveAndFlush(any(PortraitSong.class))).thenAnswer(call -> call.getArgument(0));
         when(songCatalog.findSongByIdOrThrow(any())).thenReturn(
@@ -235,6 +242,40 @@ class PortraitSongServiceImplTest {
         assertThat(saved.getValue().getSong().getTitle()).isEqualTo("Title");
         assertThat(saved.getValue().getSong().getArtist()).isEqualTo("Artist");
         assertThat(saved.getValue().getSong().getGenre()).isEqualTo("Música mexicana");
+    }
+
+    @Test
+    void aVisitorsSongIsAnnouncedSoThatTheOwnerCanBeTold() {
+        service.contribute(portrait, "1", "hash");
+
+        verify(events).publishEvent(new OthersSongAddedEvent(portraitId));
+    }
+
+    @Test
+    void nothingIsAnnouncedWhenTheSongIsRefused() {
+        when(songRepository.countByPortrait_PortraitIdAndAuthorAndContributorTokenHash(portraitId, PortraitAuthor.OTHERS, "hash"))
+                .thenReturn(3L);
+
+        assertThatThrownBy(() -> service.contribute(portrait, "1", "hash")).isInstanceOf(ContributionLimitReachedException.class);
+
+        verifyNoInteractions(events);
+    }
+
+    @Test
+    void theOwnersOwnPicksAreNotAnnounced() {
+        service.addOwn(portrait, "1");
+
+        verifyNoInteractions(events);
+    }
+
+    @Test
+    void songsOfOthersAreCountedAfterAMomentAndAllOfThemWithoutOne() {
+        Instant since = Instant.parse("2026-12-20T10:00:00Z");
+        when(songRepository.countByPortrait_PortraitIdAndAuthorAndCreatedAtAfter(portraitId, PortraitAuthor.OTHERS, since)).thenReturn(2L);
+        when(songRepository.countByPortrait_PortraitIdAndAuthorAndCreatedAtAfter(portraitId, PortraitAuthor.OTHERS, Instant.EPOCH)).thenReturn(9L);
+
+        assertThat(service.countOthersSince(portrait, since)).isEqualTo(2);
+        assertThat(service.countOthersSince(portrait, null)).isEqualTo(9);
     }
 
     @Test

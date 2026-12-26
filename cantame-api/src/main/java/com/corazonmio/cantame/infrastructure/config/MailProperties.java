@@ -22,7 +22,9 @@ public record MailProperties(
         @DefaultValue("600ms") Duration sendSpacing,
         @DefaultValue("3") @Min(1) int maxAttempts,
         @DefaultValue("5m") Duration retryBackoff,
-        @DefaultValue("7d") Duration catchUpWindow) {
+        @DefaultValue("7d") Duration catchUpWindow,
+        /* How long the first song of a burst waits before its email goes out, so the songs that follow join it */
+        @DefaultValue("15m") Duration portraitSongDelay) {
 
     public MailProperties {
         if (enabled && (from == null || from.isBlank())) {

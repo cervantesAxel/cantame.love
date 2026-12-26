@@ -7,6 +7,7 @@ import { Notice } from "@/components/layout/notice";
 import { PageShell } from "@/components/layout/page-shell";
 import { ArchivePortrait } from "@/components/mariachi/archive-portrait";
 import { MariachiStage } from "@/components/mariachi/mariachi-stage";
+import { NotifyPreference } from "@/components/mariachi/notify-preference";
 import { OthersSongsPanel } from "@/components/mariachi/others-songs-panel";
 import { OwnSongsPanel } from "@/components/mariachi/own-songs-panel";
 import { PortraitStoryDialog } from "@/components/mariachi/portrait-story-dialog";
@@ -131,6 +132,7 @@ function MariachiBuilderPage() {
               {t(archived ? "mariachi.builder.share.resultStory" : "dashboard.hero.story")}
             </Button>
           </section>
+          {!archived && <NotifyPreference />}
           <OthersSongsPanel slug={slug} locked={archived} />
         </div>
       </div>

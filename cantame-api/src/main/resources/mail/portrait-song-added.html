@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light only">
+<meta name="supported-color-schemes" content="light only">
+<title>Tu mariachi tiene canciones nuevas</title>
+<!-- Apple Mail and iOS load the real fonts; Gmail and Outlook ignore the link and use the fallbacks in each font-family -->
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&amp;family=Playfair+Display:ital,wght@0,700;0,800;1,700;1,800&amp;display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; padding: 0; background: #ffe6e6; }
+  img { border: 0; outline: none; text-decoration: none; }
+  a { color: #c2325a; }
+  @media only screen and (max-width: 480px) {
+    .px { padding-left: 20px !important; padding-right: 20px !important; }
+    .title { font-size: 36px !important; line-height: 1.12 !important; }
+    .lead { font-size: 17px !important; }
+    .cta a { display: block !important; padding: 18px 20px !important; }
+    .band-title { font-size: 28px !important; }
+  }
+</style>
+</head>
+<body style="margin:0;padding:0;background:#ffe6e6;">
+  <!-- Preview text shown next to the subject in the inbox -->
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;font-size:1px;line-height:1px;color:#ffe6e6;">{{summary}}</div>
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffe6e6" style="background:#ffe6e6;">
+    <tr>
+      <td align="center" style="padding:0;">
+        <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" bgcolor="#fff6f5" style="width:100%;max-width:600px;background:#fff6f5;">
+
+          <!-- Logo -->
+          <tr>
+            <td align="center" class="px" style="padding:36px 32px 0 32px;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center">
+                <tr>
+                  <td valign="middle" style="padding-right:10px;">
+                    <img src="{{logoUrl}}" width="40" height="40" alt="" style="display:block;width:40px;height:40px;">
+                  </td>
+                  <td valign="middle" align="left">
+                    <div style="font-family:'Playfair Display',Georgia,'Times New Roman',serif;font-size:24px;line-height:1;font-weight:800;font-style:italic;color:#33204a;">Cántame</div>
+                    <div style="font-family:'DM Sans',Arial,Helvetica,sans-serif;font-size:11px;line-height:1.3;font-weight:500;color:#55485f;padding-top:3px;">de corazonmio.love</div>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Title -->
+          <tr>
+            <td align="center" class="px" style="padding:36px 32px 0 32px;">
+              <h1 class="title" style="margin:0;font-family:'Playfair Display',Georgia,'Times New Roman',serif;font-size:44px;line-height:1.1;font-weight:800;color:#33204a;">{{name}}, tu mariachi tiene <em style="color:#c2325a;font-style:italic;">{{newSongs}}</em></h1>
+            </td>
+          </tr>
+
+          <!-- Lead -->
+          <tr>
+            <td align="center" class="px" style="padding:20px 48px 0 48px;">
+              <p class="lead" style="margin:0;font-family:'DM Sans',Arial,Helvetica,sans-serif;font-size:18px;line-height:1.55;color:#55485f;">{{summary}} Nadie sabe quién las mandó, pero cada una cambia cómo se viste.</p>
+            </td>
+          </tr>
+
+          <!-- Button -->
+          <tr>
+            <td align="center" class="px cta" style="padding:32px 32px 0 32px;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center">
+                <tr>
+                  <td align="center" bgcolor="#c2325a" style="border-radius:999px;background:#c2325a;">
+                    <a href="{{portraitUrl}}" target="_blank" style="display:inline-block;padding:18px 44px;font-family:'DM Sans',Arial,Helvetica,sans-serif;font-size:17px;line-height:1;font-weight:700;color:#ffffff;text-decoration:none;border-radius:999px;">Ver mi mariachi</a>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Illustration (its lower part is the purple band that the next row continues) -->
+          <tr>
+            <td style="padding:36px 0 0 0;font-size:0;line-height:0;background:#fff6f5;">
+              <img src="{{illustrationUrl}}" width="600" alt="Tres mariachis bailando entre discos" style="display:block;width:100%;max-width:600px;height:auto;">
+            </td>
+          </tr>
+
+          <!-- Purple band -->
+          <tr>
+            <td align="center" bgcolor="#33204a" class="px" style="background:#33204a;padding:18px 48px 52px 48px;">
+              <h2 class="band-title" style="margin:0;font-family:'Playfair Display',Georgia,'Times New Roman',serif;font-size:30px;line-height:1.2;font-weight:700;color:#ffffff;">Lo que armaste<br>y lo que piensan de ti</h2>
+              <p style="margin:14px 0 0 0;font-family:'DM Sans',Arial,Helvetica,sans-serif;font-size:17px;line-height:1.55;color:#e3d3ea;">Cada canción que llega cambia la ropa de tu mariachi. Entra para compararlo con el que armaste tú y decidir qué canciones dejar.</p>
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td align="center" class="px" style="padding:32px 32px 36px 32px;">
+              <p style="margin:0;font-family:'DM Sans',Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#55485f;">Recibes este correo porque tu mariachi en Cántame recibe canciones. Si llegan varias seguidas, te mandamos un solo aviso.<br>
+                Puedes apagar estos avisos desde <a href="{{settingsUrl}}" target="_blank" style="color:#c2325a;text-decoration:underline;">tu mariachi</a>.<br>
+                <a href="https://corazonmio.love" target="_blank" style="color:#c2325a;font-weight:700;text-decoration:underline;">corazonmio.love</a></p>
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

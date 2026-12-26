@@ -31,6 +31,17 @@ describe("PrivacyNotice", () => {
     expect(screen.getByText(/no podemos buscar las tuyas/)).toBeInTheDocument();
   });
 
+  it("tells about the email when songs arrive: what it says, what it never says and how to turn it off", () => {
+    renderWithQuery(<PrivacyNotice />);
+
+    expect(screen.getByText(/correo cuando te mandan canciones \(viene activado/)).toBeInTheDocument();
+    const purpose = screen.getByText(/Avisarte por correo cuando alguien le manda canciones a tu mariachi/);
+    expect(purpose).toHaveTextContent("un solo correo");
+    expect(purpose).toHaveTextContent("nunca quién las mandó ni cuáles son");
+    expect(purpose).toHaveTextContent("Lo puedes apagar en tu mariachi");
+    expect(screen.getByText(/eliminamos tu cuenta, tus ajustes/)).toBeInTheDocument();
+  });
+
   it("tells where to send a request even when no contact email is configured", () => {
     renderWithQuery(<PrivacyNotice />);
 

@@ -75,7 +75,7 @@ class PortraitServiceImplTest {
         ReflectionTestUtils.setField(portrait, "portraitId", portraitId);
 
         FrontendProperties frontend = new FrontendProperties("https://cantame.example", "/", "/signup", "/login",
-                "/serenata/{slug}", "/retrato/{slug}");
+                "/serenata/{slug}", "/retrato/{slug}", "/mariachi/{slug}");
         service = new PortraitServiceImpl(portraitRepository, songService, resultService, userService, slugGenerator,
                 engine, new PortraitMapper(frontend), new Paginator(mock(CursorCodec.class)));
 

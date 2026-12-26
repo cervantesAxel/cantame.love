@@ -1,5 +1,7 @@
 export const queryKeys = {
   me: ["me"] as const,
+  // Apart from "me": invalidating the profile must not reread the settings, nor the other way around
+  preferences: ["preferences"] as const,
   season: { current: ["season", "current"] as const },
   serenade: {
     mine: ["serenade", "mine"] as const,
