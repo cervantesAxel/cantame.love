@@ -65,11 +65,11 @@ class PortraitSongServiceImplTest {
 
         when(songRepository.saveAndFlush(any(PortraitSong.class))).thenAnswer(call -> call.getArgument(0));
         when(songCatalog.findSongByIdOrThrow(any())).thenReturn(
-                new SongInfo(SongProvider.ITUNES, "1", " Title ", " Artist ", null, null, null));
+                new SongInfo(SongProvider.ITUNES, "1", " Title ", " Artist ", null, null, null, " Música mexicana "));
     }
 
     private static SongRef song(String id) {
-        return new SongRef(SongProvider.ITUNES, id, "Title " + id, "Artist", null);
+        return new SongRef(SongProvider.ITUNES, id, "Title " + id, "Artist", null, null);
     }
 
     private static DataIntegrityViolationException violation(String sqlState) {
@@ -234,6 +234,7 @@ class PortraitSongServiceImplTest {
         assertThat(saved.getValue().getContributorTokenHash()).isEqualTo("hash");
         assertThat(saved.getValue().getSong().getTitle()).isEqualTo("Title");
         assertThat(saved.getValue().getSong().getArtist()).isEqualTo("Artist");
+        assertThat(saved.getValue().getSong().getGenre()).isEqualTo("Música mexicana");
     }
 
     @Test

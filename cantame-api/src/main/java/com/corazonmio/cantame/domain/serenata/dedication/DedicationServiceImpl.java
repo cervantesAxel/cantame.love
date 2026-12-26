@@ -26,6 +26,7 @@ import com.corazonmio.cantame.domain.serenata.serenade.enums.SerenadeStatus;
 import com.corazonmio.cantame.domain.serenata.serenade.exception.MySerenadeNotFoundException;
 import com.corazonmio.cantame.domain.serenata.serenade.exception.SerenadeNotFoundException;
 import com.corazonmio.cantame.domain.serenata.song.SongCatalogService;
+import com.corazonmio.cantame.domain.serenata.song.dto.mapper.SongMapper;
 import com.corazonmio.cantame.domain.serenata.song.record.SongInfo;
 import com.corazonmio.cantame.shared.pagination.CursorCodec;
 import com.corazonmio.cantame.shared.pagination.Paginated;
@@ -58,12 +59,7 @@ public class DedicationServiceImpl implements DedicationService {
 
         SongInfo song = songCatalogService.findSongByIdOrThrow(request.externalId());
 
-        SongRef songRef = new SongRef(
-                song.provider(),
-                song.externalId(),
-                song.title().trim(),
-                song.artist().trim(),
-                blankToNull(song.artworkUrl()));
+        SongRef songRef = SongMapper.toSongRef(song);
         Dedication dedication = dedicationRepository.save(
                 new Dedication(serenade, songRef, blankToNull(request.fromName()), blankToNull(request.message())));
         return DedicationMapper.toResponse(dedication);

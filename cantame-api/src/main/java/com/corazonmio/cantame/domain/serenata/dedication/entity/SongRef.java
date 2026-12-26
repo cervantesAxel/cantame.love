@@ -31,11 +31,17 @@ public class SongRef {
     @Column(name = "song_thumbnail_url", updatable = false)
     private String thumbnailUrl;
 
-    public SongRef(SongProvider provider, String externalId, String title, String artist, String thumbnailUrl) {
+    // As the provider names it (a store's wording, in its language): what it means is decided when it is read, not here
+    @Column(name = "song_genre", updatable = false)
+    private String genre;
+
+    public SongRef(SongProvider provider, String externalId, String title, String artist, String thumbnailUrl,
+            String genre) {
         this.provider = provider;
         this.externalId = externalId;
         this.title = title;
         this.artist = artist;
         this.thumbnailUrl = thumbnailUrl;
+        this.genre = genre;
     }
 }

@@ -9,5 +9,6 @@ public record SongInfo(
     String artist,
     String artworkUrl,
     String previewUrl,
-    String externalUrl
+    String externalUrl,
+    String genre
 ) {}

@@ -11,4 +11,5 @@ public record ItunesTrack(
         String artworkUrl100, 
         String artworkUrl60, 
         String previewUrl, 
-        String trackViewUrl) {}
+        String trackViewUrl,
+        String primaryGenreName) {}

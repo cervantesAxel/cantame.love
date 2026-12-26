@@ -90,7 +90,7 @@ class PortraitServiceImplTest {
     // ---------------------------------------------------------------- helpers
 
     private static SongRef song(String id) {
-        return new SongRef(SongProvider.ITUNES, id, "Title " + id, "Artist", null);
+        return new SongRef(SongProvider.ITUNES, id, "Title " + id, "Artist", null, null);
     }
 
     private void withSongs(PortraitAuthor author, String... ids) {

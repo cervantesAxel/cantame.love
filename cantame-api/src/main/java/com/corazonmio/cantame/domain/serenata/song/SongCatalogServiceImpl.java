@@ -68,6 +68,7 @@ public class SongCatalogServiceImpl implements SongCatalogService {
                 track.artistName(),
                 track.artworkUrl100() != null ? track.artworkUrl100() : track.artworkUrl60(),
                 track.previewUrl(),
-                track.trackViewUrl());
+                track.trackViewUrl(),
+                track.primaryGenreName());
     }
 }

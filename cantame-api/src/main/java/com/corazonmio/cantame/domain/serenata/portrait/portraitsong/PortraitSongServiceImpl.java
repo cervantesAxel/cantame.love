@@ -30,7 +30,7 @@ import com.corazonmio.cantame.domain.serenata.portrait.portraitsong.exception.Po
 import com.corazonmio.cantame.domain.serenata.portrait.portraitsong.exception.SongAlreadySentException;
 import com.corazonmio.cantame.domain.serenata.portrait.portraitsong.record.PortraitSongCount;
 import com.corazonmio.cantame.domain.serenata.song.SongCatalogService;
-import com.corazonmio.cantame.domain.serenata.song.record.SongInfo;
+import com.corazonmio.cantame.domain.serenata.song.dto.mapper.SongMapper;
 import com.corazonmio.cantame.shared.pagination.CursorCodec;
 import com.corazonmio.cantame.shared.pagination.Paginated;
 import com.corazonmio.cantame.shared.pagination.Paginator;
@@ -190,12 +190,6 @@ public class PortraitSongServiceImpl implements PortraitSongService {
     }
 
     private SongRef songRefOf(String externalId) {
-        SongInfo song = songCatalogService.findSongByIdOrThrow(externalId);
-        return new SongRef(
-                song.provider(),
-                song.externalId(),
-                song.title().trim(),
-                song.artist().trim(),
-                song.artworkUrl() == null || song.artworkUrl().isBlank() ? null : song.artworkUrl());
+        return SongMapper.toSongRef(songCatalogService.findSongByIdOrThrow(externalId));
     }
 }
