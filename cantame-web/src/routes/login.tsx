@@ -28,7 +28,8 @@ function Login() {
   const variant = loginVariant(destination);
 
   return (
-    <PageShell>
+    // main is a flex column: growing and centring puts the card in the middle of what is left between header and footer
+    <PageShell className="flex flex-1 flex-col justify-center">
       {/* The same card as "Tus mariachis": the drawing on the lilac panel, what to do on the other side */}
       <StatusCard stage={<LoginStage variant={variant} />}>
         <LoginPanel variant={variant} error={error} onBeforeLeave={() => rememberRedirect(destination)} />
