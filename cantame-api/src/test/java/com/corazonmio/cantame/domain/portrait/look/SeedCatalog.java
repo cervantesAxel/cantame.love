@@ -15,7 +15,7 @@ import com.corazonmio.cantame.domain.portrait.look.entity.LookItem;
 import com.corazonmio.cantame.domain.portrait.look.enums.LookSlot;
 import com.corazonmio.cantame.domain.portrait.look.enums.StyleFamily;
 
-/* The catalog exactly as the V7 migration writes it, so tests of the rules use the real weights and not made-up ones */
+/* The catalog exactly as the migrations write it (V7 and the ones that add items), so tests of the rules use the real weights and not made-up ones */
 public final class SeedCatalog implements LookCatalog {
 
     private static final Pattern ITEM = Pattern.compile("\\('([a-z_.\\-]+)',\\s*'([A-Z_]+)'\\)");
@@ -27,13 +27,22 @@ public final class SeedCatalog implements LookCatalog {
         this.items = items;
     }
 
+    /* The migrations that put items in the catalog, in order. A new one that adds clothes goes at the end. */
+    private static final List<String> MIGRATIONS = List.of(
+            "V7__create_look_item_styles_and_seed_catalog.sql",
+            "V12__expand_look_catalog.sql");
+
     public static String sql() throws IOException {
-        try (InputStream in = SeedCatalog.class.getResourceAsStream("/db/migration/V7__create_look_item_styles_and_seed_catalog.sql")) {
-            if (in == null) {
-                throw new IllegalStateException("V7 migration not on the classpath");
+        StringBuilder all = new StringBuilder();
+        for (String name : MIGRATIONS) {
+            try (InputStream in = SeedCatalog.class.getResourceAsStream("/db/migration/" + name)) {
+                if (in == null) {
+                    throw new IllegalStateException(name + " not on the classpath");
+                }
+                all.append(new String(in.readAllBytes(), StandardCharsets.UTF_8)).append('\n');
             }
-            return new String(in.readAllBytes(), StandardCharsets.UTF_8);
         }
+        return all.toString();
     }
 
     public static SeedCatalog fromMigration() {

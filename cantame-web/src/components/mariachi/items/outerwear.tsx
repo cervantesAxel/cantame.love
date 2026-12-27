@@ -1,4 +1,4 @@
-import { EDGE, GOLD, GOLD_DARK, INK, type ItemDrawing, JacketPanels, MIST, PLUM, VINYL } from "./parts";
+import { EDGE, GOLD, GOLD_DARK, INK, type ItemDrawing, JacketPanels, MIST, PLUM, ROSE_LIGHT, VINYL } from "./parts";
 
 const leatherBlack: ItemDrawing = () => (
   <JacketPanels fill={VINYL} gap={13}>
@@ -52,9 +52,80 @@ const blazer: ItemDrawing = () => (
   </JacketPanels>
 );
 
+const denimJacket: ItemDrawing = () => (
+  <JacketPanels fill="#4a6a9a" gap={13}>
+    {/* Stitched seams, two flap pockets and the little buttons of a jean jacket */}
+    <path d="M100 150 L100 228 M140 150 L140 228" stroke="#9db6d8" strokeWidth={1.5} strokeDasharray="4 4" />
+    <rect x={86} y={172} width={18} height={16} rx={3} fill="#3a557f" stroke="#9db6d8" strokeWidth={1.5} />
+    <rect x={136} y={172} width={18} height={16} rx={3} fill="#3a557f" stroke="#9db6d8" strokeWidth={1.5} />
+    {[196, 214].map((y) => (
+      <g key={y}>
+        <circle cx={110} cy={y} r={2.5} fill={MIST} />
+        <circle cx={130} cy={y} r={2.5} fill={MIST} />
+      </g>
+    ))}
+  </JacketPanels>
+);
+
+const puffer: ItemDrawing = () => (
+  <JacketPanels fill="#e0a02f" gap={3}>
+    {/* Quilted in bands, with a zip down the middle */}
+    {[164, 182, 200, 218].map((y) => (
+      <path key={y} d={`M80 ${y} L158 ${y}`} stroke="#b97d1c" strokeWidth={2.5} strokeLinecap="round" />
+    ))}
+    <path d="M120 142 L120 228" stroke={INK} strokeWidth={2.5} />
+    <rect x={94} y={138} width={52} height={14} rx={7} fill="#b97d1c" />
+  </JacketPanels>
+);
+
+const sequinJacket: ItemDrawing = () => (
+  <JacketPanels fill={ROSE_LIGHT} gap={13}>
+    {/* It catches the light: sequins scattered over both panels */}
+    {[
+      [92, 160],
+      [100, 186],
+      [90, 208],
+      [148, 164],
+      [140, 192],
+      [150, 212],
+      [62, 176],
+      [178, 182],
+    ].map(([x, y]) => (
+      <circle key={`${x}-${y}`} cx={x} cy={y} r={3.2} fill="#ffffff" opacity={0.9} />
+    ))}
+  </JacketPanels>
+);
+
+const cardigan: ItemDrawing = () => (
+  <JacketPanels fill="#c9a98a" gap={11}>
+    {/* An open knit: a rib at the edge of the opening and big buttons */}
+    <path d="M110 144 L109 228 M130 144 L131 228" stroke="#a88a6c" strokeWidth={5} strokeLinecap="round" />
+    {[164, 184, 204].map((y) => (
+      <g key={y}>
+        <circle cx={104} cy={y} r={3.5} fill="#7a4a2a" />
+        <circle cx={136} cy={y} r={3.5} fill="#7a4a2a" />
+      </g>
+    ))}
+  </JacketPanels>
+);
+
+const windbreaker: ItemDrawing = () => (
+  <JacketPanels fill="#3fb8c4" gap={2}>
+    {/* Color blocking in a slanted band, a zip and a high collar */}
+    <path d="M78 186 L120 164 L120 190 L82 212 Z M162 186 L120 164 L120 190 L158 212 Z" fill="#ffffff" opacity={0.85} />
+    <path d="M120 142 L120 228" stroke={INK} strokeWidth={2.5} />
+    <rect x={98} y={138} width={44} height={12} rx={6} fill="#2e8f99" />
+  </JacketPanels>
+);
+
 export const OUTERWEAR: Record<string, ItemDrawing> = {
   "outerwear.leather-black": leatherBlack,
   "outerwear.charro-jacket": charroJacket,
   "outerwear.bomber": bomber,
   "outerwear.blazer": blazer,
+  "outerwear.denim-jacket": denimJacket,
+  "outerwear.puffer": puffer,
+  "outerwear.sequin-jacket": sequinJacket,
+  "outerwear.cardigan": cardigan,
+  "outerwear.windbreaker": windbreaker,
 };

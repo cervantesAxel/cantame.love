@@ -41,7 +41,8 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class RulesLookEngine implements PortraitLookEngine {
 
-    static final int VERSION = 1;
+    /* 2: the catalog grew in V12 (34 items, with weights in several styles), so the same songs can give another figure */
+    static final int VERSION = 2;
 
     /* An artist that appears at least twice makes each of their songs weigh this much */
     static final double REPEATED_ARTIST_WEIGHT = 1.5;

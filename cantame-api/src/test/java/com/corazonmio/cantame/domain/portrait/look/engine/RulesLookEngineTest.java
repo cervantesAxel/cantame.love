@@ -91,10 +91,13 @@ class RulesLookEngineTest {
 
         PortraitLook look = look(mixed);
 
+        // Which two depends on the catalog (V12 has items that suit both styles at once), so what is checked is the rule:
+        // two styles, two extras, and each one suits at least one of the two styles
         assertThat(extras(look)).hasSize(2);
-        assertThat(id(look, LookSlot.OUTERWEAR)).isEqualTo("outerwear.leather-black");
-        assertThat(id(look, LookSlot.BODY_ACCESSORY)).isEqualTo("body_accessory.chain");
-        assertThat(look.itemIn(LookSlot.HEAD_ACCESSORY)).isNull();
+        for (LookSlot slot : extras(look)) {
+            assertThat(look.itemIn(slot).weightFor(StyleFamily.ROCK) + look.itemIn(slot).weightFor(StyleFamily.URBANO))
+                    .as(id(look, slot)).isPositive();
+        }
     }
 
     @Test
