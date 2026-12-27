@@ -1,9 +1,11 @@
 import type { InfiniteData, UseInfiniteQueryResult } from "@tanstack/react-query";
+import { Pause, Play } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
+import useListenAll from "@/hooks/use-listen-all";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
-import { cardFormat } from "@/lib/card-format";
+import { planLayout } from "@/lib/card-format";
 import { flattenPages } from "@/lib/cursor-pages";
 import { describeError } from "@/lib/error-message";
 import type { CursorPagination, Page } from "@/types/api";
@@ -15,6 +17,10 @@ type DedicationsQuery = UseInfiniteQueryResult<InfiniteData<Page<Dedication, Cur
 /** The dedications the owner chose to show, in the five card formats. The server only sends the visible ones. */
 function PublicGrid({ query }: { query: DedicationsQuery }) {
   const { t } = useTranslation();
+  const dedications = flattenPages(query.data?.pages);
+  // "Escuchar todas" goes through the cards in the order they are shown in, not the order they arrived in
+  const plan = planLayout(dedications);
+  const listen = useListenAll(plan.map((card) => card.dedication.song));
 
   if (query.isPending) {
     return (
@@ -36,7 +42,6 @@ function PublicGrid({ query }: { query: DedicationsQuery }) {
     );
   }
 
-  const dedications = flattenPages(query.data?.pages);
   if (dedications.length === 0) {
     return (
       <div className="rounded-[28px] bg-blush p-10 text-center">
@@ -48,9 +53,21 @@ function PublicGrid({ query }: { query: DedicationsQuery }) {
 
   return (
     <div>
+      {/* One song has nothing to go through in order */}
+      {plan.length > 1 && (
+        <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <Button variant="outline" size="sm" onClick={listen.listening ? listen.stop : listen.start}>
+            {listen.listening ? <Pause /> : <Play />}
+            {listen.listening ? t("public.listenAll.stop") : t("public.listenAll.start")}
+          </Button>
+          <p aria-live="polite" className="text-[0.85rem] text-ink-soft">
+            {listen.listening && t("public.listenAll.now", { current: listen.current, total: listen.total })}
+          </p>
+        </div>
+      )}
       <ul className="grid gap-5 md:grid-cols-2 lg:grid-cols-12">
-        {dedications.map((dedication, index) => (
-          <PublicCard key={dedication.id} dedication={dedication} format={cardFormat(index)} />
+        {plan.map((card) => (
+          <PublicCard key={card.dedication.id} card={card} />
         ))}
       </ul>
       {query.hasNextPage && (

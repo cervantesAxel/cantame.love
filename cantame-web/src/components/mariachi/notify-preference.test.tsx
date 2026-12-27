@@ -32,15 +32,17 @@ describe("NotifyPreference", () => {
     answerWith(true);
     renderWithQuery(<NotifyPreference />);
 
-    expect(await screen.findByRole("switch", { name: "Avisos por correo" })).toBeChecked();
-    expect(screen.getByText(/nunca quién ni cuáles/)).toBeInTheDocument();
+    expect(await screen.findByRole("switch", { name: "Avisarme por correo" })).toBeChecked();
+    expect(screen.getByText("Cuando lleguen canciones, a cualquiera de tus mariachis.")).toBeInTheDocument();
+    // the email links to this row
+    expect(document.getElementById("avisos")).not.toBeNull();
   });
 
   it("shows it as off when the person turned it off", async () => {
     answerWith(false);
     renderWithQuery(<NotifyPreference />);
 
-    expect(await screen.findByRole("switch", { name: "Avisos por correo" })).not.toBeChecked();
+    expect(await screen.findByRole("switch", { name: "Avisarme por correo" })).not.toBeChecked();
   });
 
   it("turns it off with a PATCH that carries only the choice, and confirms briefly", async () => {
@@ -48,7 +50,7 @@ describe("NotifyPreference", () => {
     answerWith(true);
     renderWithQuery(<NotifyPreference />);
 
-    await user.click(await screen.findByRole("switch", { name: "Avisos por correo" }));
+    await user.click(await screen.findByRole("switch", { name: "Avisarme por correo" }));
 
     await waitFor(() => expect(screen.getByRole("switch")).not.toBeChecked());
     const patch = fetchMock.mock.calls.find(([, init]) => init?.method === "PATCH");

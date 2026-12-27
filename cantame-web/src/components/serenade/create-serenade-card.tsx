@@ -31,7 +31,7 @@ function CreateSerenadeCard({ season }: { season: Season }) {
             {t("dashboard.create.cta")}
           </Button>
         </div>
-        <SealedBox count={0} opensOn={date} />
+        <SealedBox count={0} pending />
       </div>
     </section>
   );

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Look } from "@/types/portrait";
-import { drawableLook, GENERIC_LOOK, sameLook, visibilityShows } from "./mariachi";
+import { drawableLook, GENERIC_LOOK, nextStep, sameLook, visibilityShows, withSideVisible } from "./mariachi";
 
 const all = () => true;
 const none = () => false;
@@ -60,5 +60,45 @@ describe("visibilityShows", () => {
     expect(visibilityShows("OTHERS", "SELF")).toBe(false);
     expect(visibilityShows("BOTH", "SELF")).toBe(true);
     expect(visibilityShows("BOTH", "OTHERS")).toBe(true);
+  });
+});
+
+describe("withSideVisible", () => {
+  it("turns a figure on without touching the other", () => {
+    expect(withSideVisible("NONE", "SELF", true)).toBe("SELF");
+    expect(withSideVisible("NONE", "OTHERS", true)).toBe("OTHERS");
+    expect(withSideVisible("SELF", "OTHERS", true)).toBe("BOTH");
+    expect(withSideVisible("OTHERS", "SELF", true)).toBe("BOTH");
+  });
+
+  it("turns a figure off without touching the other", () => {
+    expect(withSideVisible("BOTH", "SELF", false)).toBe("OTHERS");
+    expect(withSideVisible("BOTH", "OTHERS", false)).toBe("SELF");
+    expect(withSideVisible("SELF", "SELF", false)).toBe("NONE");
+    expect(withSideVisible("OTHERS", "OTHERS", false)).toBe("NONE");
+  });
+
+  it("leaves it as it was when the switch is already in that position", () => {
+    expect(withSideVisible("BOTH", "SELF", true)).toBe("BOTH");
+    expect(withSideVisible("NONE", "OTHERS", false)).toBe("NONE");
+  });
+});
+
+describe("nextStep", () => {
+  it("asks for the first song when there is none", () => {
+    expect(nextStep(0, 3)).toEqual({ key: "first" });
+  });
+
+  it("says how many more fit while there is room", () => {
+    expect(nextStep(1, 0)).toEqual({ key: "room", count: 4 });
+    expect(nextStep(4, 2)).toEqual({ key: "room", count: 1 });
+  });
+
+  it("asks for songs from others once the own five are in and nobody sent any", () => {
+    expect(nextStep(5, 0)).toEqual({ key: "ask" });
+  });
+
+  it("says they can be compared once there are songs on both sides", () => {
+    expect(nextStep(5, 1)).toEqual({ key: "compare" });
   });
 });

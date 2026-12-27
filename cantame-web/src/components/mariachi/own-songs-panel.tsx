@@ -12,7 +12,7 @@ import { describeError } from "@/lib/error-message";
 import { OWN_SONGS_LIMIT } from "@/lib/mariachi";
 import { PortraitSongRow } from "./portrait-song-row";
 
-/** The songs the owner picks for themselves: they dress the first mariachi */
+/** The songs the owner picks for themselves: they dress the first figure. The card around it is the editor's. */
 function OwnSongsPanel({ slug, locked }: { slug: string; locked: boolean }) {
   const { t } = useTranslation();
   const songs = usePortraitSongs(slug, "SELF");
@@ -33,17 +33,21 @@ function OwnSongsPanel({ slug, locked }: { slug: string; locked: boolean }) {
     });
   }
 
+  const left = OWN_SONGS_LIMIT - items.length;
+
   return (
-    <section className="space-y-5 rounded-[28px] bg-paper p-5 sm:p-7">
-      <div>
-        <div className="flex items-baseline justify-between gap-3">
-          <h2 className="font-display text-2xl font-bold text-ink">{t("mariachi.builder.own.title")}</h2>
-          <span className="text-sm font-semibold text-rose" aria-live="polite">
-            {t("mariachi.builder.own.count", { count: items.length, max: OWN_SONGS_LIMIT })}
-          </span>
-        </div>
-        {!locked && <p className="mt-1 text-[0.92rem] text-ink-soft">{t("mariachi.builder.own.text", { max: OWN_SONGS_LIMIT })}</p>}
-      </div>
+    <div className="space-y-3">
+      {!locked && (
+        <SongSearch
+          onSelect={(song) => pick(song.externalId)}
+          clearOnSelect
+          taken={taken}
+          busyId={busyId}
+          disabled={full}
+          actionLabel={t("mariachi.builder.own.add")}
+          takenLabel={t("mariachi.builder.own.added")}
+        />
+      )}
 
       {songs.isPending ? (
         <Skeleton className="h-16 rounded-2xl" />
@@ -51,52 +55,46 @@ function OwnSongsPanel({ slug, locked }: { slug: string; locked: boolean }) {
         <p role="alert" className="rounded-2xl bg-blush px-4 py-3 text-sm text-rose">
           {describeError(songs.error, t)}
         </p>
-      ) : items.length === 0 ? (
-        <p className="text-sm text-ink-soft">{t("mariachi.builder.own.empty")}</p>
       ) : (
-        <ul className="space-y-2">
-          {items.map((item) => (
-            <PortraitSongRow
-              key={item.id}
-              item={item}
-              action={
-                !locked && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      remove.mutate(item.id, {
-                        onSuccess: () => toast.success(t("mariachi.builder.own.removedToast")),
-                        onError: (error) => toast.error(describeError(error, t)),
-                      })
-                    }
-                    disabled={remove.isPending}
-                    aria-label={t("mariachi.builder.own.remove", { title: item.song.title })}
-                    className="flex size-11 shrink-0 items-center justify-center rounded-full text-ink-soft outline-none transition-colors hover:bg-blush hover:text-rose focus-visible:ring-4 focus-visible:ring-rose/40 disabled:opacity-50"
-                  >
-                    <X className="size-5" />
-                  </button>
-                )
-              }
-            />
-          ))}
-        </ul>
+        items.length > 0 && (
+          <ul aria-label={t("mariachi.builder.own.title")} className="space-y-2">
+            {items.map((item) => (
+              <PortraitSongRow
+                key={item.id}
+                item={item}
+                action={
+                  !locked && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        remove.mutate(item.id, {
+                          onSuccess: () => toast.success(t("mariachi.builder.own.removedToast")),
+                          onError: (error) => toast.error(describeError(error, t)),
+                        })
+                      }
+                      disabled={remove.isPending}
+                      aria-label={t("mariachi.builder.own.remove", { title: item.song.title })}
+                      className="flex size-11 shrink-0 items-center justify-center rounded-full text-ink-soft outline-none transition-colors hover:bg-white hover:text-rose focus-visible:ring-4 focus-visible:ring-rose/40 disabled:opacity-50"
+                    >
+                      <X className="size-5" />
+                    </button>
+                  )
+                }
+              />
+            ))}
+          </ul>
+        )
       )}
 
-      {!locked && (
-        <div className="space-y-3 border-t border-plum/10 pt-5">
-          {full && <p className="rounded-2xl bg-blush px-4 py-3 text-sm text-rose">{t("mariachi.builder.own.full")}</p>}
-          <SongSearch
-            onSelect={(song) => pick(song.externalId)}
-            clearOnSelect
-            taken={taken}
-            busyId={busyId}
-            disabled={full}
-            actionLabel={t("mariachi.builder.own.add")}
-            takenLabel={t("mariachi.builder.own.added")}
-          />
-        </div>
+      {!locked && !songs.isPending && !songs.isError && (
+        <p className="rounded-2xl border-2 border-dashed border-plum/25 px-4 py-4 text-center font-semibold text-plum">
+          {full ? t("mariachi.builder.own.full") : t("mariachi.builder.own.slots", { count: left })}
+        </p>
       )}
-    </section>
+      {locked && !songs.isPending && !songs.isError && items.length === 0 && (
+        <p className="text-sm text-ink-soft">{t("mariachi.builder.own.empty")}</p>
+      )}
+    </div>
   );
 }
 

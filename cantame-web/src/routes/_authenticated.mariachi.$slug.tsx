@@ -1,18 +1,18 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { ArrowLeft, ImagePlus } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
+import { Tabs } from "radix-ui";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Notice } from "@/components/layout/notice";
 import { PageShell } from "@/components/layout/page-shell";
 import { ArchivePortrait } from "@/components/mariachi/archive-portrait";
-import { MariachiStage } from "@/components/mariachi/mariachi-stage";
 import { NotifyPreference } from "@/components/mariachi/notify-preference";
 import { OthersSongsPanel } from "@/components/mariachi/others-songs-panel";
 import { OwnSongsPanel } from "@/components/mariachi/own-songs-panel";
+import { PortraitShare } from "@/components/mariachi/portrait-share";
 import { PortraitStoryDialog } from "@/components/mariachi/portrait-story-dialog";
-import { VisibilityPicker } from "@/components/mariachi/visibility-picker";
-import { ShareLink } from "@/components/serenade/share-link";
+import { SideCard } from "@/components/mariachi/side-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -21,7 +21,8 @@ import useMyPortrait from "@/hooks/queries/portrait/use-my-portrait";
 import useMe from "@/hooks/queries/use-me";
 import { describeError } from "@/lib/error-message";
 import { isHttpError } from "@/lib/http-error";
-import type { PortraitSideDetail } from "@/types/portrait";
+import { OWN_SONGS_LIMIT, visibilityShows, withSideVisible } from "@/lib/mariachi";
+import type { PortraitAuthor } from "@/types/portrait";
 
 const SAVED_TOAST_MS = 1000;
 
@@ -34,6 +35,7 @@ function MariachiBuilderPage() {
   const updateVisibility = useUpdatePortraitVisibility(slug);
   const { data: user } = useMe();
   const [storyOpen, setStoryOpen] = useState(false);
+  const [tab, setTab] = useState<"mine" | "others">("mine");
 
   if (portrait.isPending) {
     return (
@@ -72,8 +74,20 @@ function MariachiBuilderPage() {
   const data = portrait.data;
   const archived = data.status === "ARCHIVED";
 
+  /** The API keeps one visibility for both; each card has its own switch, which this turns into that one value */
+  function setSideVisible(side: PortraitAuthor, visible: boolean) {
+    updateVisibility.mutate(withSideVisible(data.visibility, side, visible), {
+      // A confirmation of a click, not news: gone before the eye leaves the switch
+      onSuccess: () => toast.success(t("mariachi.builder.visibility.saved"), { duration: SAVED_TOAST_MS }),
+      onError: (error) => toast.error(describeError(error, t)),
+    });
+  }
+
+  const tabClass =
+    "min-h-11 rounded-full px-3 text-[0.95rem] font-semibold text-ink-soft outline-none transition-colors focus-visible:ring-4 focus-visible:ring-rose/40 data-[state=active]:bg-plum data-[state=active]:text-white";
+
   return (
-    <PageShell className="space-y-10">
+    <PageShell className="space-y-8">
       <div>
         <Button asChild variant="ghost" size="sm" className="-ml-3">
           <Link to="/mariachi">
@@ -91,53 +105,63 @@ function MariachiBuilderPage() {
         {archived && <p className="mt-3 max-w-2xl text-ink-soft">{t("mariachi.builder.archivedNotice")}</p>}
       </div>
 
-      <div className="grid grid-cols-2 gap-3 sm:gap-6">
-        <Stage side={data.self} mine archived={archived} />
-        <Stage side={data.others} mine={false} archived={archived} />
-      </div>
+      {/* A phone shows one card at a time and the tabs choose; from 1024px both are on the page, side by side */}
+      <Tabs.Root value={tab} onValueChange={(value) => setTab(value === "others" ? "others" : "mine")}>
+        <Tabs.List aria-label={t("mariachi.builder.tabs.label")} className="grid grid-cols-2 gap-1 rounded-full bg-mist/70 p-1.5 lg:hidden">
+          <Tabs.Trigger value="mine" className={tabClass}>
+            {t("mariachi.builder.tabs.mine")}{" "}
+            <span className="font-normal">
+              {data.self.songCount}/{OWN_SONGS_LIMIT}
+            </span>
+          </Tabs.Trigger>
+          <Tabs.Trigger value="others" className={tabClass}>
+            {t("mariachi.builder.tabs.others")} <span className="font-normal">{data.others.songCount}</span>
+          </Tabs.Trigger>
+        </Tabs.List>
 
-      {/* grid-cols-1 is minmax(0, 1fr): without it a long unbreakable link would widen the whole column */}
-      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-2">
-        <OwnSongsPanel slug={slug} locked={archived} />
-        <div className="space-y-8">
-          <section className="space-y-4 rounded-[28px] bg-paper p-5 sm:p-7">
-            <div>
-              <h2 className="font-display text-2xl font-bold text-ink">{t(archived ? "mariachi.builder.share.titleDone" : "mariachi.builder.share.title")}</h2>
-              <p className="mt-1 text-[0.92rem] text-ink-soft">
-                {archived ? t("mariachi.builder.share.locked") : t("mariachi.builder.share.text")}
-              </p>
-            </div>
-            <VisibilityPicker
-              embedded
-              value={data.visibility}
-              disabled={updateVisibility.isPending}
-              onChange={(visibility) =>
-                updateVisibility.mutate(visibility, {
-                  // A confirmation of a click, not news: gone before the eye leaves the button
-                  onSuccess: () => toast.success(t("mariachi.builder.visibility.saved"), { duration: SAVED_TOAST_MS }),
-                  onError: (error) => toast.error(describeError(error, t)),
-                })
-              }
-            />
-            <ShareLink
-              url={data.url}
-              texts={{
-                nativeTitle: t("mariachi.builder.share.nativeTitle"),
-                nativeText: t("mariachi.builder.share.nativeText"),
-                whatsappText: t("mariachi.builder.share.whatsappText", { url: data.url }),
-              }}
-            />
-            <Button type="button" variant="soft" onClick={() => setStoryOpen(true)} className="w-full sm:w-auto">
-              <ImagePlus />
-              {t(archived ? "mariachi.builder.share.resultStory" : "dashboard.hero.story")}
-            </Button>
-          </section>
-          {!archived && <NotifyPreference />}
-          <OthersSongsPanel slug={slug} locked={archived} />
+        {/* grid-cols-1 is minmax(0, 1fr): without it the widest thing inside a panel (the share buttons) widens the whole column on a phone */}
+        <div className="mt-5 grid grid-cols-1 items-stretch gap-6 lg:mt-0 lg:grid-cols-2">
+          <Tabs.Content value="mine" forceMount tabIndex={-1} className="flex flex-col max-lg:data-[state=inactive]:hidden">
+            <SideCard
+              mine
+              side={data.self}
+              archived={archived}
+              visible={visibilityShows(data.visibility, "SELF")}
+              visibilityPending={updateVisibility.isPending}
+              onVisibleChange={(visible) => setSideVisible("SELF", visible)}
+              className="flex-1"
+            >
+              <OwnSongsPanel slug={slug} locked={archived} />
+            </SideCard>
+          </Tabs.Content>
+          <Tabs.Content value="others" forceMount tabIndex={-1} className="flex flex-col max-lg:data-[state=inactive]:hidden">
+            <SideCard
+              mine={false}
+              side={data.others}
+              archived={archived}
+              visible={visibilityShows(data.visibility, "OTHERS")}
+              visibilityPending={updateVisibility.isPending}
+              onVisibleChange={(visible) => setSideVisible("OTHERS", visible)}
+              className="flex-1"
+            >
+              <PortraitShare url={data.url} archived={archived} onStory={() => setStoryOpen(true)} />
+              <OthersSongsPanel slug={slug} locked={archived} />
+            </SideCard>
+          </Tabs.Content>
         </div>
-      </div>
+      </Tabs.Root>
 
-      {!archived && <ArchivePortrait slug={slug} />}
+      {/* The two things that are said once: the email, and finishing it. A finished mariachi has neither. */}
+      {!archived && (
+        <section aria-label={t("mariachi.builder.settings")} className="rounded-[28px] border border-plum/15 p-5 sm:p-6 lg:grid lg:grid-cols-2">
+          <div className="lg:pr-8">
+            <NotifyPreference />
+          </div>
+          <div className="mt-5 border-t border-plum/10 pt-5 lg:mt-0 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8">
+            <ArchivePortrait slug={slug} />
+          </div>
+        </section>
+      )}
 
       <PortraitStoryDialog
         open={storyOpen}
@@ -152,21 +176,5 @@ function MariachiBuilderPage() {
         }
       />
     </PageShell>
-  );
-}
-
-function Stage({ side, mine, archived }: { side: PortraitSideDetail; mine: boolean; archived: boolean }) {
-  const { t } = useTranslation();
-  const title = t(mine ? "mariachi.builder.stage.mine" : "mariachi.builder.stage.others");
-  return (
-    <MariachiStage
-      title={title}
-      hint={archived ? undefined : t(mine ? "mariachi.builder.stage.mineHint" : "mariachi.builder.stage.othersHint")}
-      look={side.look}
-      figureLabel={title}
-      footer={
-        side.songCount === 0 ? t("mariachi.builder.stage.empty") : t("mariachi.builder.stage.songs", { count: side.songCount })
-      }
-    />
   );
 }

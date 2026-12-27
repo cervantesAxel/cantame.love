@@ -18,7 +18,10 @@
     "logout": "Salir",
     "account": "Cuenta",
     "start": "Empezar",
-    "mariachi": "Mi mariachi"
+    "mariachi": "Mi mariachi",
+    "anchorMariachi": "Mariachi",
+    "anchorSerenade": "Serenata",
+    "login": "Entrar"
   },
   "footer": {
     "madeWith": "Hecho con",
@@ -60,9 +63,13 @@
       "sample": {
         "heading": "La serenata de {{name}}",
         "copy": "Copiar enlace",
-        "pick": "Elige el fragmento",
         "sampleMessage": "Esta siempre me recuerda a ti.",
-        "yourName": "tu nombre"
+        "yourName": "tu nombre",
+        "url": "cantame.corazonmio.love/serenata/{{slug}}",
+        "song": {
+          "title": "I Wanna Be Yours",
+          "artist": "Arctic Monkeys"
+        }
       }
     },
     "listen": {
@@ -86,6 +93,51 @@
       "cta": "Armar mi mariachi",
       "ctaDashboard": "Ir a mi mariachi",
       "note": "No depende de la temporada: ábrelo cuando quieras."
+    },
+    "mariachiHero": {
+      "eyebrow": "Abierto todo el año",
+      "titleLead": "Tus canciones",
+      "titleAccent": "te visten.",
+      "text": "Elige hasta 5 canciones que te definan y mira qué mariachi sale. Después, tus amigos visten el suyo y los comparas."
+    },
+    "mariachiSteps": {
+      "titleLead": "Tres pasos y",
+      "titleAccent": "un mariachi",
+      "pick": {
+        "title": "1. Elige tus canciones",
+        "text": "Hasta 5. Lo que escuchas decide cómo se viste."
+      },
+      "share": {
+        "title": "2. Comparte tu enlace",
+        "text": "Tus amigos te mandan canciones sin crear cuenta y sin que sepas quién fue.",
+        "heading": "El mariachi de {{name}}",
+        "url": "cantame.corazonmio.love/retrato/{{slug}}"
+      },
+      "compare": {
+        "title": "3. Compara los dos",
+        "text": "El que armaste tú y el que armaron ellos, lado a lado."
+      },
+      "sample": {
+        "songA": {
+          "title": "I Wanna Be Yours",
+          "artist": "Arctic Monkeys"
+        },
+        "songB": {
+          "title": "El Ansioso",
+          "artist": "Armando Rosas"
+        },
+        "songC": {
+          "title": "La Venia Bendita",
+          "artist": "Marco Antonio Solís"
+        }
+      }
+    },
+    "seasonStory": {
+      "titleLead": "Y cada 14 de febrero,",
+      "titleAccent": "una serenata",
+      "step1": "Creas tu serenata y compartes tu enlace.",
+      "step2": "Te dedican canciones con un mensaje. No sabes cuáles ni de quién.",
+      "step3": "El 14 se abren todas al mismo tiempo."
     }
   },
   "login": {
@@ -154,75 +206,84 @@
       "title": "Esta temporada ya cerró",
       "text": "El periodo para crear serenatas terminó. Te esperamos en la próxima."
     },
-    "hero": {
-      "status": {
-        "RECEIVING": "Recibiendo.",
-        "PREPARING": "Cocinándose."
-      },
-      "opensAt": "Se abre el {{date}} a las {{time}}",
-      "receivingText": "Comparte tu enlace con quien quieras. Quién te dedicó y qué canción eligió sigue en secreto hasta el día de la serenata.",
-      "preparingText": "Tu serenata se está cocinando. Ya no se reciben dedicatorias, y en {{left}} se abre todo.",
-      "closesIn": "Se cierra la recepción en",
-      "opensIn": "Se abre en",
-      "story": "Crear historia de Instagram",
-      "storyShort": "Crear historia"
-    },
     "opened": {
-      "titleLead": "{{name}}, hoy",
-      "titleAccent": "te cantan a ti",
-      "subtitle_one": "Llegó {{count}} dedicatoria. Elige un disco y dale play.",
-      "subtitle_other": "Llegaron {{count}} dedicatorias. Elige un disco y dale play.",
+      "today": {
+        "lead": "{{name}}, hoy",
+        "accent": "te cantan a ti"
+      },
+      "after": {
+        "lead": "{{name}}, esto",
+        "accent": "te cantaron"
+      },
+      "subtitle_one": "{{count}} dedicatoria. Tú decides si se ve en tu página.",
+      "subtitle_other": "{{count}} dedicatorias. Tú decides cuáles se ven en tu página.",
       "discsLead": "Tus",
       "discsAccent": "discos",
-      "shown_one": "{{count}} se muestra en tu página. Los demás solo los ves tú.",
-      "shown_other": "{{count}} se muestran en tu página. Los demás solo los ves tú.",
-      "shownNone": "Ninguno se muestra en tu página: solo los ves tú.",
+      "shownOf": "{{shown}} de {{total}} en tu página",
       "viewPage": "Ver mi página",
+      "share": {
+        "button": "Compartir",
+        "nativeTitle": "Las canciones que me dedicaron",
+        "nativeText": "Escucha las canciones que me dedicaron en Cántame:",
+        "whatsappText": "Escucha las canciones que me dedicaron en Cántame: {{url}}"
+      },
       "empty": "Nadie te dedicó una canción en esta temporada."
+    },
+    "owner": {
+      "heading": "Tu <em>serenata</em>",
+      "subtitle": "Pide canciones. Se abren todas el mismo día.",
+      "bandLabel": "Tres mariachis tocando",
+      "badge": {
+        "receiving": "Recibiendo",
+        "preparing": "Por abrirse"
+      },
+      "until": {
+        "receiving": "Hasta el {{date}}",
+        "preparing": "Cerró el {{date}}"
+      },
+      "title": {
+        "first": "Pide tu primera canción",
+        "sealed_one": "Ya tienes {{count}} disco sellado",
+        "sealed_other": "Ya tienes {{count}} discos sellados",
+        "waiting_one": "{{count}} disco espera el {{date}}",
+        "waiting_other": "{{count}} discos esperan el {{date}}",
+        "none": "Esta vez no llegaron discos"
+      },
+      "canDedicate": "Te pueden dedicar",
+      "more": "{{left}} más",
+      "opensAll": "Se abren todos",
+      "dateAndTime": "{{date}}, {{time}}",
+      "opensIn": "Se abren en",
+      "secret": "Quién y qué canción es secreto hasta que se abran."
     }
   },
   "history": {
-    "title": "Tu historial",
-    "text": "Las serenatas de todas tus temporadas. Cada 14 de febrero suma un disco a tu repisa.",
-    "discRing_one": "{{count}} canción · {{year}}",
-    "discRing_other": "{{count}} canciones · {{year}}",
+    "titleLead": "Serenatas",
+    "titleAccent": "anteriores",
+    "text": "Cada temporada suma un disco.",
+    "songs_one": "{{count}} canción",
+    "songs_other": "{{count}} canciones",
+    "next": "Tu próxima serenata",
     "pagination": "Paginación",
     "previous": "Anterior",
-    "next": "Siguiente",
-    "page": "Página {{page}} de {{total}}",
-    "titleLead": "Tu",
-    "titleAccent": "historial",
-    "openYear": "Ver la serenata de {{year}}",
-    "next3": "Próximas temporadas",
-    "sealed_one": "{{count}} disco sellado",
-    "sealed_other": "{{count}} discos sellados",
-    "opened_one": "{{count}} disco",
-    "opened_other": "{{count}} discos",
-    "dates": "Creada el {{created}}, se abre el {{opens}}.",
-    "datesOpened": "Creada el {{created}}, se abrió el {{opens}}.",
-    "viewPast": "Ver esta serenata"
+    "nextPage": "Siguiente",
+    "page": "Página {{page}} de {{total}}"
   },
   "serenade": {
-    "defaultTitle": "Serenata de {{name}}",
-    "yours": "Tu serenata",
-    "status": {
-      "RECEIVING": "Recibiendo",
-      "PREPARING": "Cocinándose",
-      "CLOSED": "Abierta"
-    },
     "share": {
       "copy": "Copiar enlace",
-      "share": "Compartir",
+      "share": "Compartir enlace",
       "nativeTitle": "Mi serenata en Cántame",
       "nativeText": "Quiero que me dediques una canción. Entra a mi serenata:",
       "copied": "Enlace copiado",
       "copyFailed": "No pudimos copiar el enlace. Cópialo a mano.",
       "label": "Tu enlace",
-      "whatsapp": "Enviar por WhatsApp",
-      "whatsappText": "Quiero que me dediques una canción. Entra a mi serenata: {{url}}"
-    },
-    "headingLead": "La serenata",
-    "headingAccent": "de {{name}}"
+      "whatsapp": "WhatsApp",
+      "whatsappText": "Quiero que me dediques una canción. Entra a mi serenata: {{url}}",
+      "copyShort": "Copiar",
+      "copiedShort": "Copiado",
+      "story": "Historia"
+    }
   },
   "public": {
     "eyebrow": "Una serenata",
@@ -246,7 +307,12 @@
       "text": "Revisa que el enlace esté completo."
     },
     "headingLead": "La serenata",
-    "headingAccent": "de {{owner}}"
+    "headingAccent": "de {{owner}}",
+    "listenAll": {
+      "start": "Escuchar todas",
+      "stop": "Detener",
+      "now": "Sonando {{current}} de {{total}}"
+    }
   },
   "dedicate": {
     "stepSong": "Elige la canción",
@@ -338,37 +404,34 @@
     },
     "opened": {
       "title": "Las serenatas ya se abrieron",
-      "text": "Entra a tu serenata para escuchar todo lo que te dedicaron."
+      "text": "Si creaste la tuya, tus canciones te esperan. Las próximas se abren el 14 de febrero.",
+      "cta": "Escuchar mi serenata"
     }
   },
   "box": {
     "sealed_one": "{{count}} disco sellado",
     "sealed_other": "{{count}} discos sellados",
-    "ready": "Tu caja está lista",
-    "empty": "Comparte tu enlace",
-    "opens": "Se abren el {{date}}"
-  },
-  "timeline": {
-    "today": "Hoy",
-    "receiving": "Recibiendo dedicatorias",
-    "closes": "Se cierra la recepción",
-    "opens": "Mira cómo se abren"
+    "ready": "Tu caja está lista"
   },
   "player": {
     "from": "De {{name}}",
-    "noMessage": "Esta dedicatoria no trae mensaje, solo la canción.",
     "showOnPage": "Mostrar en mi página",
     "story": "Crear historia",
-    "onPage": "En tu página",
-    "private": "Privada",
     "pick": "Elegir {{title}}",
     "mini": "Reproductor",
     "prev": "Disco anterior",
-    "next": "Siguiente disco"
+    "next": "Siguiente disco",
+    "onlyYou": "Solo tú",
+    "playing": "sonando"
   },
   "cta": {
     "title": "¿Y a ti quién te canta?",
-    "button": "Crea tu serenata"
+    "button": "Crea tu serenata",
+    "mariachi": {
+      "lead": "¿Y a ti cómo te visten",
+      "accent": "tus canciones?",
+      "button": "Armar mi mariachi"
+    }
   },
   "stories": {
     "title": "Crea tu historia",
@@ -566,32 +629,54 @@
     "figureLabel": "Mariachi de {{name}}",
     "genericLabel": "Un mariachi esperando la música",
     "list": {
-      "titleLead": "Tu",
-      "titleAccent": "mariachi",
-      "text": "Un mariachi con tu estilo, vestido con las canciones que te definen. Y otro, vestido con las que los demás eligen para ti.",
+      "titleLead": "Tus",
+      "titleAccent": "mariachis",
+      "text": "Uno lo vistes tú. El otro, los demás.",
       "create": "Armar un mariachi",
       "creating": "Armando…",
-      "limit": "Ya tienes un mariachi en construcción. Termínalo para armar otro.",
-      "empty": "Todavía no tienes ningún mariachi. Arma el primero y elige las canciones que te representan.",
-      "active": "En construcción",
+      "startFirst": {
+        "title": "Arma tu primer mariachi",
+        "text": "Elige las canciones que te representan y deja que tus amigos elijan las suyas."
+      },
+      "startAgain": {
+        "title": "¿Armamos otro?",
+        "text": "Tus mariachis anteriores quedan guardados tal como los terminaste."
+      },
       "archived": "Terminados",
-      "open": "Abrir",
       "statusActive": "En construcción",
-      "statusArchived": "Terminado",
-      "created": "Creado el {{date}}",
-      "archivedOn": "Terminado el {{date}}",
+      "since": "Desde el {{date}}",
+      "step": {
+        "first": "Elige tu primera canción",
+        "room_one": "Te cabe {{count}} canción más",
+        "room_other": "Te caben {{count}} canciones más",
+        "ask": "Ahora te toca pedir canciones",
+        "compare": "Ya puedes compararlos"
+      },
+      "progress": {
+        "own": "Tus canciones",
+        "ownCount": "{{count}} de {{max}}",
+        "others": "De los demás",
+        "othersCount_one": "{{count}} canción",
+        "othersCount_other": "{{count}} canciones",
+        "othersNone": "Ninguna todavía"
+      },
+      "continue": "Seguir armando",
+      "ask": "Pedir canciones",
+      "later": "Cuando lo termines podrás armar otro.",
       "mine_one": "{{count}} canción tuya",
       "mine_other": "{{count}} canciones tuyas",
-      "others_one": "{{count}} de los demás",
-      "others_other": "{{count}} de los demás",
-      "loadError": "No pudimos cargar tus mariachis.",
+      "others_one": "{{count}} canción de los demás",
+      "others_other": "{{count}} canciones de los demás",
+      "nobody": "Nadie más lo vistió",
       "bothLabel": {
-        "mine": "Lo que armé",
+        "mine": "Lo que armé yo",
         "others": "Lo que piensan de mí"
-      }
+      },
+      "statusArchived": "Terminado",
+      "loadError": "No pudimos cargar tus mariachis."
     },
     "builder": {
-      "back": "Mis mariachis",
+      "back": "Tus mariachis",
       "titleLead": "Arma tu",
       "titleAccent": "mariachi",
       "archivedTitleLead": "Tu mariachi,",
@@ -603,63 +688,52 @@
         "mineHint": "Se viste con las canciones que tú eliges.",
         "othersHint": "Se viste con las canciones que te mandan los demás.",
         "empty": "Sin canciones todavía",
+        "emptyDone": "Sin canciones",
         "songs_one": "{{count}} canción",
-        "songs_other": "{{count}} canciones"
+        "songs_other": "{{count}} canciones",
+        "ownCount": "{{count}} de {{max}} canciones"
       },
       "own": {
         "title": "Tus canciones",
-        "text": "Elige hasta {{max}} canciones que te representen. El mariachi se viste con lo que escuchas.",
-        "count": "{{count}} de {{max}}",
         "add": "Agregar",
         "added": "Agregada",
         "remove": "Quitar {{title}}",
-        "empty": "Todavía no has elegido ninguna.",
+        "empty": "No elegiste ninguna canción.",
         "full": "Llegaste al máximo. Quita una canción para agregar otra.",
         "addedToast": "Canción agregada",
-        "removedToast": "Canción quitada"
+        "removedToast": "Canción quitada",
+        "slots_one": "Te queda {{count}} lugar",
+        "slots_other": "Te quedan {{count}} lugares"
       },
       "others": {
         "title": "Lo que te mandan",
-        "text": "Canciones que otras personas eligieron para ti, sin que sepas quién. Si alguna no va contigo, ocúltala y deja de contar.",
         "empty": "Todavía nadie te ha mandado canciones. Comparte tu enlace.",
-        "hidden": "Oculta",
+        "emptyDone": "Nadie mandó canciones.",
         "hide": "Ocultar {{title}}",
-        "show": "Volver a contar {{title}}"
+        "show": "Volver a contar {{title}}",
+        "hideShort": "Ocultar",
+        "showShort": "Volver a contar"
       },
       "share": {
-        "title": "Invita a tus amigos",
-        "text": "Quien entre con tu enlace te manda canciones desde su teléfono, sin cuenta y sin que sepas quién fue.",
+        "text": "Te las mandan sin cuenta y sin que sepas quién fue.",
         "locked": "Este mariachi ya está terminado y no recibe más canciones. Puedes compartir cómo quedó.",
         "nativeTitle": "Mi mariachi en Cántame",
         "nativeText": "Mándame canciones y ayúdame a armar mi mariachi:",
         "whatsappText": "Mándame canciones y ayúdame a armar mi mariachi: {{url}}",
         "titleDone": "Comparte cómo quedó",
-        "resultStory": "Compartir el resultado en Instagram"
+        "heading": "Pide canciones",
+        "copy": "Copiar",
+        "copied": "Copiado",
+        "shareLink": "Compartir enlace",
+        "whatsapp": "WhatsApp",
+        "story": "Historia"
       },
       "visibility": {
-        "title": "¿Qué verá quien aporte?",
-        "text": "Tú siempre ves los dos mariachis. Elige qué ven los demás antes de compartir; puedes cambiarlo cuando quieras.",
-        "NONE": {
-          "label": "Nada",
-          "text": "El enlace solo sirve para mandarte canciones."
-        },
-        "SELF": {
-          "label": "Solo el que armé yo",
-          "text": "Ven tu mariachi, no el que arman los demás."
-        },
-        "OTHERS": {
-          "label": "Solo lo que piensan de mí",
-          "text": "Ven el que arman los demás, no el tuyo."
-        },
-        "BOTH": {
-          "label": "Los dos",
-          "text": "Ven los dos y comparan."
-        },
         "saved": "Guardado"
       },
       "archive": {
         "title": "Terminar este mariachi",
-        "text": "Congela los dos mariachis tal como están y deja de recibir canciones. No se puede deshacer; si quieres empezar de nuevo, armas otro.",
+        "text": "Se congela como está y deja de recibir canciones. No se puede deshacer.",
         "button": "Terminar mariachi",
         "confirmTitle": "¿Terminar este mariachi?",
         "confirmText": "Los dos mariachis quedan como están hoy y ya no recibirán canciones. Esto no se puede deshacer.",
@@ -669,11 +743,18 @@
       },
       "loadError": "No pudimos cargar este mariachi.",
       "notify": {
-        "title": "Avisos por correo",
-        "text": "Te escribimos cuando lleguen canciones nuevas a tu mariachi. Si llegan varias seguidas, te mandamos un solo correo, que dice cuántas y nunca quién ni cuáles. Vale para todos tus mariachis.",
+        "title": "Avisarme por correo",
+        "text": "Cuando lleguen canciones, a cualquiera de tus mariachis.",
         "on": "Avisos activados",
         "off": "Avisos apagados"
-      }
+      },
+      "tabs": {
+        "label": "Qué mariachi ver",
+        "mine": "Lo armé yo",
+        "others": "Los demás"
+      },
+      "visible": "Se ve en tu enlace",
+      "settings": "Ajustes del mariachi"
     },
     "public": {
       "headingLead": "El mariachi de",
@@ -704,5 +785,12 @@
       }
     },
     "figureStanding": "Mariachi de ejemplo"
+  },
+  "timeLeft": {
+    "days_one": "{{count}} día",
+    "days_other": "{{count}} días",
+    "hours": "{{hours}} h {{minutes}} min",
+    "minutes": "{{minutes}} min",
+    "lessThanMinute": "menos de 1 min"
   }
 }

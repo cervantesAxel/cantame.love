@@ -37,21 +37,21 @@ describe("OthersSongsPanel", () => {
     expect(String(fetchMock.mock.calls[0]?.[0])).toContain("author=OTHERS");
   });
 
-  it("shows which songs count and which are hidden", async () => {
+  it("says what each button does: hide a song that counts, count again one that is hidden", async () => {
     renderWithQuery(<OthersSongsPanel slug="ana-1" locked={false} />);
     await screen.findByText("Ella Baila Sola");
 
-    expect(screen.getByRole("switch", { name: "Ocultar Ella Baila Sola" })).toBeChecked();
-    expect(screen.getByRole("switch", { name: "Volver a contar El Rey" })).not.toBeChecked();
-    expect(screen.getByText("Oculta")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Ocultar Ella Baila Sola" })).toHaveTextContent("Ocultar");
+    expect(screen.getByRole("button", { name: "Volver a contar El Rey" })).toHaveTextContent("Volver a contar");
+    expect(screen.queryByRole("switch")).not.toBeInTheDocument();
   });
 
-  it("hides a song with its switch", async () => {
+  it("hides a song with its button", async () => {
     const user = userEvent.setup();
     renderWithQuery(<OthersSongsPanel slug="ana-1" locked={false} />);
     await screen.findByText("Ella Baila Sola");
 
-    await user.click(screen.getByRole("switch", { name: "Ocultar Ella Baila Sola" }));
+    await user.click(screen.getByRole("button", { name: "Ocultar Ella Baila Sola" }));
 
     await waitFor(() => expect(fetchMock.mock.calls.some(([, init]) => init?.method === "PATCH")).toBe(true));
     const patch = fetchMock.mock.calls.find(([, init]) => init?.method === "PATCH")!;
@@ -59,10 +59,26 @@ describe("OthersSongsPanel", () => {
     expect(JSON.parse(String(patch[1]?.body))).toEqual({ status: "HIDDEN" });
   });
 
-  it("cannot be moderated once the portrait is archived", async () => {
+  it("cannot be moderated once the portrait is archived: no buttons at all", async () => {
     renderWithQuery(<OthersSongsPanel slug="ana-1" locked />);
     await screen.findByText("Ella Baila Sola");
 
-    expect(screen.getByRole("switch", { name: "Ocultar Ella Baila Sola" })).toBeDisabled();
+    expect(screen.queryByRole("button", { name: /Ocultar|Volver a contar/ })).not.toBeInTheDocument();
+  });
+
+  describe("with nothing sent", () => {
+    const empty = { type: "cursor", limit: 20, hasNextPage: false, nextCursor: null, currentCursor: null };
+    beforeEach(() => fetchMock.mockImplementation(async () => ok([], { pagination: empty })));
+
+    it("invites to share the link while the portrait still receives", async () => {
+      renderWithQuery(<OthersSongsPanel slug="ana-1" locked={false} />);
+      expect(await screen.findByText("Todavía nadie te ha mandado canciones. Comparte tu enlace.")).toBeInTheDocument();
+    });
+
+    it("says nobody sent any, without a word of waiting or sharing, once it is finished", async () => {
+      renderWithQuery(<OthersSongsPanel slug="ana-1" locked />);
+      expect(await screen.findByText("Nadie mandó canciones.")).toBeInTheDocument();
+      expect(screen.queryByText(/Todavía|Comparte/)).not.toBeInTheDocument();
+    });
   });
 });

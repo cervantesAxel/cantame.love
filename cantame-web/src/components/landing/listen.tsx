@@ -4,6 +4,23 @@ import { SunsetCover } from "@/components/vinyl/sunset-cover";
 import { Vinyl } from "@/components/vinyl/vinyl";
 import { Waveform } from "@/components/vinyl/waveform";
 
+/** An example of an opened dedication, labelled as one. It is not anybody's data. */
+function SampleDedication({ className }: { className?: string }) {
+  const { t } = useTranslation();
+  return (
+    <figure className={className}>
+      <blockquote className="font-display text-[1.05rem] leading-snug font-bold italic text-ink">“{t("landing.listen.quote")}”</blockquote>
+      <div aria-hidden className="mt-4 flex items-center gap-3">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-rose text-white">
+          <Play className="size-3.5 translate-x-px fill-current" />
+        </span>
+        <Waveform seed="escucha-con-calma" bars={40} progress={0.3} className="h-6 flex-1" />
+      </div>
+      <figcaption className="mt-2 text-[0.75rem] text-ink-soft">{t("landing.listen.sampleLabel")}</figcaption>
+    </figure>
+  );
+}
+
 /**
  * "Escucha con calma": what an opened dedication looks like. The example is labelled as one.
  * On a phone the order is title, text, record, card (the card over the record); from 768px the record is
@@ -27,22 +44,11 @@ function Listen() {
             {t("landing.listen.titleLead")} <em className="text-rose">{t("landing.listen.titleAccent")}</em>
           </h2>
           <p className="order-2 mt-3 max-w-md text-ink-soft">{t("landing.listen.text")}</p>
-          <figure className="relative z-10 order-4 -mt-10 rounded-[20px] bg-white p-5 shadow-soft md:mt-7">
-            <blockquote className="font-display text-[1.05rem] leading-snug font-bold italic text-ink">
-              “{t("landing.listen.quote")}”
-            </blockquote>
-            <div aria-hidden className="mt-4 flex items-center gap-3">
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-rose text-white">
-                <Play className="size-3.5 translate-x-px fill-current" />
-              </span>
-              <Waveform seed="escucha-con-calma" bars={40} progress={0.3} className="h-6 flex-1" />
-            </div>
-            <figcaption className="mt-2 text-[0.75rem] text-ink-soft">{t("landing.listen.sampleLabel")}</figcaption>
-          </figure>
+          <SampleDedication className="relative z-10 order-4 -mt-10 rounded-[20px] bg-white p-5 shadow-soft md:mt-7" />
         </div>
       </div>
     </section>
   );
 }
 
-export { Listen };
+export { Listen, SampleDedication };

@@ -61,3 +61,25 @@ export const SONGS_PER_DEVICE_LIMIT = 3;
 export function visibilityShows(visibility: PortraitVisibility, side: PortraitAuthor): boolean {
   return visibility === "BOTH" || visibility === side;
 }
+
+/**
+ * The same four choices as two switches, one per figure: "Se ve en tu enlace" on each. The API keeps one value for
+ * both, so this turns one switch into the new value of the pair.
+ */
+export function withSideVisible(visibility: PortraitVisibility, side: PortraitAuthor, visible: boolean): PortraitVisibility {
+  const self = side === "SELF" ? visible : visibilityShows(visibility, "SELF");
+  const others = side === "OTHERS" ? visible : visibilityShows(visibility, "OTHERS");
+  if (self && others) return "BOTH";
+  if (self) return "SELF";
+  if (others) return "OTHERS";
+  return "NONE";
+}
+
+/** What the card of a mariachi in construction tells the owner to do next, by how far along it is */
+export type NextStep = { key: "first" } | { key: "room"; count: number } | { key: "ask" } | { key: "compare" };
+
+export function nextStep(ownSongs: number, othersSongs: number): NextStep {
+  if (ownSongs === 0) return { key: "first" };
+  if (ownSongs < OWN_SONGS_LIMIT) return { key: "room", count: OWN_SONGS_LIMIT - ownSongs };
+  return othersSongs === 0 ? { key: "ask" } : { key: "compare" };
+}

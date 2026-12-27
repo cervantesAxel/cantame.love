@@ -38,13 +38,27 @@ function serve(songs: unknown[]) {
 }
 
 describe("OwnSongsPanel", () => {
-  it("lists the songs of the owner and how many of the limit they use", async () => {
+  it("lists the songs of the owner and says how many places are left", async () => {
     serve(mine(2));
     renderWithQuery(<OwnSongsPanel slug="ana-1" locked={false} />);
 
     expect(await screen.findByText("Canción 0")).toBeInTheDocument();
     expect(screen.getByText("Canción 1")).toBeInTheDocument();
-    expect(screen.getByText("2 de 5")).toBeInTheDocument();
+    expect(screen.getByText("Te quedan 3 lugares")).toBeInTheDocument();
+  });
+
+  it("says a single place left in the singular", async () => {
+    serve(mine(4));
+    renderWithQuery(<OwnSongsPanel slug="ana-1" locked={false} />);
+    expect(await screen.findByText("Te queda 1 lugar")).toBeInTheDocument();
+  });
+
+  it("puts the search above the songs, so what it finds shows right under the box", async () => {
+    serve(mine(1));
+    renderWithQuery(<OwnSongsPanel slug="ana-1" locked={false} />);
+    const search = screen.getByLabelText("Buscar una canción");
+    const list = await screen.findByRole("list", { name: "Tus canciones" });
+    expect(search.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it("asks for the own songs of the portrait, not the ones others sent", async () => {
@@ -77,7 +91,7 @@ describe("OwnSongsPanel", () => {
     serve([{ ...mine(1)[0], song: { ...mine(1)[0]!.song, externalId: "900", title: "Mi Gente" } }]);
     const user = userEvent.setup();
     renderWithQuery(<OwnSongsPanel slug="ana-1" locked={false} />);
-    await screen.findByText("1 de 5");
+    await screen.findByText("Mi Gente");
 
     await user.type(screen.getByLabelText("Buscar una canción"), "balvin");
 
@@ -88,9 +102,10 @@ describe("OwnSongsPanel", () => {
     serve(mine(5));
     const user = userEvent.setup();
     renderWithQuery(<OwnSongsPanel slug="ana-1" locked={false} />);
-    await screen.findByText("5 de 5");
+    await screen.findByText("Canción 4");
 
     expect(screen.getByText(/Llegaste al máximo/)).toBeInTheDocument();
+    expect(screen.queryByText(/Te quedan/)).not.toBeInTheDocument();
     await user.type(screen.getByLabelText("Buscar una canción"), "balvin");
     expect(await screen.findByRole("button", { name: "Agregar" }, { timeout: 2000 })).toBeDisabled();
   });

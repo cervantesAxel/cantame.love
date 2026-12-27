@@ -23,6 +23,17 @@ export function formatDate(iso: string, timeZone?: string): string {
   return new Intl.DateTimeFormat(LOCALE, { day: "numeric", month: "long", timeZone }).format(new Date(iso));
 }
 
+/** "22 de diciembre de 2026": the full date, for things that belong to a year */
+export function formatFullDate(iso: string, timeZone?: string): string {
+  return new Intl.DateTimeFormat(LOCALE, { day: "numeric", month: "long", year: "numeric", timeZone }).format(new Date(iso));
+}
+
+/** Whether the instant `iso` falls on the same calendar day as `now` (ms), in the given zone or the browser's */
+export function isSameDay(iso: string, now: number, timeZone?: string): boolean {
+  const day = new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", timeZone });
+  return day.format(new Date(iso)) === day.format(new Date(now));
+}
+
 export function formatTime(iso: string, timeZone?: string): string {
   return new Intl.DateTimeFormat(LOCALE, { hour: "numeric", minute: "2-digit", timeZone }).format(new Date(iso));
 }

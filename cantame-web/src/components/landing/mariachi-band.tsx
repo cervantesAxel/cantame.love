@@ -4,28 +4,7 @@ import { Button } from "@/components/ui/button";
 import { MariachiLink } from "@/components/mariachi/mariachi-link";
 import { MariachiStage } from "@/components/mariachi/mariachi-stage";
 import useMe from "@/hooks/queries/use-me";
-import type { Look } from "@/types/portrait";
-
-/** Two examples, not anybody's data: one dressed by its owner, one by the people around */
-const BUILT_BY_ME: Look = {
-  headAccessory: "head_accessory.sombrero",
-  shirt: "shirt.western",
-  outerwear: "outerwear.charro-jacket",
-  bottom: "bottom.charro-pants",
-  shoes: "shoes.boots",
-  bodyAccessory: "body_accessory.guitar",
-  tone: "tone.medium",
-};
-
-const THOUGHT_BY_OTHERS: Look = {
-  headAccessory: "head_accessory.sunglasses",
-  shirt: "shirt.sparkle",
-  outerwear: "outerwear.bomber",
-  bottom: "bottom.joggers",
-  shoes: "shoes.platform",
-  bodyAccessory: "body_accessory.chain",
-  tone: "tone.medium",
-};
+import { BUILT_BY_ME, THOUGHT_BY_OTHERS } from "./example-looks";
 
 function MariachiAction() {
   const { t } = useTranslation();

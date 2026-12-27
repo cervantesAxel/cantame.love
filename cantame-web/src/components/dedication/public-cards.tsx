@@ -6,7 +6,9 @@ import { CoverArt } from "@/components/vinyl/cover-art";
 import { Vinyl } from "@/components/vinyl/vinyl";
 import { Waveform } from "@/components/vinyl/waveform";
 import useSongPreview from "@/hooks/use-song-preview";
-import { CARD_SPAN, type CardFormat } from "@/lib/card-format";
+import { useAudioPlayerStore } from "@/store/audio-player";
+import { queueId } from "@/hooks/use-listen-all";
+import type { CardFormat, PlannedCard } from "@/lib/card-format";
 import { cn } from "@/lib/cn";
 import { senderLabel } from "@/lib/dedication";
 import { describeError } from "@/lib/error-message";
@@ -53,7 +55,7 @@ function FeaturedCard({ dedication }: CardProps) {
       </div>
       <div>
         <blockquote className="font-display text-[1.45rem] leading-[1.2] font-bold text-white italic sm:text-[1.65rem]">
-          “{dedication.message ?? song.title}”
+          “{dedication.message}”
         </blockquote>
         <div className="mt-5">
           <SongLine dedication={dedication} preview={preview} tone="peach" light />
@@ -71,7 +73,7 @@ function MessageCard({ dedication }: CardProps) {
   return (
     <div className="flex h-full flex-col justify-between gap-6 rounded-[28px] bg-blush p-6 sm:p-8">
       <blockquote className="font-display text-[1.4rem] leading-[1.25] font-bold text-ink italic sm:text-[1.55rem]">
-        “{dedication.message ?? dedication.song.title}”
+        “{dedication.message}”
       </blockquote>
       <div>
         <p className="mb-3 text-[0.82rem] font-bold text-rose">{senderLabel(dedication, t)}</p>
@@ -81,15 +83,20 @@ function MessageCard({ dedication }: CardProps) {
   );
 }
 
-/** A big cover on top, the song and the message below */
-function CoverCard({ dedication }: CardProps) {
+/** A big cover on top, the song and the message below. Wide, it lays them side by side. */
+function CoverCard({ dedication, wide }: CardProps & { wide: boolean }) {
   const { t } = useTranslation();
   const preview = useCardPlayer(dedication);
   const { song } = dedication;
   return (
-    <div className="flex h-full flex-col overflow-hidden rounded-[28px] bg-white shadow-soft">
-      <CoverArt seed={song.externalId} src={song.thumbnailUrl ?? undefined} resolution={600} className="aspect-[5/3] w-full rounded-none" />
-      <div className="flex flex-1 flex-col gap-3 p-6">
+    <div className={cn("flex h-full flex-col overflow-hidden rounded-[28px] bg-white shadow-soft", wide && "lg:flex-row lg:items-center")}>
+      <CoverArt
+        seed={song.externalId}
+        src={song.thumbnailUrl ?? undefined}
+        resolution={600}
+        className={cn("aspect-[5/3] w-full rounded-none", wide && "lg:m-6 lg:aspect-square lg:w-[34%] lg:shrink-0 lg:rounded-[18px]")}
+      />
+      <div className={cn("flex flex-1 flex-col gap-3 p-6", wide && "lg:py-8 lg:pl-2")}>
         <SongLine dedication={dedication} preview={preview} tone="rose" />
         {dedication.message && <p className="text-[0.88rem] leading-relaxed text-ink-soft">{dedication.message}</p>}
         <p className="mt-auto text-[0.82rem] font-bold text-rose">{senderLabel(dedication, t)}</p>
@@ -130,7 +137,7 @@ function WaveCard({ dedication }: CardProps) {
   const { song } = dedication;
   return (
     <div className="flex h-full flex-col gap-5 rounded-[28px] bg-rose p-6 text-white">
-      <blockquote className="font-display text-[1.3rem] leading-[1.25] font-bold italic">“{dedication.message ?? song.title}”</blockquote>
+      <blockquote className="font-display text-[1.3rem] leading-[1.25] font-bold italic">“{dedication.message}”</blockquote>
       <Waveform
         seed={song.externalId}
         bars={36}
@@ -145,19 +152,34 @@ function WaveCard({ dedication }: CardProps) {
   );
 }
 
-const CARDS: Record<CardFormat, (props: CardProps) => React.JSX.Element> = {
-  featured: FeaturedCard,
-  message: MessageCard,
-  cover: CoverCard,
-  bubble: BubbleCard,
-  wave: WaveCard,
-};
+function renderCard({ dedication, format, span }: PlannedCard) {
+  switch (format satisfies CardFormat) {
+    case "featured":
+      return <FeaturedCard dedication={dedication} />;
+    case "message":
+      return <MessageCard dedication={dedication} />;
+    case "cover":
+      return <CoverCard dedication={dedication} wide={span >= 6} />;
+    case "bubble":
+      return <BubbleCard dedication={dedication} />;
+    case "wave":
+      return <WaveCard dedication={dedication} />;
+  }
+}
 
-function PublicCard({ dedication, format }: { dedication: Dedication; format: CardFormat }) {
-  const Card = CARDS[format];
+/** One card of the grid. While "Escuchar todas" is on its song, the card shows a ring so you can follow it. */
+function PublicCard({ card }: { card: PlannedCard }) {
+  const sounding = useAudioPlayerStore((state) => state.playingId === queueId(card.dedication.song.externalId));
   return (
-    <li className={CARD_SPAN[format]}>
-      <Card dedication={dedication} />
+    <li
+      data-sounding={sounding}
+      className={cn(
+        "rounded-[28px] transition-shadow motion-reduce:transition-none",
+        sounding && "ring-4 ring-rose/50 ring-offset-4 ring-offset-paper",
+        card.className,
+      )}
+    >
+      {renderCard(card)}
     </li>
   );
 }

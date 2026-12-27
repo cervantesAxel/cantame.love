@@ -12,7 +12,6 @@ import useCreatePortrait from "@/hooks/mutations/portrait/use-create-portrait";
 import useMyPortraits from "@/hooks/queries/portrait/use-my-portraits";
 import { flattenOffsetPages } from "@/lib/offset-pages";
 import { describeError } from "@/lib/error-message";
-import { ACTIVE_PORTRAITS_LIMIT } from "@/lib/mariachi";
 
 export const Route = createFileRoute("/_authenticated/mariachi/")({ component: MariachiListPage });
 
@@ -25,7 +24,6 @@ function MariachiListPage() {
   const items = flattenOffsetPages(portraits.data?.pages);
   const active = items.filter((portrait) => portrait.status === "ACTIVE");
   const archived = items.filter((portrait) => portrait.status === "ARCHIVED");
-  const atLimit = active.length >= ACTIVE_PORTRAITS_LIMIT;
 
   function createOne() {
     create.mutate(undefined, {
@@ -34,27 +32,24 @@ function MariachiListPage() {
     });
   }
 
+  const hasItems = items.length > 0;
+
   return (
     <PageShell className="space-y-10">
       <header className="max-w-2xl">
         <h1 className="text-[2.6rem] leading-tight font-extrabold text-ink sm:text-[3.4rem]">
           {t("mariachi.list.titleLead")} <em className="text-rose">{t("mariachi.list.titleAccent")}</em>
         </h1>
-        <p className="mt-3 text-lg text-ink-soft">{t("mariachi.list.text")}</p>
-        <div className="mt-6">
-          <Button onClick={createOne} disabled={atLimit || create.isPending || portraits.isPending}>
-            {create.isPending ? <Spinner /> : <Plus />}
-            {create.isPending ? t("mariachi.list.creating") : t("mariachi.list.create")}
-          </Button>
-          {atLimit && <p className="mt-3 text-sm text-ink-soft">{t("mariachi.list.limit")}</p>}
-        </div>
+        <p className="mt-2 text-lg text-ink-soft">{t("mariachi.list.text")}</p>
       </header>
 
       {portraits.isPending ? (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {[0, 1, 2].map((card) => (
-            <Skeleton key={card} className="h-80 rounded-[28px]" />
-          ))}
+        <div className="space-y-6">
+          <Skeleton className="h-96 rounded-[32px]" />
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+            <Skeleton className="h-36 rounded-[28px]" />
+            <Skeleton className="h-36 rounded-[28px]" />
+          </div>
         </div>
       ) : portraits.isError ? (
         <Notice
@@ -63,12 +58,36 @@ function MariachiListPage() {
         >
           {describeError(portraits.error, t)}
         </Notice>
-      ) : items.length === 0 ? (
-        <p className="max-w-xl text-ink-soft">{t("mariachi.list.empty")}</p>
       ) : (
         <>
-          {active.length > 0 && <PortraitGroup title={t("mariachi.list.active")} portraits={active} />}
-          {archived.length > 0 && <PortraitGroup title={t("mariachi.list.archived")} portraits={archived} />}
+          {/* Only one can be in construction: it gets the width. With none, the way to make one takes its place. */}
+          {active[0] ? (
+            <PortraitCard portrait={active[0]} />
+          ) : (
+            <section className="flex flex-col items-start gap-5 rounded-[32px] bg-white p-6 shadow-soft sm:p-8">
+              <div className="max-w-xl">
+                <h2 className="text-[1.9rem] leading-tight font-extrabold text-ink sm:text-[2.2rem]">
+                  {t(hasItems ? "mariachi.list.startAgain.title" : "mariachi.list.startFirst.title")}
+                </h2>
+                <p className="mt-2 text-ink-soft">{t(hasItems ? "mariachi.list.startAgain.text" : "mariachi.list.startFirst.text")}</p>
+              </div>
+              <Button onClick={createOne} disabled={create.isPending}>
+                {create.isPending ? <Spinner /> : <Plus />}
+                {create.isPending ? t("mariachi.list.creating") : t("mariachi.list.create")}
+              </Button>
+            </section>
+          )}
+
+          {archived.length > 0 && (
+            <section className="space-y-4">
+              <h2 className="text-[1.9rem] leading-tight font-extrabold text-ink">{t("mariachi.list.archived")}</h2>
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                {archived.map((portrait) => (
+                  <PortraitCard key={portrait.id} portrait={portrait} />
+                ))}
+              </div>
+            </section>
+          )}
           {portraits.hasNextPage && (
             <Button variant="outline" onClick={() => void portraits.fetchNextPage()} disabled={portraits.isFetchingNextPage}>
               {t("common.loadMore")}
@@ -77,18 +96,5 @@ function MariachiListPage() {
         </>
       )}
     </PageShell>
-  );
-}
-
-function PortraitGroup({ title, portraits }: { title: string; portraits: Parameters<typeof PortraitCard>[0]["portrait"][] }) {
-  return (
-    <section className="space-y-4">
-      <h2 className="font-display text-2xl font-bold text-ink">{title}</h2>
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {portraits.map((portrait) => (
-          <PortraitCard key={portrait.id} portrait={portrait} />
-        ))}
-      </div>
-    </section>
   );
 }

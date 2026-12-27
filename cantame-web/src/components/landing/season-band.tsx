@@ -1,5 +1,8 @@
+import { Link } from "@tanstack/react-router";
+import { Play } from "lucide-react";
 import { Trans, useTranslation } from "react-i18next";
 import { AROUND_COUNTDOWN, AROUND_TITLE, FloatingHearts } from "@/components/layout/floating-hearts";
+import { Button } from "@/components/ui/button";
 import useCurrentSeason from "@/hooks/queries/use-current-season";
 import useMe from "@/hooks/queries/use-me";
 import useMySerenade from "@/hooks/queries/use-my-serenade";
@@ -26,9 +29,25 @@ function SeasonBand() {
         <div className="relative max-w-xl">
           <FloatingHearts spots={AROUND_TITLE} />
           <h2 className="relative z-10 text-[1.8rem] leading-tight font-extrabold text-white sm:text-[2.2rem]">{title(phase, t)}</h2>
-          <p className="relative z-10 mt-2 text-base">{description({ phase, season, sealed, t })}</p>
+          <p className="relative z-10 mt-2 max-w-[30rem] text-base">{description({ phase, season, sealed, t })}</p>
         </div>
 
+        {phase === "opened" && (
+          // Out of the countdown there is one thing to do: go and listen. Without a session the login remembers it.
+          <Button asChild variant="peach" className="relative z-10 w-full shrink-0 md:w-auto">
+            {user ? (
+              <Link to="/dashboard">
+                <Play aria-hidden className="fill-current" />
+                {t("band.opened.cta")}
+              </Link>
+            ) : (
+              <Link to="/login" search={{ redirect: "/dashboard" }}>
+                <Play aria-hidden className="fill-current" />
+                {t("band.opened.cta")}
+              </Link>
+            )}
+          </Button>
+        )}
         {season && phase && target && (
           <div className="relative shrink-0 md:text-right">
             <FloatingHearts spots={AROUND_COUNTDOWN} />

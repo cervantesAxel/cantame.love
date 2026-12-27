@@ -2,7 +2,6 @@ import { Heart } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { CoverArt } from "@/components/vinyl/cover-art";
 import { Vinyl } from "@/components/vinyl/vinyl";
-import { Waveform } from "@/components/vinyl/waveform";
 import useMe from "@/hooks/queries/use-me";
 import useMySerenade from "@/hooks/queries/use-my-serenade";
 
@@ -17,9 +16,7 @@ function StepPanelCreate() {
   return (
     <div aria-hidden className="flex h-56 flex-col justify-center gap-2.5 rounded-[28px] bg-blush p-6">
       <p className="font-display text-[0.95rem] font-extrabold text-plum">{t("landing.steps.sample.heading", { name })}</p>
-      <p className="truncate rounded-lg bg-white px-3 py-2 text-[0.7rem] text-ink-soft">
-        corazonmio.love/serenata/{slug}
-      </p>
+      <p className="truncate rounded-lg bg-white px-3 py-2 text-[0.7rem] text-ink-soft">{t("landing.steps.sample.url", { slug })}</p>
       <span className="w-fit rounded-full bg-plum px-4 py-1.5 text-[0.72rem] font-bold text-white">{t("landing.steps.sample.copy")}</span>
     </div>
   );
@@ -29,9 +26,13 @@ function StepPanelDedicate() {
   const { t } = useTranslation();
   return (
     <div aria-hidden className="flex h-56 flex-col justify-center gap-2.5 rounded-[28px] bg-peach-soft p-6">
-      <p className="text-[0.72rem] font-semibold text-ink-soft">{t("landing.steps.sample.pick")}</p>
-      <div className="relative rounded-lg border-2 border-plum/70 bg-white/50 px-3 py-1.5">
-        <Waveform seed="elige-el-fragmento" bars={42} progress={0.5} playedClassName="bg-plum" restClassName="bg-plum/30" className="h-7" />
+      {/* The form lets you pick the song and write the message: there is nothing to choose in the preview */}
+      <div className="flex items-center gap-3 rounded-xl bg-white p-1.5 pr-3">
+        <CoverArt seed="i-wanna-be-yours" className="size-9 shrink-0 rounded-lg" />
+        <div className="min-w-0">
+          <p className="truncate text-[0.8rem] font-bold text-ink">{t("landing.steps.sample.song.title")}</p>
+          <p className="truncate text-[0.7rem] text-ink-soft">{t("landing.steps.sample.song.artist")}</p>
+        </div>
       </div>
       <p className="truncate rounded-lg bg-white px-3 py-2 text-[0.72rem] text-ink-soft">{t("landing.steps.sample.sampleMessage")}</p>
     </div>
@@ -87,7 +88,7 @@ const STEPS = [
 function Steps() {
   const { t } = useTranslation();
   return (
-    <section id="como-funciona" className="mx-auto max-w-[1304px] scroll-mt-6 px-5 py-16 sm:px-8 md:py-20">
+    <section id="serenata" className="mx-auto max-w-[1304px] scroll-mt-6 px-5 py-16 sm:px-8 md:py-20">
       <h2 className="text-[2.2rem] leading-tight font-extrabold text-ink sm:text-[3.2rem]">
         {t("landing.steps.titleLead")} <em className="text-rose">{t("landing.steps.titleAccent")}</em>
       </h2>

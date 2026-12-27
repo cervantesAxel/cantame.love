@@ -66,4 +66,13 @@ function FloatingHearts({ spots }: { spots: Spot[] }) {
   );
 }
 
-export { AROUND_BADGE, AROUND_COUNTDOWN, AROUND_TITLE, FloatingHearts };
+/* On the lilac stage of the status cards, around the figures that play */
+const AROUND_STAGE: Spot[] = [
+  { x: "3%", y: "4%", size: 18, delay: 0.3, tilt: -12, color: "text-rose-light" },
+  { x: "88%", y: "0%", size: 24, delay: 1.2, tilt: 14, color: "text-rose" },
+  { x: "-3%", y: "44%", size: 14, delay: 0.8, tilt: 10, color: "text-peach" },
+  { x: "95%", y: "50%", size: 16, delay: 1.9, tilt: -8, color: "text-rose-light" },
+  { x: "68%", y: "-6%", size: 13, delay: 2.4, tilt: 6, color: "text-peach" },
+];
+
+export { AROUND_BADGE, AROUND_COUNTDOWN, AROUND_STAGE, AROUND_TITLE, FloatingHearts };
