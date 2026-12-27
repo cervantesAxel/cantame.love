@@ -13,25 +13,46 @@ import com.corazonmio.cantame.domain.portrait.portrait.enums.PortraitVisibility;
 class PortraitTest {
 
     @Test
-    void aNewPortraitIsActiveAndPrivate() {
+    void aNewPortraitIsADraftAndPrivate() {
         Portrait portrait = new Portrait(null, "axel-abc12");
 
-        assertThat(portrait.getPortraitStatus()).isEqualTo(PortraitStatus.ACTIVE);
+        assertThat(portrait.getPortraitStatus()).isEqualTo(PortraitStatus.DRAFT);
+        assertThat(portrait.isDraft()).isTrue();
+        assertThat(portrait.getSealedAt()).isNull();
         assertThat(portrait.getVisibility()).isEqualTo(PortraitVisibility.NONE);
     }
 
     @Test
-    void archivingIsOneWay() {
+    void sealingCreatesThePortraitOnceAndWritesTheDate() {
         Portrait portrait = new Portrait(null, "axel-abc12");
+        Instant now = Instant.parse("2027-02-10T12:00:00Z");
+
+        portrait.seal(now);
+
+        assertThat(portrait.isActive()).isTrue();
+        assertThat(portrait.getSealedAt()).isEqualTo(now);
+        assertThatThrownBy(() -> portrait.seal(Instant.now())).isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    void archivingIsOneWayAndOnlyForAPortraitThatWasCreated() {
+        Portrait portrait = new Portrait(null, "axel-abc12");
+
+        assertThatThrownBy(() -> portrait.archive(Instant.now())).isInstanceOf(IllegalStateException.class);
+
+        portrait.seal(Instant.parse("2027-02-10T12:00:00Z"));
         portrait.archive(Instant.parse("2027-02-14T12:00:00Z"));
 
         assertThat(portrait.isArchived()).isTrue();
         assertThatThrownBy(() -> portrait.archive(Instant.now())).isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> portrait.seal(Instant.now())).isInstanceOf(IllegalStateException.class);
     }
 
     @Test
-    void theVisibilityCanChangeBeforeAndAfterArchiving() {
+    void theVisibilityCanChangeInAnyStatus() {
         Portrait portrait = new Portrait(null, "axel-abc12");
+        portrait.changeVisibility(PortraitVisibility.OTHERS);
+        portrait.seal(Instant.now());
         portrait.changeVisibility(PortraitVisibility.BOTH);
         portrait.archive(Instant.now());
         portrait.changeVisibility(PortraitVisibility.SELF);

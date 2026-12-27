@@ -11,6 +11,9 @@ const KNOWN_MESSAGES: Record<string, string> = {
   "The song catalog is unavailable right now": "errors.catalogDown",
   "Your account is disabled": "errors.accountDisabled",
   "This portrait is archived and no longer changes": "errors.portraitArchived",
+  "This portrait was already created: its songs can no longer be changed": "errors.portraitSealed",
+  "This portrait has not been created yet": "errors.portraitNotSealed",
+  "Only a portrait that has not been created yet can be discarded; archive the others": "errors.portraitNotDraft",
   "That song is already among your picks": "errors.ownSongAlreadyAdded",
   "You already sent that song to this portrait": "errors.songAlreadySent",
 };
@@ -19,6 +22,7 @@ const KNOWN_PREFIXES: Array<[prefix: string, key: string]> = [
   ["Song with id", "errors.songNotFound"],
   ["You have no serenade", "errors.noSerenade"],
   ["You can have at most", "errors.portraitLimit"],
+  ["Add at least", "errors.portraitNeedsSongs"],
   ["A portrait takes at most", "errors.ownSongLimit"],
   ["You can send at most", "errors.contributionLimit"],
   ["Portrait song", "errors.songNotFound"],

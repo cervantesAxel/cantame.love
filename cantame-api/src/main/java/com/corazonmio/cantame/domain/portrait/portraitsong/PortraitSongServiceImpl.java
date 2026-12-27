@@ -20,6 +20,8 @@ import com.corazonmio.cantame.domain.portrait.portrait.PortraitSqlState;
 import com.corazonmio.cantame.domain.portrait.portrait.entity.Portrait;
 import com.corazonmio.cantame.domain.portrait.portrait.enums.PortraitAuthor;
 import com.corazonmio.cantame.domain.portrait.portrait.exception.PortraitArchivedException;
+import com.corazonmio.cantame.domain.portrait.portrait.exception.PortraitNotSealedException;
+import com.corazonmio.cantame.domain.portrait.portrait.exception.PortraitSealedException;
 import com.corazonmio.cantame.domain.portrait.portraitsong.dto.mapper.PortraitSongMapper;
 import com.corazonmio.cantame.domain.portrait.portraitsong.dto.response.PortraitSongResponse;
 import com.corazonmio.cantame.domain.portrait.portraitsong.entity.PortraitSong;
@@ -60,7 +62,7 @@ public class PortraitSongServiceImpl implements PortraitSongService {
     @Override
     @Transactional
     public PortraitSongResponse addOwn(Portrait portrait, String externalId) {
-        requireActive(portrait);
+        requireDraft(portrait);
         if (songRepository.countByPortrait_PortraitIdAndAuthor(portrait.getPortraitId(), PortraitAuthor.SELF)
                 >= PortraitLimits.MAX_OWN_SONGS) {
             throw new OwnSongLimitReachedException(PortraitLimits.MAX_OWN_SONGS);
@@ -76,8 +78,25 @@ public class PortraitSongServiceImpl implements PortraitSongService {
         if (song.getAuthor() != PortraitAuthor.SELF) {
             throw new PortraitSongNotFoundException(songId);
         }
-        requireActive(portrait);
-        songRepository.delete(song);
+        requireDraft(portrait);
+        try {
+            songRepository.delete(song);
+            songRepository.flush();
+        } catch (DataIntegrityViolationException e) {
+            // Same as in save: the check above can lose a race against creating or archiving the portrait
+            String state = PortraitSqlState.of(e);
+            if (PortraitSqlState.OWN_SONGS_SEALED.equals(state)) {
+                log.debug("Own song removal rejected: portrait {} was created meanwhile", portrait.getPortraitId());
+                throw new PortraitSealedException();
+            }
+            if (PortraitSqlState.ARCHIVED.equals(state)) {
+                log.debug("Own song removal rejected: portrait {} was archived meanwhile", portrait.getPortraitId());
+                throw new PortraitArchivedException();
+            }
+            log.error("Unexpected database error removing song {} of portrait {} (SQLSTATE {})",
+                    songId, portrait.getPortraitId(), state, e);
+            throw e;
+        }
     }
 
     @Override
@@ -87,7 +106,7 @@ public class PortraitSongServiceImpl implements PortraitSongService {
         if (song.getAuthor() != PortraitAuthor.OTHERS) {
             throw new OwnSongCannotBeHiddenException();
         }
-        requireActive(portrait);
+        requireCreated(portrait);
         song.changeStatus(status);
         return PortraitSongMapper.toResponse(song);
     }
@@ -109,7 +128,7 @@ public class PortraitSongServiceImpl implements PortraitSongService {
     @Override
     @Transactional
     public void contribute(Portrait portrait, String externalId, String contributorHash) {
-        requireActive(portrait);
+        requireCreated(portrait);
         if (songRepository.countByPortrait_PortraitIdAndAuthorAndContributorTokenHash(
                 portrait.getPortraitId(), PortraitAuthor.OTHERS, contributorHash)
                 >= PortraitLimits.MAX_SONGS_PER_DEVICE) {
@@ -159,9 +178,23 @@ public class PortraitSongServiceImpl implements PortraitSongService {
                 .orElseThrow(() -> new PortraitSongNotFoundException(songId));
     }
 
-    private static void requireActive(Portrait portrait) {
+    /* The owner's own songs change only while the portrait is being built: creating it seals them */
+    private static void requireDraft(Portrait portrait) {
         if (portrait.isArchived()) {
             throw new PortraitArchivedException();
+        }
+        if (!portrait.isDraft()) {
+            throw new PortraitSealedException();
+        }
+    }
+
+    /* What others send, and what the owner does with it, exists only once the portrait was created and until it is archived */
+    private static void requireCreated(Portrait portrait) {
+        if (portrait.isArchived()) {
+            throw new PortraitArchivedException();
+        }
+        if (portrait.isDraft()) {
+            throw new PortraitNotSealedException();
         }
     }
 
@@ -179,6 +212,14 @@ public class PortraitSongServiceImpl implements PortraitSongService {
             if (PortraitSqlState.ARCHIVED.equals(state)) {
                 log.debug("Song rejected: portrait {} was archived meanwhile", portraitId);
                 throw new PortraitArchivedException();
+            }
+            if (PortraitSqlState.OWN_SONGS_SEALED.equals(state)) {
+                log.debug("Own song rejected: portrait {} was created meanwhile", portraitId);
+                throw new PortraitSealedException();
+            }
+            if (PortraitSqlState.NOT_CREATED_YET.equals(state)) {
+                log.debug("Contribution rejected: portrait {} is not created yet", portraitId);
+                throw new PortraitNotSealedException();
             }
             if (PortraitSqlState.UNIQUE_VIOLATION.equals(state)) {
                 log.debug("Concurrent duplicate song rejected for portrait {} ({})", portraitId, song.getAuthor());

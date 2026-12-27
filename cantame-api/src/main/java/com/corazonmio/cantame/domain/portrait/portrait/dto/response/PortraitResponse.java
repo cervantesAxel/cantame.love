@@ -14,6 +14,8 @@ public record PortraitResponse(
     PortraitStatus status,
     PortraitVisibility visibility,
     Instant createdAt,
+    /* When it was created; null while it is a draft */
+    Instant sealedAt,
     Instant archivedAt,
     PortraitSideDetailResponse self,
     PortraitSideDetailResponse others

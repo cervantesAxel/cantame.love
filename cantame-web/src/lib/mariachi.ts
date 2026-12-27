@@ -53,8 +53,11 @@ export function sameLook(a: Look | null, b: Look | null): boolean {
  * The limits of the API, so the screens can say them before the API has to refuse. The API is the one that enforces
  * them (PortraitLimits and the triggers of the migration): keep these in step.
  */
+/** Mariachis that are not finished: the one being built and the one already created count the same */
 export const ACTIVE_PORTRAITS_LIMIT = 1;
 export const OWN_SONGS_LIMIT = 5;
+/** Songs of their own a person needs to create (seal) a mariachi */
+export const MIN_OWN_SONGS = 1;
 export const SONGS_PER_DEVICE_LIMIT = 3;
 
 /** Whether visitors of the link may read a side of the portrait */
@@ -75,11 +78,14 @@ export function withSideVisible(visibility: PortraitVisibility, side: PortraitAu
   return "NONE";
 }
 
-/** What the card of a mariachi in construction tells the owner to do next, by how far along it is */
-export type NextStep = { key: "first" } | { key: "room"; count: number } | { key: "ask" } | { key: "compare" };
+/** What the card of an open mariachi tells the owner to do next */
+export type NextStep = { key: "first" } | { key: "create" } | { key: "ask" } | { key: "compare" };
 
-export function nextStep(ownSongs: number, othersSongs: number): NextStep {
-  if (ownSongs === 0) return { key: "first" };
-  if (ownSongs < OWN_SONGS_LIMIT) return { key: "room", count: OWN_SONGS_LIMIT - ownSongs };
+/**
+ * A draft is for picking songs and then creating it: the first song, then the creation (one is enough, the rest are
+ * optional). Once created its songs are sealed, so what is left is to get songs from others and then compare.
+ */
+export function nextStep(ownSongs: number, othersSongs: number, created: boolean): NextStep {
+  if (!created) return ownSongs === 0 ? { key: "first" } : { key: "create" };
   return othersSongs === 0 ? { key: "ask" } : { key: "compare" };
 }

@@ -106,6 +106,17 @@ public class PortraitController {
         return portraitService.updateVisibility(auth.userId(), slug, body.visibility());
     }
 
+    @PostMapping("/me/{slug}/seal")
+    public PortraitResponse seal(@AuthenticationPrincipal AuthContext auth, @PathVariable String slug) {
+        return portraitService.seal(auth.userId(), slug);
+    }
+
+    @DeleteMapping("/me/{slug}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void discard(@AuthenticationPrincipal AuthContext auth, @PathVariable String slug) {
+        portraitService.discard(auth.userId(), slug);
+    }
+
     @PostMapping("/me/{slug}/archive")
     public PortraitResponse archive(@AuthenticationPrincipal AuthContext auth, @PathVariable String slug) {
         return portraitService.archive(auth.userId(), slug);

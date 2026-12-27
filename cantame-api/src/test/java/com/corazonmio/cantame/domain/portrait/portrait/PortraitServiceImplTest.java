@@ -4,7 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyCollection;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -12,6 +14,8 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.sql.SQLException;
+import java.time.Instant;
+import java.util.Collection;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -20,6 +24,7 @@ import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.test.util.ReflectionTestUtils;
 
@@ -40,6 +45,10 @@ import com.corazonmio.cantame.domain.portrait.portrait.enums.PortraitAuthor;
 import com.corazonmio.cantame.domain.portrait.portrait.enums.PortraitStatus;
 import com.corazonmio.cantame.domain.portrait.portrait.enums.PortraitVisibility;
 import com.corazonmio.cantame.domain.portrait.portrait.exception.PortraitLimitReachedException;
+import com.corazonmio.cantame.domain.portrait.portrait.exception.PortraitArchivedException;
+import com.corazonmio.cantame.domain.portrait.portrait.exception.PortraitNeedsSongsException;
+import com.corazonmio.cantame.domain.portrait.portrait.exception.PortraitNotDraftException;
+import com.corazonmio.cantame.domain.portrait.portrait.exception.PortraitNotSealedException;
 import com.corazonmio.cantame.domain.portrait.portrait.exception.PortraitNotFoundException;
 import com.corazonmio.cantame.domain.portrait.portraitresult.PortraitResultService;
 import com.corazonmio.cantame.domain.portrait.portraitresult.entity.PortraitResult;
@@ -73,6 +82,8 @@ class PortraitServiceImplTest {
         when(owner.getUserId()).thenReturn(ownerId);
         when(owner.getDisplayName()).thenReturn("Ana");
         ReflectionTestUtils.setField(portrait, "portraitId", portraitId);
+        // Most of what is tested happens to a portrait that was already created; draft() goes back to the start
+        portrait.seal(Instant.parse("2026-12-20T10:00:00Z"));
 
         FrontendProperties frontend = new FrontendProperties("https://cantame.example", "/", "/signup", "/login",
                 "/serenata/{slug}", "/retrato/{slug}", "/mariachi/{slug}");
@@ -116,11 +127,16 @@ class PortraitServiceImplTest {
         ReflectionTestUtils.setField(portrait, "portraitStatus", PortraitStatus.ARCHIVED);
     }
 
+    private void draft() {
+        ReflectionTestUtils.setField(portrait, "portraitStatus", PortraitStatus.DRAFT);
+        ReflectionTestUtils.setField(portrait, "sealedAt", null);
+    }
+
     // ---------------------------------------------------------------- creating
 
     @Test
-    void aPersonCannotHaveMoreThanThreeActivePortraits() {
-        when(portraitRepository.countByUser_UserIdAndPortraitStatus(ownerId, PortraitStatus.ACTIVE)).thenReturn(3L);
+    void aPersonCannotHaveMoreThanOneOpenPortrait() {
+        when(portraitRepository.countByUser_UserIdAndPortraitStatusIn(eq(ownerId), anyCollection())).thenReturn(1L);
 
         assertThatThrownBy(() -> service.create(ownerId)).isInstanceOf(PortraitLimitReachedException.class);
         verify(portraitRepository, never()).saveAndFlush(any());
@@ -128,7 +144,7 @@ class PortraitServiceImplTest {
 
     @Test
     void ifTwoCreationsRaceTheDatabaseTriggerIsTranslatedIntoTheSameError() {
-        when(portraitRepository.countByUser_UserIdAndPortraitStatus(ownerId, PortraitStatus.ACTIVE)).thenReturn(2L);
+        when(portraitRepository.countByUser_UserIdAndPortraitStatusIn(eq(ownerId), anyCollection())).thenReturn(0L);
         when(userService.getUserByIdOrThrow(ownerId)).thenReturn(owner);
         when(slugGenerator.generate("Ana")).thenReturn("ana-zzzzzz");
         when(portraitRepository.saveAndFlush(any(Portrait.class))).thenThrow(violation("23L01"));
@@ -143,6 +159,43 @@ class PortraitServiceImplTest {
         when(portraitRepository.saveAndFlush(any(Portrait.class))).thenThrow(violation("23503"));
 
         assertThatThrownBy(() -> service.create(ownerId)).isInstanceOf(DataIntegrityViolationException.class);
+    }
+
+    @Test
+    void theOpenPortraitsAreTheOnesBeingBuiltAndTheOnesAlreadyCreated() {
+        when(portraitRepository.countByUser_UserIdAndPortraitStatusIn(eq(ownerId), anyCollection())).thenReturn(0L);
+        when(userService.getUserByIdOrThrow(ownerId)).thenReturn(owner);
+        when(slugGenerator.generate("Ana")).thenReturn("ana-zzzzzz");
+        when(portraitRepository.saveAndFlush(any(Portrait.class))).thenAnswer(call -> {
+            Portrait saved = call.getArgument(0);
+            ReflectionTestUtils.setField(saved, "portraitId", UUID.randomUUID()); // the database gives it one
+            return saved;
+        });
+
+        service.create(ownerId);
+
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<Collection<PortraitStatus>> counted = ArgumentCaptor.forClass(Collection.class);
+        verify(portraitRepository).countByUser_UserIdAndPortraitStatusIn(eq(ownerId), counted.capture());
+        assertThat(counted.getValue()).containsExactlyInAnyOrder(PortraitStatus.DRAFT, PortraitStatus.ACTIVE);
+    }
+
+    @Test
+    void aNewPortraitIsADraftWithoutACreationDate() {
+        when(portraitRepository.countByUser_UserIdAndPortraitStatusIn(eq(ownerId), anyCollection())).thenReturn(0L);
+        when(userService.getUserByIdOrThrow(ownerId)).thenReturn(owner);
+        when(slugGenerator.generate("Ana")).thenReturn("ana-zzzzzz");
+        when(portraitRepository.saveAndFlush(any(Portrait.class))).thenAnswer(call -> {
+            Portrait saved = call.getArgument(0);
+            ReflectionTestUtils.setField(saved, "portraitId", UUID.randomUUID()); // the database gives it one
+            return saved;
+        });
+
+        PortraitResponse response = service.create(ownerId);
+
+        assertThat(response.status()).isEqualTo(PortraitStatus.DRAFT);
+        assertThat(response.sealedAt()).isNull();
+        assertThat(response.self().stored()).isNull();
     }
 
     // ---------------------------------------------------------------- the owner
@@ -194,7 +247,158 @@ class PortraitServiceImplTest {
         assertThat(response.status()).isEqualTo(PortraitStatus.ARCHIVED);
     }
 
+    // ---------------------------------------------------------------- creating the mariachi (sealing)
+
+    @Test
+    void creatingFreezesTheLookOfTheOwnersSongsAndOpensThePortrait() {
+        draft();
+        withSongs(PortraitAuthor.SELF, "1", "2");
+        PortraitLook look = fullLook("test");
+        when(engine.resolve(any())).thenReturn(Optional.of(look));
+
+        PortraitResponse response = service.seal(ownerId, "ana-abc123");
+
+        verify(resultService).freeze(portrait, PortraitAuthor.SELF, look, 7);
+        verify(resultService, never()).freeze(eq(portrait), eq(PortraitAuthor.OTHERS), any(), anyInt());
+        verify(portraitRepository).flush();
+        assertThat(portrait.isActive()).isTrue();
+        assertThat(response.status()).isEqualTo(PortraitStatus.ACTIVE);
+        assertThat(response.sealedAt()).isNotNull();
+    }
+
+    @Test
+    void aPortraitWithoutSongsOfItsOwnerCannotBeCreated() {
+        draft();
+        when(engine.resolve(any())).thenReturn(Optional.of(fullLook("test")));
+
+        assertThatThrownBy(() -> service.seal(ownerId, "ana-abc123")).isInstanceOf(PortraitNeedsSongsException.class);
+
+        verify(resultService, never()).freeze(any(), any(), any(), anyInt());
+        assertThat(portrait.isDraft()).isTrue();
+    }
+
+    @Test
+    void ifTheRulesCannotDecideALookThePortraitIsLeftAsADraft() {
+        draft();
+        withSongs(PortraitAuthor.SELF, "1");
+        when(engine.resolve(any())).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.seal(ownerId, "ana-abc123")).isInstanceOf(LookEngineUnavailableException.class);
+
+        verify(resultService, never()).freeze(any(), any(), any(), anyInt());
+        assertThat(portrait.isDraft()).isTrue();
+    }
+
+    @Test
+    void ifTheLastSongWasTakenBackMeanwhileTheDatabaseSaysSo() {
+        draft();
+        withSongs(PortraitAuthor.SELF, "1");
+        when(engine.resolve(any())).thenReturn(Optional.of(fullLook("test")));
+        doThrow(violation("23L06")).when(portraitRepository).flush();
+
+        assertThatThrownBy(() -> service.seal(ownerId, "ana-abc123")).isInstanceOf(PortraitNeedsSongsException.class);
+    }
+
+    @Test
+    void anUnknownDatabaseErrorWhileCreatingThePortraitIsNotDisguised() {
+        draft();
+        withSongs(PortraitAuthor.SELF, "1");
+        when(engine.resolve(any())).thenReturn(Optional.of(fullLook("test")));
+        doThrow(violation("23503")).when(portraitRepository).flush();
+
+        assertThatThrownBy(() -> service.seal(ownerId, "ana-abc123")).isInstanceOf(DataIntegrityViolationException.class);
+    }
+
+    @Test
+    void creatingAPortraitThatIsAlreadyCreatedChangesNothing() {
+        withSongs(PortraitAuthor.SELF, "1");
+
+        PortraitResponse response = service.seal(ownerId, "ana-abc123");
+
+        assertThat(response.status()).isEqualTo(PortraitStatus.ACTIVE);
+        verify(resultService, never()).freeze(any(), any(), any(), anyInt());
+        verify(portraitRepository, never()).flush();
+    }
+
+    @Test
+    void anArchivedPortraitCannotBeCreated() {
+        archived();
+
+        assertThatThrownBy(() -> service.seal(ownerId, "ana-abc123")).isInstanceOf(PortraitArchivedException.class);
+    }
+
+    @Test
+    void thePortraitOfSomeoneElseCannotBeCreatedNorDiscarded() {
+        draft();
+        UUID stranger = UUID.randomUUID();
+
+        assertThatThrownBy(() -> service.seal(stranger, "ana-abc123")).isInstanceOf(PortraitNotFoundException.class);
+        assertThatThrownBy(() -> service.discard(stranger, "ana-abc123")).isInstanceOf(PortraitNotFoundException.class);
+
+        verify(portraitRepository, never()).delete(any());
+        verifyNoInteractions(resultService);
+    }
+
+    @Test
+    void whileItIsADraftTheOwnerSeesItsLookTakeShapeSongBySong() {
+        draft();
+        withSongs(PortraitAuthor.SELF, "1");
+        when(engine.resolve(any())).thenReturn(Optional.of(fullLook("live")));
+
+        PortraitResponse response = service.findMineBySlug(ownerId, "ana-abc123");
+
+        assertThat(response.self().look().shirt()).isEqualTo("shirt.live");
+        assertThat(response.self().stored()).isNull();
+        assertThat(response.others().look()).isNull();
+    }
+
+    // ---------------------------------------------------------------- discarding a draft
+
+    @Test
+    void aDraftCanBeDiscarded() {
+        draft();
+
+        service.discard(ownerId, "ana-abc123");
+
+        verify(portraitRepository).delete(portrait);
+    }
+
+    @Test
+    void aCreatedPortraitCannotBeDiscardedOnlyArchived() {
+        assertThatThrownBy(() -> service.discard(ownerId, "ana-abc123")).isInstanceOf(PortraitNotDraftException.class);
+
+        archived();
+        assertThatThrownBy(() -> service.discard(ownerId, "ana-abc123")).isInstanceOf(PortraitNotDraftException.class);
+
+        verify(portraitRepository, never()).delete(any());
+    }
+
     // ---------------------------------------------------------------- archiving
+
+    @Test
+    void archivingFreezesOnlyTheSideThatWasNotFrozenWhenThePortraitWasCreated() {
+        withSongs(PortraitAuthor.SELF, "1");
+        withSongs(PortraitAuthor.OTHERS, "2");
+        PortraitLook look = fullLook("others");
+        when(engine.resolve(any())).thenReturn(Optional.of(look));
+        when(resultService.findOf(portrait)).thenReturn(Map.of(PortraitAuthor.SELF,
+                new PortraitResult(portrait, PortraitAuthor.SELF, fullLook("sealed"), 3)));
+
+        service.archive(ownerId, "ana-abc123");
+
+        verify(resultService).freeze(portrait, PortraitAuthor.OTHERS, look, 7);
+        verify(resultService, never()).freeze(eq(portrait), eq(PortraitAuthor.SELF), any(), anyInt());
+    }
+
+    @Test
+    void aDraftCannotBeArchived() {
+        draft();
+
+        assertThatThrownBy(() -> service.archive(ownerId, "ana-abc123")).isInstanceOf(PortraitNotSealedException.class);
+
+        verify(resultService, never()).freeze(any(), any(), any(), anyInt());
+        assertThat(portrait.isDraft()).isTrue();
+    }
 
     @Test
     void archivingFreezesEachSideThatHasSongsWithTheEngineVersion() {
@@ -251,6 +455,33 @@ class PortraitServiceImplTest {
 
         verify(songService).contribute(portrait, "1", "hash");
         assertThat(response.youContributed()).isTrue();
+    }
+
+    @Test
+    void aDraftHasNoLinkItLooksLikeAPortraitThatDoesNotExist() {
+        draft();
+
+        assertThatThrownBy(() -> service.getPublic("ana-abc123", null)).isInstanceOf(PortraitNotFoundException.class);
+        assertThatThrownBy(() -> service.contribute("ana-abc123", new AddPortraitSongRequest("1"), "hash"))
+                .isInstanceOf(PortraitNotFoundException.class);
+
+        verifyNoInteractions(songService);
+    }
+
+    @Test
+    void aCreatedPortraitShowsTheLookFrozenForItsOwnerAndTheLiveOneForOthers() {
+        portrait.changeVisibility(PortraitVisibility.BOTH);
+        withSongs(PortraitAuthor.SELF, "1");
+        withSongs(PortraitAuthor.OTHERS, "2");
+        when(engine.resolve(any())).thenReturn(Optional.of(fullLook("today")));
+        when(resultService.findOf(portrait)).thenReturn(Map.of(PortraitAuthor.SELF,
+                new PortraitResult(portrait, PortraitAuthor.SELF, fullLook("sealed"), 3)));
+
+        PublicPortraitResponse response = service.getPublic("ana-abc123", null);
+
+        assertThat(response.acceptsSongs()).isTrue();
+        assertThat(response.self().look().shirt()).isEqualTo("shirt.sealed");
+        assertThat(response.others().look().shirt()).isEqualTo("shirt.today");
     }
 
     @Test

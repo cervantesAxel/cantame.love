@@ -35,6 +35,12 @@ public interface PortraitService {
     PortraitResponse updateVisibility(UUID userId, String slug, PortraitVisibility visibility);
 
     /* Irreversible. Archiving an archived portrait changes nothing and returns it as it is. */
+    /* Creates the portrait: seals the owner's songs and freezes their look. A second call changes nothing. */
+    PortraitResponse seal(UUID userId, String slug);
+
+    /* Throws away a portrait that was never created, with its songs */
+    void discard(UUID userId, String slug);
+
     PortraitResponse archive(UUID userId, String slug);
 
     // ---- visitors. contributorHash is the hash of the device token, or null if the device has none yet.

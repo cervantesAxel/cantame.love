@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -32,6 +33,8 @@ import com.corazonmio.cantame.domain.portrait.portrait.entity.Portrait;
 import com.corazonmio.cantame.domain.portrait.portrait.enums.PortraitAuthor;
 import com.corazonmio.cantame.domain.portrait.portrait.enums.PortraitStatus;
 import com.corazonmio.cantame.domain.portrait.portrait.exception.PortraitArchivedException;
+import com.corazonmio.cantame.domain.portrait.portrait.exception.PortraitNotSealedException;
+import com.corazonmio.cantame.domain.portrait.portrait.exception.PortraitSealedException;
 import com.corazonmio.cantame.domain.portrait.portraitsong.dto.response.PortraitSongResponse;
 import com.corazonmio.cantame.domain.portrait.portraitsong.entity.PortraitSong;
 import com.corazonmio.cantame.domain.portrait.portraitsong.enums.PortraitSongStatus;
@@ -85,6 +88,11 @@ class PortraitSongServiceImplTest {
 
     private void archived() {
         ReflectionTestUtils.setField(portrait, "portraitStatus", PortraitStatus.ARCHIVED);
+    }
+
+    /* A portrait starts as a draft; what others send and what the owner moderates exists once it was created */
+    private void created() {
+        portrait.seal(Instant.parse("2026-12-20T10:00:00Z"));
     }
 
     // ---------------------------------------------------------------- the owner's own songs
@@ -145,6 +153,77 @@ class PortraitSongServiceImplTest {
                 .isInstanceOf(PortraitSongNotFoundException.class);
     }
 
+    // ---------------------------------------------------------------- creating the portrait seals the owner's songs
+
+    @Test
+    void onceCreatedTheOwnSongsCannotBeAddedNorTakenBack() {
+        created();
+        UUID songId = UUID.randomUUID();
+        PortraitSong own = new PortraitSong(portrait, song("1"));
+        when(songRepository.findByPortraitSongIdAndPortrait_PortraitId(songId, portraitId)).thenReturn(Optional.of(own));
+
+        assertThatThrownBy(() -> service.addOwn(portrait, "1")).isInstanceOf(PortraitSealedException.class);
+        assertThatThrownBy(() -> service.removeOwn(portrait, songId)).isInstanceOf(PortraitSealedException.class);
+
+        verify(songRepository, never()).saveAndFlush(any());
+        verify(songRepository, never()).delete(any());
+    }
+
+    @Test
+    void ifThePortraitWasCreatedMeanwhileTheDatabaseSealsTheSongToo() {
+        when(songRepository.saveAndFlush(any(PortraitSong.class))).thenThrow(violation("23L04"));
+        assertThatThrownBy(() -> service.addOwn(portrait, "1")).isInstanceOf(PortraitSealedException.class);
+
+        UUID songId = UUID.randomUUID();
+        when(songRepository.findByPortraitSongIdAndPortrait_PortraitId(songId, portraitId))
+                .thenReturn(Optional.of(new PortraitSong(portrait, song("1"))));
+        doThrow(violation("23L04")).when(songRepository).flush();
+        assertThatThrownBy(() -> service.removeOwn(portrait, songId)).isInstanceOf(PortraitSealedException.class);
+    }
+
+    @Test
+    void ifThePortraitWasArchivedMeanwhileRemovingASongSaysSo() {
+        UUID songId = UUID.randomUUID();
+        when(songRepository.findByPortraitSongIdAndPortrait_PortraitId(songId, portraitId))
+                .thenReturn(Optional.of(new PortraitSong(portrait, song("1"))));
+        doThrow(violation("23514")).when(songRepository).flush();
+
+        assertThatThrownBy(() -> service.removeOwn(portrait, songId)).isInstanceOf(PortraitArchivedException.class);
+    }
+
+    @Test
+    void anUnknownDatabaseErrorWhileRemovingASongIsNotDisguised() {
+        UUID songId = UUID.randomUUID();
+        when(songRepository.findByPortraitSongIdAndPortrait_PortraitId(songId, portraitId))
+                .thenReturn(Optional.of(new PortraitSong(portrait, song("1"))));
+        doThrow(violation("23503")).when(songRepository).flush();
+
+        assertThatThrownBy(() -> service.removeOwn(portrait, songId)).isInstanceOf(DataIntegrityViolationException.class);
+    }
+
+    @Test
+    void aDraftReceivesNothingFromOthersAndHasNothingToModerate() {
+        UUID songId = UUID.randomUUID();
+        when(songRepository.findByPortraitSongIdAndPortrait_PortraitId(songId, portraitId))
+                .thenReturn(Optional.of(new PortraitSong(portrait, song("2"), "hash")));
+
+        assertThatThrownBy(() -> service.contribute(portrait, "1", "hash")).isInstanceOf(PortraitNotSealedException.class);
+        assertThatThrownBy(() -> service.updateStatus(portrait, songId, PortraitSongStatus.HIDDEN))
+                .isInstanceOf(PortraitNotSealedException.class);
+
+        verify(songRepository, never()).saveAndFlush(any());
+        verifyNoInteractions(events);
+    }
+
+    @Test
+    void ifThePortraitWasNotCreatedYetTheDatabaseRefusesTheVisitorsSongToo() {
+        created();
+        when(songRepository.saveAndFlush(any(PortraitSong.class))).thenThrow(violation("23L05"));
+
+        assertThatThrownBy(() -> service.contribute(portrait, "1", "hash")).isInstanceOf(PortraitNotSealedException.class);
+        verifyNoInteractions(events);
+    }
+
     // ---------------------------------------------------------------- moderation
 
     @Test
@@ -159,6 +238,7 @@ class PortraitSongServiceImplTest {
 
     @Test
     void theOwnerHidesWhatOthersSent() {
+        created();
         UUID songId = UUID.randomUUID();
         PortraitSong other = new PortraitSong(portrait, song("1"), "hash");
         when(songRepository.findByPortraitSongIdAndPortrait_PortraitId(songId, portraitId)).thenReturn(Optional.of(other));
@@ -184,6 +264,7 @@ class PortraitSongServiceImplTest {
 
     @Test
     void aDeviceSendsAtMostThreeSongs() {
+        created();
         when(songRepository.countByPortrait_PortraitIdAndAuthorAndContributorTokenHash(
                 portraitId, PortraitAuthor.OTHERS, "hash")).thenReturn(3L);
 
@@ -194,6 +275,7 @@ class PortraitSongServiceImplTest {
 
     @Test
     void ifTwoContributionsRaceTheDatabaseTriggerIsTranslatedIntoTheSameError() {
+        created();
         when(songRepository.saveAndFlush(any(PortraitSong.class))).thenThrow(violation("23L03"));
 
         assertThatThrownBy(() -> service.contribute(portrait, "1", "hash"))
@@ -209,6 +291,7 @@ class PortraitSongServiceImplTest {
 
     @Test
     void ifTheArchivedTriggerWinsTheRaceTheVisitorIsToldItIsArchived() {
+        created();
         when(songRepository.saveAndFlush(any(PortraitSong.class))).thenThrow(violation("23514"));
 
         assertThatThrownBy(() -> service.contribute(portrait, "1", "hash")).isInstanceOf(PortraitArchivedException.class);
@@ -216,6 +299,7 @@ class PortraitSongServiceImplTest {
 
     @Test
     void theSameSongFromTheSameDeviceIsRefusedWithAMessageForVisitors() {
+        created();
         when(songRepository.saveAndFlush(any(PortraitSong.class))).thenThrow(violation("23505"));
 
         assertThatThrownBy(() -> service.contribute(portrait, "1", "hash"))
@@ -225,6 +309,7 @@ class PortraitSongServiceImplTest {
 
     @Test
     void anUnknownDatabaseErrorIsNotDisguised() {
+        created();
         when(songRepository.saveAndFlush(any(PortraitSong.class))).thenThrow(violation("23503"));
 
         assertThatThrownBy(() -> service.contribute(portrait, "1", "hash"))
@@ -233,6 +318,7 @@ class PortraitSongServiceImplTest {
 
     @Test
     void theSongIsStoredWithTheCatalogDataAndTheDeviceHash() {
+        created();
         service.contribute(portrait, "1", "hash");
 
         ArgumentCaptor<PortraitSong> saved = ArgumentCaptor.forClass(PortraitSong.class);
@@ -246,6 +332,7 @@ class PortraitSongServiceImplTest {
 
     @Test
     void aVisitorsSongIsAnnouncedSoThatTheOwnerCanBeTold() {
+        created();
         service.contribute(portrait, "1", "hash");
 
         verify(events).publishEvent(new OthersSongAddedEvent(portraitId));
@@ -253,6 +340,7 @@ class PortraitSongServiceImplTest {
 
     @Test
     void nothingIsAnnouncedWhenTheSongIsRefused() {
+        created();
         when(songRepository.countByPortrait_PortraitIdAndAuthorAndContributorTokenHash(portraitId, PortraitAuthor.OTHERS, "hash"))
                 .thenReturn(3L);
 

@@ -23,7 +23,8 @@ public class PortraitResultServiceImpl implements PortraitResultService {
     @Transactional(readOnly = true)
     public Map<PortraitAuthor, PortraitResult> findOf(Portrait portrait) {
         Map<PortraitAuthor, PortraitResult> stored = new EnumMap<>(PortraitAuthor.class);
-        if (portrait.isArchived()) {
+        // A draft has none; a created portrait has its owner's side, an archived one has every side that had songs
+        if (!portrait.isDraft()) {
             resultRepository.findByPortrait_PortraitId(portrait.getPortraitId())
                     .forEach(result -> stored.put(result.getAuthor(), result));
         }

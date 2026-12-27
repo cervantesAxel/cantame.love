@@ -38,8 +38,9 @@ class PortraitLimitsMigrationTest {
             }
         }
 
-        // all three are there: deleting the comment does not silence the test
-        assertThat(inSql).containsOnlyKeys("MAX_ACTIVE_PORTRAITS", "MAX_OWN_SONGS", "MAX_SONGS_PER_DEVICE");
+        // all four are there: deleting the comment does not silence the test
+        assertThat(inSql).containsOnlyKeys("MAX_ACTIVE_PORTRAITS", "MIN_OWN_SONGS", "MAX_OWN_SONGS",
+                "MAX_SONGS_PER_DEVICE");
         for (Map.Entry<String, Integer> limit : inSql.entrySet()) {
             int inJava = (int) PortraitLimits.class.getField(limit.getKey()).get(null);
             assertThat(limit.getValue()).as(limit.getKey()).isEqualTo(inJava);
@@ -53,6 +54,9 @@ class PortraitLimitsMigrationTest {
         assertThat(sql).contains("ERRCODE = '" + PortraitSqlState.ACTIVE_PORTRAITS_LIMIT + "'");
         assertThat(sql).contains("ERRCODE = '" + PortraitSqlState.OWN_SONGS_LIMIT + "'");
         assertThat(sql).contains("ERRCODE = '" + PortraitSqlState.DEVICE_SONGS_LIMIT + "'");
+        assertThat(sql).contains("ERRCODE = '" + PortraitSqlState.OWN_SONGS_SEALED + "'");
+        assertThat(sql).contains("ERRCODE = '" + PortraitSqlState.NOT_CREATED_YET + "'");
+        assertThat(sql).contains("ERRCODE = '" + PortraitSqlState.OWN_SONGS_MISSING + "'");
     }
 
     @Test

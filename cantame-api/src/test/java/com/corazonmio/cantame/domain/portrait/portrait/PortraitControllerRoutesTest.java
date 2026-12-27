@@ -28,6 +28,8 @@ class PortraitControllerRoutesTest {
             "GET /portraits/me/{slug}/songs",
             "PATCH /portraits/me/{slug}/songs/{songId}/visibility",
             "PATCH /portraits/me/{slug}/visibility",
+            "POST /portraits/me/{slug}/seal",
+            "DELETE /portraits/me/{slug}",
             "POST /portraits/me/{slug}/archive",
             "GET /portraits/{slug}",
             "POST /portraits/{slug}/songs");

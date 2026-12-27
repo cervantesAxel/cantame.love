@@ -21,6 +21,7 @@ const summary = (over: Partial<PortraitSummary>): PortraitSummary => ({
   status: "ACTIVE",
   visibility: "BOTH",
   createdAt: "2026-12-20T10:00:00Z",
+  sealedAt: "2026-12-20T10:05:00Z",
   archivedAt: null,
   selfSongCount: 4,
   othersSongCount: 9,
@@ -47,7 +48,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("PortraitCard in construction", () => {
+describe("PortraitCard of a created mariachi", () => {
   it("shows both figures as they are going, each with its caption", async () => {
     serve(side(look({ bodyAccessory: "body_accessory.guitar" })), side(look({ headAccessory: "head_accessory.headphones", shirt: "shirt.sparkle" })));
     const { container } = renderWithQuery(<PortraitCard portrait={summary({})} />);
@@ -69,25 +70,23 @@ describe("PortraitCard in construction", () => {
   });
 
   it.each([
-    [0, 0, "Elige tu primera canción"],
-    [3, 1, "Te caben 2 canciones más"],
-    [4, 0, "Te cabe 1 canción más"],
-    [5, 0, "Ahora te toca pedir canciones"],
-    [5, 2, "Ya puedes compararlos"],
+    [3, 0, "Ahora te toca pedir canciones"],
+    [1, 0, "Ahora te toca pedir canciones"],
+    [3, 2, "Ya puedes compararlos"],
   ])("with %d own songs and %d from others the title says: %s", async (own, others, title) => {
     serve(side(own ? look({}) : null, own), side(others ? look({}) : null, others));
     renderWithQuery(<PortraitCard portrait={summary({ selfSongCount: own, othersSongCount: others })} />);
     expect(await screen.findByRole("heading", { name: title })).toBeInTheDocument();
   });
 
-  it("shows how far along it is and the two ways forward", async () => {
+  it("says its own songs are sealed instead of showing places left to fill, and the two ways forward", async () => {
     serve(side(look({})), side(look({}), 1));
     renderWithQuery(<PortraitCard portrait={summary({ selfSongCount: 3, othersSongCount: 1 })} />);
 
-    expect(await screen.findByText("3 de 5")).toBeInTheDocument();
-    expect(screen.getByRole("progressbar", { name: "Tus canciones" })).toHaveAttribute("aria-valuenow", "3");
+    expect(await screen.findByText("3 canciones, selladas")).toBeInTheDocument();
+    expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
     expect(screen.getByText("1 canción")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Seguir armando" })).toHaveAttribute("href", "/mariachi/ana-1");
+    expect(screen.getByRole("link", { name: "Ver mi mariachi" })).toHaveAttribute("href", "/mariachi/ana-1");
     expect(screen.getByRole("button", { name: "Pedir canciones" })).toBeInTheDocument();
     expect(screen.getByText("Cuando lo termines podrás armar otro.")).toBeInTheDocument();
   });
@@ -96,6 +95,37 @@ describe("PortraitCard in construction", () => {
     serve(side(look({})), side(null, 0));
     renderWithQuery(<PortraitCard portrait={summary({ othersSongCount: 0 })} />);
     expect(await screen.findByText("Ninguna todavía")).toBeInTheDocument();
+  });
+});
+
+describe("PortraitCard of a draft", () => {
+  const draft = { status: "DRAFT" as const, sealedAt: null, selfSongCount: 2, othersSongCount: 0 };
+
+  it("says it is a draft, that it can be created, and offers only to keep building: nobody can be asked for songs yet", async () => {
+    serve(side(look({ bodyAccessory: "body_accessory.guitar" }), 2), side(null, 0), draft);
+    renderWithQuery(<PortraitCard portrait={summary(draft)} />);
+
+    expect(await screen.findByText("Borrador")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Ya puedes crear tu mariachi" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Seguir creando" })).toHaveAttribute("href", "/mariachi/ana-1");
+    expect(screen.queryByRole("button", { name: "Pedir canciones" })).not.toBeInTheDocument();
+    expect(screen.queryByText("De los demás")).not.toBeInTheDocument();
+    expect(screen.getByText("Cuando lo crees, tus amigos podrán mandarte canciones.")).toBeInTheDocument();
+  });
+
+  it("asks for the first song while it has none", async () => {
+    serve(side(null, 0), side(null, 0), { ...draft, selfSongCount: 0 });
+    renderWithQuery(<PortraitCard portrait={summary({ ...draft, selfSongCount: 0 })} />);
+
+    expect(await screen.findByRole("heading", { name: "Elige tu primera canción" })).toBeInTheDocument();
+  });
+
+  it("shows how far along the draft is, with the places left to fill", async () => {
+    serve(side(look({}), 2), side(null, 0), draft);
+    renderWithQuery(<PortraitCard portrait={summary(draft)} />);
+
+    expect(await screen.findByText("2 de 5")).toBeInTheDocument();
+    expect(screen.getByRole("progressbar", { name: "Tus canciones" })).toHaveAttribute("aria-valuenow", "2");
   });
 });
 

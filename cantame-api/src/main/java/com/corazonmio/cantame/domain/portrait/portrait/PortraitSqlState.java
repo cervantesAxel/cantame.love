@@ -3,7 +3,7 @@ package com.corazonmio.cantame.domain.portrait.portrait;
 import java.sql.SQLException;
 
 /*
- * What the database says when it refuses a write. The 23Lxx codes are ours, raised by the triggers of V5 inside
+ * What the database says when it refuses a write. The 23Lxx codes are ours, raised by the triggers of V5 and V11 inside
  * class 23 (integrity constraint violation) so that Spring still reports them as a DataIntegrityViolationException.
  */
 public final class PortraitSqlState {
@@ -14,6 +14,12 @@ public final class PortraitSqlState {
     public static final String ACTIVE_PORTRAITS_LIMIT = "23L01";
     public static final String OWN_SONGS_LIMIT = "23L02";
     public static final String DEVICE_SONGS_LIMIT = "23L03";
+    /* An own song added or removed after the portrait was created */
+    public static final String OWN_SONGS_SEALED = "23L04";
+    /* A song of others sent before the portrait was created */
+    public static final String NOT_CREATED_YET = "23L05";
+    /* Created without the minimum of songs of its owner */
+    public static final String OWN_SONGS_MISSING = "23L06";
 
     private PortraitSqlState() {}
 

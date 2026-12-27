@@ -373,12 +373,16 @@
     "tooMany": "Vas muy rápido. Espera un momento e inténtalo de nuevo.",
     "server": "Hubo un problema de nuestro lado. Inténtalo en unos minutos.",
     "portraitNotFound": "No encontramos ese mariachi.",
-    "portraitLimit": "Ya tienes un mariachi en construcción. Termínalo para armar otro.",
+    "portraitLimit": "Ya tienes un mariachi abierto. Termínalo o descártalo para armar otro.",
     "portraitArchived": "Este mariachi ya está terminado y no cambia.",
     "ownSongLimit": "Ya llegaste al máximo de canciones propias. Quita una para agregar otra.",
     "ownSongAlreadyAdded": "Esa canción ya está entre las tuyas.",
     "contributionLimit": "Ya mandaste el máximo de canciones a este mariachi. ¡Gracias!",
-    "songAlreadySent": "Esa canción ya la mandaste a este mariachi."
+    "songAlreadySent": "Esa canción ya la mandaste a este mariachi.",
+    "portraitSealed": "Este mariachi ya está creado: sus canciones no se pueden cambiar.",
+    "portraitNotSealed": "Este mariachi todavía no está creado.",
+    "portraitNotDraft": "Solo se puede descartar un mariachi que todavía no está creado.",
+    "portraitNeedsSongs": "Elige al menos una canción para crear tu mariachi."
   },
   "band": {
     "none": {
@@ -643,14 +647,13 @@
         "text": "Tus mariachis anteriores quedan guardados tal como los terminaste."
       },
       "archived": "Terminados",
-      "statusActive": "En construcción",
+      "statusActive": "Recibiendo canciones",
       "since": "Desde el {{date}}",
       "step": {
         "first": "Elige tu primera canción",
-        "room_one": "Te cabe {{count}} canción más",
-        "room_other": "Te caben {{count}} canciones más",
         "ask": "Ahora te toca pedir canciones",
-        "compare": "Ya puedes compararlos"
+        "compare": "Ya puedes compararlos",
+        "create": "Ya puedes crear tu mariachi"
       },
       "progress": {
         "own": "Tus canciones",
@@ -658,9 +661,11 @@
         "others": "De los demás",
         "othersCount_one": "{{count}} canción",
         "othersCount_other": "{{count}} canciones",
-        "othersNone": "Ninguna todavía"
+        "othersNone": "Ninguna todavía",
+        "ownSealed_one": "{{count}} canción, sellada",
+        "ownSealed_other": "{{count}} canciones, selladas"
       },
-      "continue": "Seguir armando",
+      "continue": "Ver mi mariachi",
       "ask": "Pedir canciones",
       "later": "Cuando lo termines podrás armar otro.",
       "mine_one": "{{count}} canción tuya",
@@ -673,12 +678,41 @@
         "others": "Lo que piensan de mí"
       },
       "statusArchived": "Terminado",
-      "loadError": "No pudimos cargar tus mariachis."
+      "loadError": "No pudimos cargar tus mariachis.",
+      "statusDraft": "Borrador",
+      "continueDraft": "Seguir creando",
+      "laterDraft": "Cuando lo crees, tus amigos podrán mandarte canciones."
+    },
+    "draft": {
+      "badge": "Borrador",
+      "intro": "Elige las canciones que te representan y mira cómo se viste tu mariachi. Cuando lo crees, tus amigos podrán armar el otro.",
+      "songsTitle": "Tus canciones",
+      "songsHint": "Cada canción le pone algo a tu mariachi. Puedes cambiarlas hasta que lo crees.",
+      "seal": {
+        "button": "Crear mi mariachi",
+        "needSong": "Elige al menos una canción para crearlo.",
+        "hint": "Al crearlo, tus canciones quedan selladas.",
+        "confirmTitle": "¿Crear tu mariachi?",
+        "confirmText": "Tus canciones quedan selladas: ya no podrás cambiarlas. Desde ese momento tus amigos podrán mandarte las suyas.",
+        "confirm": "Sí, crearlo",
+        "cancel": "Seguir armando",
+        "done": "Tu mariachi quedó creado"
+      },
+      "discard": {
+        "button": "Descartar borrador",
+        "confirmTitle": "¿Descartar este borrador?",
+        "confirmText": "Se borra con sus canciones. Podrás armar otro cuando quieras.",
+        "confirm": "Sí, descartarlo",
+        "cancel": "Todavía no",
+        "done": "Borrador descartado"
+      }
     },
     "builder": {
       "back": "Tus mariachis",
       "titleLead": "Arma tu",
       "titleAccent": "mariachi",
+      "createdTitleLead": "Tu",
+      "createdTitleAccent": "mariachi",
       "archivedTitleLead": "Tu mariachi,",
       "archivedTitleAccent": "terminado",
       "archivedNotice": "Este mariachi ya está terminado: no cambia ni recibe canciones. Lo que sí puedes decidir es qué ve quien tenga el enlace.",
@@ -691,7 +725,8 @@
         "emptyDone": "Sin canciones",
         "songs_one": "{{count}} canción",
         "songs_other": "{{count}} canciones",
-        "ownCount": "{{count}} de {{max}} canciones"
+        "ownCount": "{{count}} de {{max}} canciones",
+        "sealedOn": "Creado el {{date}}. Tus canciones ya no cambian."
       },
       "own": {
         "title": "Tus canciones",

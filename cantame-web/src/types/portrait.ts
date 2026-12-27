@@ -1,6 +1,10 @@
 import type { DedicationSong } from "./dedication";
 
-export type PortraitStatus = "ACTIVE" | "ARCHIVED";
+/**
+ * DRAFT: being built by its owner, private, no public link yet. ACTIVE: created; the owner's songs are sealed and
+ * others can send theirs. ARCHIVED: closed for good. It only moves forward.
+ */
+export type PortraitStatus = "DRAFT" | "ACTIVE" | "ARCHIVED";
 
 /** What a visitor of the public link may read. Private until the owner decides otherwise. */
 export type PortraitVisibility = "NONE" | "SELF" | "OTHERS" | "BOTH";
@@ -24,11 +28,11 @@ export type Look = {
 /** A look with the version of the rules that decided it */
 export type LookSnapshot = { look: Look; engineVersion: number };
 
-/** One side as its owner sees it. `look` is what to draw: the frozen one once archived, otherwise today's. */
+/** One side as its owner sees it. `look` is what to draw: the frozen one if there is one, otherwise today's. */
 export type PortraitSideDetail = {
   look: Look | null;
   songCount: number;
-  /** null while the portrait is active */
+  /** null until the side is frozen: the owner's from the moment the portrait is created, the other's once archived */
   stored: LookSnapshot | null;
   /** null when the side has no songs */
   current: LookSnapshot | null;
@@ -42,6 +46,8 @@ export type Portrait = {
   status: PortraitStatus;
   visibility: PortraitVisibility;
   createdAt: string;
+  /** When it was created (its songs sealed); null while it is a draft */
+  sealedAt: string | null;
   archivedAt: string | null;
   self: PortraitSideDetail;
   others: PortraitSideDetail;
@@ -55,6 +61,7 @@ export type PortraitSummary = {
   status: PortraitStatus;
   visibility: PortraitVisibility;
   createdAt: string;
+  sealedAt: string | null;
   archivedAt: string | null;
   selfSongCount: number;
   othersSongCount: number;

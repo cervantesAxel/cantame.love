@@ -31,8 +31,12 @@ import com.corazonmio.cantame.domain.portrait.portrait.entity.Portrait;
 import com.corazonmio.cantame.domain.portrait.portrait.enums.PortraitAuthor;
 import com.corazonmio.cantame.domain.portrait.portrait.enums.PortraitStatus;
 import com.corazonmio.cantame.domain.portrait.portrait.enums.PortraitVisibility;
+import com.corazonmio.cantame.domain.portrait.portrait.exception.PortraitArchivedException;
 import com.corazonmio.cantame.domain.portrait.portrait.exception.PortraitLimitReachedException;
+import com.corazonmio.cantame.domain.portrait.portrait.exception.PortraitNeedsSongsException;
+import com.corazonmio.cantame.domain.portrait.portrait.exception.PortraitNotDraftException;
 import com.corazonmio.cantame.domain.portrait.portrait.exception.PortraitNotFoundException;
+import com.corazonmio.cantame.domain.portrait.portrait.exception.PortraitNotSealedException;
 import com.corazonmio.cantame.domain.portrait.portraitresult.PortraitResultService;
 import com.corazonmio.cantame.domain.portrait.portraitresult.entity.PortraitResult;
 import com.corazonmio.cantame.domain.portrait.portraitsong.PortraitSongService;
@@ -58,6 +62,7 @@ import lombok.extern.slf4j.Slf4j;
 public class PortraitServiceImpl implements PortraitService {
 
     private static final int MAX_SLUG_ATTEMPTS = 5;
+    private static final List<PortraitStatus> OPEN = List.of(PortraitStatus.DRAFT, PortraitStatus.ACTIVE);
 
     private final PortraitRepository portraitRepository;
     private final PortraitSongService songService;
@@ -73,7 +78,8 @@ public class PortraitServiceImpl implements PortraitService {
     @Override
     @Transactional
     public PortraitResponse create(UUID userId) {
-        if (portraitRepository.countByUser_UserIdAndPortraitStatus(userId, PortraitStatus.ACTIVE)
+        // The one being built counts as much as the one already created
+        if (portraitRepository.countByUser_UserIdAndPortraitStatusIn(userId, OPEN)
                 >= PortraitLimits.MAX_ACTIVE_PORTRAITS) {
             throw new PortraitLimitReachedException(PortraitLimits.MAX_ACTIVE_PORTRAITS);
         }
@@ -139,18 +145,66 @@ public class PortraitServiceImpl implements PortraitService {
 
     @Override
     @Transactional
+    public PortraitResponse seal(UUID userId, String slug) {
+        Portrait portrait = ownedForUpdateOrThrow(userId, slug);
+        if (portrait.isArchived()) {
+            throw new PortraitArchivedException();
+        }
+        if (portrait.isActive()) {
+            // A second tap on the button, or a request that arrived twice: it is already created
+            return ownerView(portrait);
+        }
+        List<SongRef> songs = songService.findForLook(portrait, PortraitAuthor.SELF);
+        if (songs.size() < PortraitLimits.MIN_OWN_SONGS) {
+            throw new PortraitNeedsSongsException(PortraitLimits.MIN_OWN_SONGS);
+        }
+        // Creating it is irreversible, so it never goes ahead without a look to freeze
+        PortraitLook look = engine.resolve(songs).orElseThrow(() -> {
+            log.warn("The rules could not decide a look for the owner's side of portrait {} ({} songs): creation aborted",
+                    portrait.getPortraitId(), songs.size());
+            return new LookEngineUnavailableException();
+        });
+        portrait.seal(Instant.now());
+        resultService.freeze(portrait, PortraitAuthor.SELF, look, engine.version());
+        flushSealing(portrait);
+        log.info("Portrait {} created with {} song(s): the look of its owner was frozen with engine version {}",
+                portrait.getPortraitId(), songs.size(), engine.version());
+        return ownerView(portrait);
+    }
+
+    @Override
+    @Transactional
+    public void discard(UUID userId, String slug) {
+        Portrait portrait = ownedForUpdateOrThrow(userId, slug);
+        if (!portrait.isDraft()) {
+            throw new PortraitNotDraftException();
+        }
+        // Its songs go with it (ON DELETE CASCADE): nothing outside the draft ever pointed to them
+        portraitRepository.delete(portrait);
+        log.info("Draft portrait {} discarded by its owner", portrait.getPortraitId());
+    }
+
+    @Override
+    @Transactional
     public PortraitResponse archive(UUID userId, String slug) {
-        Portrait portrait = portraitRepository.findBySlugForUpdate(slug)
-                .filter(found -> found.getUser().getUserId().equals(userId))
-                .orElseThrow(() -> new PortraitNotFoundException(slug));
+        Portrait portrait = ownedForUpdateOrThrow(userId, slug);
         if (portrait.isArchived()) {
             return ownerView(portrait);
         }
+        if (portrait.isDraft()) {
+            // Nothing to close: a draft is discarded
+            throw new PortraitNotSealedException();
+        }
         portrait.archive(Instant.now());
-        // A side without songs has nothing to freeze. If the rules cannot decide a look for a side that has songs,
-        // the whole archiving is undone: it is irreversible, so it must never freeze less than it should.
+        // The owner's side was frozen when the portrait was created, so only what is missing is frozen now. A side
+        // without songs has nothing to freeze. If the rules cannot decide a look for a side that has songs, the whole
+        // archiving is undone: it is irreversible, so it must never freeze less than it should.
+        Map<PortraitAuthor, PortraitResult> alreadyFrozen = resultService.findOf(portrait);
         int frozen = 0;
         for (PortraitAuthor author : PortraitAuthor.values()) {
+            if (alreadyFrozen.containsKey(author)) {
+                continue;
+            }
             List<SongRef> songs = songService.findForLook(portrait, author);
             if (songs.isEmpty()) {
                 continue;
@@ -173,13 +227,13 @@ public class PortraitServiceImpl implements PortraitService {
     @Override
     @Transactional(readOnly = true)
     public PublicPortraitResponse getPublic(String slug, String contributorHash) {
-        return publicView(findBySlugOrThrow(slug), contributorHash);
+        return publicView(findPublicOrThrow(slug), contributorHash);
     }
 
     @Override
     @Transactional
     public PublicPortraitResponse contribute(String slug, AddPortraitSongRequest request, String contributorHash) {
-        Portrait portrait = findBySlugOrThrow(slug);
+        Portrait portrait = findPublicOrThrow(slug);
         songService.contribute(portrait, request.externalId(), contributorHash);
         return publicView(portrait, contributorHash);
     }
@@ -198,7 +252,7 @@ public class PortraitServiceImpl implements PortraitService {
             Map<PortraitAuthor, Long> counts, Map<PortraitAuthor, PortraitResult> stored) {
         LookSnapshotResponse storedSnapshot = snapshotOf(stored.get(author));
         LookSnapshotResponse current = currentOf(portrait, author);
-        // The history is not rewritten: once archived, what is drawn is what was frozen
+        // What was frozen is not rewritten: the owner's side from the moment the portrait is created, the other once archived
         LookResponse look = storedSnapshot != null ? storedSnapshot.look() : current == null ? null : current.look();
         return new PortraitSideDetailResponse(look, counts.getOrDefault(author, 0L), storedSnapshot, current);
     }
@@ -214,9 +268,10 @@ public class PortraitServiceImpl implements PortraitService {
 
     private PortraitSideResponse publicSide(Portrait portrait, PortraitAuthor author, Map<PortraitAuthor, Long> counts,
             Map<PortraitAuthor, PortraitResult> stored) {
-        LookSnapshotResponse snapshot = portrait.isArchived()
-                ? snapshotOf(stored.get(author))
-                : currentOf(portrait, author);
+        LookSnapshotResponse snapshot = snapshotOf(stored.get(author));
+        if (snapshot == null && !portrait.isArchived()) {
+            snapshot = currentOf(portrait, author);
+        }
         return new PortraitSideResponse(snapshot == null ? null : snapshot.look(), counts.getOrDefault(author, 0L));
     }
 
@@ -243,8 +298,18 @@ public class PortraitServiceImpl implements PortraitService {
 
     // ------------------------------------------------------------------ helpers
 
-    private Portrait findBySlugOrThrow(String slug) {
-        return portraitRepository.findBySlug(slug).orElseThrow(() -> new PortraitNotFoundException(slug));
+    /* A draft has no link yet: for visitors it looks exactly like a portrait that does not exist */
+    private Portrait findPublicOrThrow(String slug) {
+        return portraitRepository.findBySlug(slug)
+                .filter(found -> !found.isDraft())
+                .orElseThrow(() -> new PortraitNotFoundException(slug));
+    }
+
+    /* Takes the row for itself: whoever changes its songs at the same time waits and then sees the final status */
+    private Portrait ownedForUpdateOrThrow(UUID userId, String slug) {
+        return portraitRepository.findBySlugForUpdate(slug)
+                .filter(found -> found.getUser().getUserId().equals(userId))
+                .orElseThrow(() -> new PortraitNotFoundException(slug));
     }
 
     /* A portrait of someone else looks exactly like one that does not exist */
@@ -268,6 +333,21 @@ public class PortraitServiceImpl implements PortraitService {
                 throw new PortraitLimitReachedException(PortraitLimits.MAX_ACTIVE_PORTRAITS);
             }
             log.error("Unexpected database error creating a portrait for user {} (SQLSTATE {})", userId, state, e);
+            throw e;
+        }
+    }
+
+    /* The database has the last word on the minimum of songs, as it does on every limit */
+    private void flushSealing(Portrait portrait) {
+        try {
+            portraitRepository.flush();
+        } catch (DataIntegrityViolationException e) {
+            if (PortraitSqlState.OWN_SONGS_MISSING.equals(PortraitSqlState.of(e))) {
+                log.debug("Creation rejected: portrait {} lost a song meanwhile", portrait.getPortraitId());
+                throw new PortraitNeedsSongsException(PortraitLimits.MIN_OWN_SONGS);
+            }
+            log.error("Unexpected database error creating portrait {} (SQLSTATE {})",
+                    portrait.getPortraitId(), PortraitSqlState.of(e), e);
             throw e;
         }
     }

@@ -16,6 +16,8 @@ type SideCardProps = {
   visible: boolean;
   visibilityPending: boolean;
   onVisibleChange: (visible: boolean) => void;
+  /** A line about the side that stays visible on a phone too, e.g. when its songs were sealed */
+  note?: string;
   /** What goes under the figure: the songs and what to do with them */
   children: ReactNode;
   className?: string;
@@ -26,7 +28,7 @@ type SideCardProps = {
  * it underneath, so adding a song changes the figure right above it. On a phone only one card shows at a time (the
  * tabs choose), so the title is the tab's and the card begins with the figure.
  */
-function SideCard({ side, mine, archived, visible, visibilityPending, onVisibleChange, children, className }: SideCardProps) {
+function SideCard({ side, mine, archived, visible, visibilityPending, onVisibleChange, note, children, className }: SideCardProps) {
   const { t } = useTranslation();
   const switchId = useId();
   const title = t(mine ? "mariachi.builder.stage.mine" : "mariachi.builder.stage.others");
@@ -58,7 +60,10 @@ function SideCard({ side, mine, archived, visible, visibilityPending, onVisibleC
           </div>
         </div>
       </div>
-      <div className="mt-6 flex-1 space-y-3">{children}</div>
+      <div className="mt-6 flex-1 space-y-3">
+        {note && <p className="rounded-2xl bg-mist/70 px-4 py-3 text-[0.92rem] text-ink-soft">{note}</p>}
+        {children}
+      </div>
     </section>
   );
 }

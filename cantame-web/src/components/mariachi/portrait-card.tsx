@@ -7,10 +7,10 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import useMyPortrait from "@/hooks/queries/portrait/use-my-portrait";
 import useShareLink from "@/hooks/use-share-link";
-import { cn } from "@/lib/cn";
 import { GENERIC_LOOK, nextStep, OWN_SONGS_LIMIT } from "@/lib/mariachi";
 import { formatDate } from "@/lib/time";
 import type { Look, PortraitSummary } from "@/types/portrait";
+import { OwnProgress } from "./own-progress";
 import { SideFigure } from "./side-figure";
 
 /**
@@ -28,25 +28,6 @@ function useSides(portrait: PortraitSummary): { pending: boolean; mine: Look | n
   };
 }
 
-/** The five bars of the own songs: filled as the person picks them */
-function Progress({ count }: { count: number }) {
-  const { t } = useTranslation();
-  return (
-    <div
-      role="progressbar"
-      aria-label={t("mariachi.list.progress.own")}
-      aria-valuemin={0}
-      aria-valuemax={OWN_SONGS_LIMIT}
-      aria-valuenow={Math.min(count, OWN_SONGS_LIMIT)}
-      className="mt-2 flex gap-1.5"
-    >
-      {Array.from({ length: OWN_SONGS_LIMIT }, (_, index) => (
-        <span key={index} className={cn("h-1.5 w-7 rounded-full", index < count ? "bg-rose" : "bg-plum/15")} />
-      ))}
-    </div>
-  );
-}
-
 /**
  * The mariachi in construction, big: both figures on a lilac stage and, next to them, what to do next, how far along
  * it is and the two ways forward. There is only ever one, so it gets the width.
@@ -54,17 +35,16 @@ function Progress({ count }: { count: number }) {
 function ActivePortraitCard({ portrait }: { portrait: PortraitSummary }) {
   const { t } = useTranslation();
   const sides = useSides(portrait);
-  const step = nextStep(portrait.selfSongCount, portrait.othersSongCount);
+  // A mariachi that was not created yet has no link: nobody can send it songs, so there is nothing to ask for
+  const draft = portrait.status === "DRAFT";
+  const step = nextStep(portrait.selfSongCount, portrait.othersSongCount, !draft);
   const { share } = useShareLink(portrait.url, {
     nativeTitle: t("mariachi.builder.share.nativeTitle"),
     nativeText: t("mariachi.builder.share.nativeText"),
     whatsappText: t("mariachi.builder.share.whatsappText", { url: portrait.url }),
   });
 
-  const title =
-    step.key === "room"
-      ? t("mariachi.list.step.room", { count: step.count })
-      : t(`mariachi.list.step.${step.key}`);
+  const title = t(`mariachi.list.step.${step.key}`);
 
   return (
     <StatusCard
@@ -100,8 +80,8 @@ function ActivePortraitCard({ portrait }: { portrait: PortraitSummary }) {
       }
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <Badge variant="rose" className="whitespace-nowrap">
-          {t("mariachi.list.statusActive")}
+        <Badge variant={draft ? "muted" : "rose"} className="whitespace-nowrap">
+          {t(draft ? "mariachi.list.statusDraft" : "mariachi.list.statusActive")}
         </Badge>
         <span className="text-[0.9rem] text-ink-soft">{t("mariachi.list.since", { date: formatDate(portrait.createdAt) })}</span>
       </div>
@@ -111,32 +91,41 @@ function ActivePortraitCard({ portrait }: { portrait: PortraitSummary }) {
         <div>
           <div className="flex items-baseline justify-between gap-3">
             <dt className="font-bold text-ink">{t("mariachi.list.progress.own")}</dt>
-            <dd className="text-ink-soft">{t("mariachi.list.progress.ownCount", { count: portrait.selfSongCount, max: OWN_SONGS_LIMIT })}</dd>
+            <dd className="text-ink-soft">
+              {draft
+                ? t("mariachi.list.progress.ownCount", { count: portrait.selfSongCount, max: OWN_SONGS_LIMIT })
+                : t("mariachi.list.progress.ownSealed", { count: portrait.selfSongCount })}
+            </dd>
           </div>
-          <Progress count={portrait.selfSongCount} />
+          {/* Once created the own songs are sealed: there is nothing left to fill */}
+          {draft && <OwnProgress count={portrait.selfSongCount} />}
         </div>
-        <div className="flex items-baseline justify-between gap-3">
-          <dt className="font-bold text-ink">{t("mariachi.list.progress.others")}</dt>
-          <dd className="text-ink-soft">
-            {portrait.othersSongCount === 0
-              ? t("mariachi.list.progress.othersNone")
-              : t("mariachi.list.progress.othersCount", { count: portrait.othersSongCount })}
-          </dd>
-        </div>
+        {!draft && (
+          <div className="flex items-baseline justify-between gap-3">
+            <dt className="font-bold text-ink">{t("mariachi.list.progress.others")}</dt>
+            <dd className="text-ink-soft">
+              {portrait.othersSongCount === 0
+                ? t("mariachi.list.progress.othersNone")
+                : t("mariachi.list.progress.othersCount", { count: portrait.othersSongCount })}
+            </dd>
+          </div>
+        )}
       </dl>
 
       <div className="mt-6 space-y-3">
         <Button asChild size="lg" className="w-full">
           <Link to="/mariachi/$slug" params={{ slug: portrait.slug }}>
-            {t("mariachi.list.continue")}
+            {t(draft ? "mariachi.list.continueDraft" : "mariachi.list.continue")}
           </Link>
         </Button>
-        <Button variant="soft" size="lg" className="w-full" onClick={() => void share()}>
-          <Share2 />
-          {t("mariachi.list.ask")}
-        </Button>
+        {!draft && (
+          <Button variant="soft" size="lg" className="w-full" onClick={() => void share()}>
+            <Share2 />
+            {t("mariachi.list.ask")}
+          </Button>
+        )}
       </div>
-      <p className="mt-4 text-[0.9rem] text-ink-soft">{t("mariachi.list.later")}</p>
+      <p className="mt-4 text-[0.9rem] text-ink-soft">{t(draft ? "mariachi.list.laterDraft" : "mariachi.list.later")}</p>
     </StatusCard>
   );
 }

@@ -26,8 +26,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 /*
- * The frozen result of one side of a portrait, written once when the portrait is archived and never changed.
- * While the portrait is active nothing is stored: the look is computed from the songs on every read.
+ * The frozen result of one side of a portrait, written once and never changed: the owner's side when the portrait is
+ * created (its songs are sealed then), the other side when it is archived. Until then nothing is stored for a side:
+ * its look is computed from the songs on every read.
  */
 @Entity
 @Table(name = "portrait_results")

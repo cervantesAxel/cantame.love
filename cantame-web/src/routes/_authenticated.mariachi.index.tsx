@@ -22,7 +22,8 @@ function MariachiListPage() {
   const create = useCreatePortrait();
 
   const items = flattenOffsetPages(portraits.data?.pages);
-  const active = items.filter((portrait) => portrait.status === "ACTIVE");
+  // The one being built and the one already created are both "open": there is only ever one of them
+  const active = items.filter((portrait) => portrait.status !== "ARCHIVED");
   const archived = items.filter((portrait) => portrait.status === "ARCHIVED");
 
   function createOne() {

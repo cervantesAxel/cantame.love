@@ -85,20 +85,25 @@ describe("withSideVisible", () => {
 });
 
 describe("nextStep", () => {
-  it("asks for the first song when there is none", () => {
-    expect(nextStep(0, 3)).toEqual({ key: "first" });
+  it("asks for the first song of a draft when there is none", () => {
+    expect(nextStep(0, 0, false)).toEqual({ key: "first" });
   });
 
-  it("says how many more fit while there is room", () => {
-    expect(nextStep(1, 0)).toEqual({ key: "room", count: 4 });
-    expect(nextStep(4, 2)).toEqual({ key: "room", count: 1 });
+  it("says a draft can be created with one song, however many fit", () => {
+    expect(nextStep(1, 0, false)).toEqual({ key: "create" });
+    expect(nextStep(5, 0, false)).toEqual({ key: "create" });
   });
 
-  it("asks for songs from others once the own five are in and nobody sent any", () => {
-    expect(nextStep(5, 0)).toEqual({ key: "ask" });
+  it("asks for songs from others once it is created and nobody sent any", () => {
+    expect(nextStep(3, 0, true)).toEqual({ key: "ask" });
   });
 
-  it("says they can be compared once there are songs on both sides", () => {
-    expect(nextStep(5, 1)).toEqual({ key: "compare" });
+  it("says they can be compared once it is created and there are songs on both sides", () => {
+    expect(nextStep(3, 1, true)).toEqual({ key: "compare" });
+  });
+
+  it("never talks about room for more own songs once it is created: they are sealed", () => {
+    expect(nextStep(1, 0, true).key).not.toBe("first");
+    expect(nextStep(1, 0, true).key).not.toBe("create");
   });
 });

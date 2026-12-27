@@ -43,6 +43,7 @@ public class PortraitMapper {
             portrait.getPortraitStatus(),
             portrait.getVisibility(),
             portrait.getCreatedAt(),
+            portrait.getSealedAt(),
             portrait.getArchivedAt(),
             self,
             others);
@@ -56,6 +57,7 @@ public class PortraitMapper {
             portrait.getPortraitStatus(),
             portrait.getVisibility(),
             portrait.getCreatedAt(),
+            portrait.getSealedAt(),
             portrait.getArchivedAt(),
             selfSongCount,
             othersSongCount);
@@ -67,7 +69,7 @@ public class PortraitMapper {
             portrait.getSlug(),
             portrait.getUser().getDisplayName(),
             portrait.getPortraitStatus(),
-            !portrait.isArchived(),
+            portrait.isActive(),
             youContributed,
             self,
             others);

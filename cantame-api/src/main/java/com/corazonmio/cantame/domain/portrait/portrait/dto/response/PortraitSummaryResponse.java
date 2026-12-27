@@ -14,6 +14,7 @@ public record PortraitSummaryResponse(
     PortraitStatus status,
     PortraitVisibility visibility,
     Instant createdAt,
+    Instant sealedAt,
     Instant archivedAt,
     long selfSongCount,
     long othersSongCount

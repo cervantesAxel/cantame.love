@@ -10,6 +10,7 @@ import { ArchivePortrait } from "@/components/mariachi/archive-portrait";
 import { NotifyPreference } from "@/components/mariachi/notify-preference";
 import { OthersSongsPanel } from "@/components/mariachi/others-songs-panel";
 import { OwnSongsPanel } from "@/components/mariachi/own-songs-panel";
+import { PortraitDraft } from "@/components/mariachi/portrait-draft";
 import { PortraitShare } from "@/components/mariachi/portrait-share";
 import { PortraitStoryDialog } from "@/components/mariachi/portrait-story-dialog";
 import { SideCard } from "@/components/mariachi/side-card";
@@ -22,6 +23,7 @@ import useMe from "@/hooks/queries/use-me";
 import { describeError } from "@/lib/error-message";
 import { isHttpError } from "@/lib/http-error";
 import { OWN_SONGS_LIMIT, visibilityShows, withSideVisible } from "@/lib/mariachi";
+import { formatDate } from "@/lib/time";
 import type { PortraitAuthor } from "@/types/portrait";
 
 const SAVED_TOAST_MS = 1000;
@@ -74,6 +76,30 @@ function MariachiBuilderPage() {
   const data = portrait.data;
   const archived = data.status === "ARCHIVED";
 
+  // Not created yet: this is the creation screen, with no link, no other side and nothing to share
+  if (data.status === "DRAFT") {
+    return (
+      <PageShell className="space-y-8">
+        <div>
+          <Button asChild variant="ghost" size="sm" className="-ml-3">
+            <Link to="/mariachi">
+              <ArrowLeft />
+              {t("mariachi.builder.back")}
+            </Link>
+          </Button>
+          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
+            <h1 className="text-[2.4rem] leading-tight font-extrabold text-ink sm:text-[3.2rem]">
+              {t("mariachi.builder.titleLead")} <em className="text-rose">{t("mariachi.builder.titleAccent")}</em>
+            </h1>
+            <Badge variant="muted">{t("mariachi.draft.badge")}</Badge>
+          </div>
+          <p className="mt-3 max-w-2xl text-ink-soft">{t("mariachi.draft.intro")}</p>
+        </div>
+        <PortraitDraft portrait={data} />
+      </PageShell>
+    );
+  }
+
   /** The API keeps one visibility for both; each card has its own switch, which this turns into that one value */
   function setSideVisible(side: PortraitAuthor, visible: boolean) {
     updateVisibility.mutate(withSideVisible(data.visibility, side, visible), {
@@ -97,8 +123,8 @@ function MariachiBuilderPage() {
         </Button>
         <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
           <h1 className="text-[2.4rem] leading-tight font-extrabold text-ink sm:text-[3.2rem]">
-            {archived ? t("mariachi.builder.archivedTitleLead") : t("mariachi.builder.titleLead")}{" "}
-            <em className="text-rose">{archived ? t("mariachi.builder.archivedTitleAccent") : t("mariachi.builder.titleAccent")}</em>
+            {archived ? t("mariachi.builder.archivedTitleLead") : t("mariachi.builder.createdTitleLead")}{" "}
+            <em className="text-rose">{archived ? t("mariachi.builder.archivedTitleAccent") : t("mariachi.builder.createdTitleAccent")}</em>
           </h1>
           <Badge variant={archived ? "muted" : "rose"}>{t(archived ? "mariachi.list.statusArchived" : "mariachi.list.statusActive")}</Badge>
         </div>
@@ -129,9 +155,11 @@ function MariachiBuilderPage() {
               visible={visibilityShows(data.visibility, "SELF")}
               visibilityPending={updateVisibility.isPending}
               onVisibleChange={(visible) => setSideVisible("SELF", visible)}
+              note={data.sealedAt && !archived ? t("mariachi.builder.stage.sealedOn", { date: formatDate(data.sealedAt) }) : undefined}
               className="flex-1"
             >
-              <OwnSongsPanel slug={slug} locked={archived} />
+              {/* Created: the own songs are sealed, so they are only read here */}
+              <OwnSongsPanel slug={slug} locked />
             </SideCard>
           </Tabs.Content>
           <Tabs.Content value="others" forceMount tabIndex={-1} className="flex flex-col max-lg:data-[state=inactive]:hidden">

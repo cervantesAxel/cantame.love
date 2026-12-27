@@ -68,6 +68,16 @@ describe("SideCard", () => {
     expect(screen.getByRole("switch", { name: "Se ve en tu enlace" })).toBeDisabled();
   });
 
+  it("says when it was created, in a line that does not depend on the screen size", () => {
+    setup({ note: "Creado el 20 de diciembre. Tus canciones ya no cambian." });
+    expect(screen.getByText("Creado el 20 de diciembre. Tus canciones ya no cambian.")).toBeInTheDocument();
+  });
+
+  it("has no such line unless it is given one", () => {
+    setup();
+    expect(screen.queryByText(/ya no cambian/)).not.toBeInTheDocument();
+  });
+
   it("keeps the switch when it is finished (what the link shows can still be decided) but drops the hint", () => {
     setup({ archived: true });
     expect(screen.getByRole("switch", { name: "Se ve en tu enlace" })).toBeEnabled();

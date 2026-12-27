@@ -1,5 +1,6 @@
 package com.corazonmio.cantame.domain.portrait.portrait;
 
+import java.util.Collection;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -21,7 +22,7 @@ public interface PortraitRepository extends JpaRepository<Portrait, UUID> {
 
     boolean existsBySlug(String slug);
 
-    long countByUser_UserIdAndPortraitStatus(UUID userId, PortraitStatus status);
+    long countByUser_UserIdAndPortraitStatusIn(UUID userId, Collection<PortraitStatus> statuses);
 
     Page<Portrait> findByUser_UserId(UUID userId, Pageable pageable);
 
