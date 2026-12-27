@@ -47,7 +47,18 @@ export function sleeveSlots(slots: number): { x: number; angle: number }[] {
  * dashed sleeve with a plus waits at the end: it is only decoration, not a button.
  * Nothing in it says who sent what: before the opening that stays secret.
  */
-function SealedBox({ count: rawCount, pending = false, className }: { count: number | undefined; pending?: boolean; className?: string }) {
+function SealedBox({
+  count: rawCount,
+  pending = false,
+  decorative = false,
+  className,
+}: {
+  count: number | undefined;
+  pending?: boolean;
+  /** Only a drawing: it says nothing to a screen reader, because the count it draws is not anybody's */
+  decorative?: boolean;
+  className?: string;
+}) {
   const { t } = useTranslation();
   const count = Number.isFinite(rawCount) ? (rawCount as number) : 0;
   const n = discsInBox(count);
@@ -56,7 +67,7 @@ function SealedBox({ count: rawCount, pending = false, className }: { count: num
 
   return (
     <div className={cn("mx-auto w-full max-w-[460px]", className)}>
-      <svg viewBox="0 64 400 266" role="img" aria-label={label(count, t)} className="block w-full">
+      <svg viewBox="0 64 400 266" {...(decorative ? { "aria-hidden": true } : { role: "img", "aria-label": label(count, t) })} className="block w-full">
         {slots.slice(0, n).map(({ x, angle }, i) => (
           <g key={`disc-${i}`} transform={`translate(${x} 214) rotate(${angle})`}>
             <circle cy={-96} r={44} fill="#1e1230" stroke="#5a3a78" strokeOpacity=".7" />

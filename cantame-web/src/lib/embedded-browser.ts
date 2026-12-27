@@ -15,6 +15,20 @@ function isIosWebView(userAgent: string): boolean {
   return /iPhone|iPad|iPod/.test(userAgent) && /AppleWebKit/.test(userAgent) && !/Safari|CriOS|FxiOS|EdgiOS/.test(userAgent);
 }
 
+/** The apps the notice can name. Any other embedded browser is told apart only by being one. */
+export type EmbeddedApp = "instagram" | "facebook" | "tiktok";
+
+const NAMED_APPS: ReadonlyArray<[EmbeddedApp, RegExp]> = [
+  ["instagram", /Instagram/i],
+  ["facebook", /FBAN|FBAV|FB_IAB|FBIOS|Messenger/i],
+  ["tiktok", /musical_ly|BytedanceWebview|TikTok/i],
+];
+
+/** Which of the three apps it is, or null when it is another one or cannot be told (then the notice names the three) */
+export function embeddedApp(userAgent: string): EmbeddedApp | null {
+  return NAMED_APPS.find(([, pattern]) => pattern.test(userAgent))?.[0] ?? null;
+}
+
 /** Whether the page is open inside the browser of another app, where Google refuses the login */
 export function isEmbeddedBrowser(userAgent: string): boolean {
   return APPS.test(userAgent) || ANDROID_WEBVIEW.test(userAgent) || isIosWebView(userAgent);

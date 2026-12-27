@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AccountMenu } from "@/components/layout/account-menu";
 import useMe from "@/hooks/queries/use-me";
-import { useIsPublicPage } from "@/hooks/use-app-chrome";
+import { useIsLoginPage, useIsPublicPage } from "@/hooks/use-app-chrome";
 import { cn } from "@/lib/cn";
 
 const linkClasses = "inline-flex min-h-11 items-center rounded-md px-1 text-[0.9rem] font-semibold text-ink transition-colors hover:text-rose";
@@ -15,6 +15,7 @@ function SiteHeader() {
   const { t } = useTranslation();
   const { data: user, isPending } = useMe();
   const isPublic = useIsPublicPage();
+  const isLogin = useIsLoginPage();
 
   return (
     <header className="relative z-30 border-b border-plum/10 bg-paper">
@@ -51,9 +52,12 @@ function SiteHeader() {
             // A visitor of a public serenade has no account button
             !isPublic && <AccountMenu />
           ) : (
-            <Button asChild variant="outline" size="sm" className={cn(isPublic && "max-md:hidden")}>
-              <Link to="/login">{t("nav.login")}</Link>
-            </Button>
+            // Not on the login itself: the button would lead to where the person already is
+            !isLogin && (
+              <Button asChild variant="outline" size="sm" className={cn(isPublic && "max-md:hidden")}>
+                <Link to="/login">{t("nav.login")}</Link>
+              </Button>
+            )
           )}
         </nav>
       </div>

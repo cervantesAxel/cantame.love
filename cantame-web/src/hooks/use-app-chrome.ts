@@ -6,6 +6,11 @@ function useIsPublicPage(): boolean {
   return useRouterState({ select: (state) => /^\/(serenata|retrato)\//.test(state.location.pathname) });
 }
 
+/** The way in is not offered on the page that is the way in */
+function useIsLoginPage(): boolean {
+  return useRouterState({ select: (state) => state.location.pathname === "/login" });
+}
+
 /** The bar at the bottom of the phone: for the person who is logged in, and never on the public page */
 function useShowBottomNav(): boolean {
   const { data: user } = useMe();
@@ -13,4 +18,4 @@ function useShowBottomNav(): boolean {
   return Boolean(user) && !isPublic;
 }
 
-export { useIsPublicPage, useShowBottomNav };
+export { useIsLoginPage, useIsPublicPage, useShowBottomNav };

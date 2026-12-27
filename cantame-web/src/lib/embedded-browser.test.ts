@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isEmbeddedBrowser } from "./embedded-browser";
+import { embeddedApp, isEmbeddedBrowser } from "./embedded-browser";
 
 const INSIDE = {
   "Instagram on iPhone":
@@ -47,5 +47,32 @@ describe("isEmbeddedBrowser", () => {
 
   it("does not fail without a user agent", () => {
     expect(isEmbeddedBrowser("")).toBe(false);
+  });
+});
+
+describe("embeddedApp", () => {
+  it.each([
+    ["Instagram on iPhone", "instagram"],
+    ["Instagram on Android", "instagram"],
+    ["Facebook on iPhone", "facebook"],
+    ["Facebook on Android", "facebook"],
+    ["TikTok on Android", "tiktok"],
+  ] as const)("names %s", (name, app) => {
+    expect(embeddedApp(INSIDE[name])).toBe(app);
+  });
+
+  it.each(["an Android app with a plain WebView", "an iPhone app with a plain WebView"] as const)(
+    "does not guess the app of %s: the notice names the three",
+    (name) => {
+      expect(embeddedApp(INSIDE[name])).toBeNull();
+    },
+  );
+
+  it.each(Object.entries(OUTSIDE))("names nothing for %s, a real browser", (_name, userAgent) => {
+    expect(embeddedApp(userAgent)).toBeNull();
+  });
+
+  it("does not fail without a user agent", () => {
+    expect(embeddedApp("")).toBeNull();
   });
 });

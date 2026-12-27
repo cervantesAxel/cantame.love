@@ -141,19 +141,45 @@
     }
   },
   "login": {
-    "eyebrow": "Bienvenido",
-    "title": "Entra a Cántame",
-    "text": "Usamos tu cuenta de Google solo para saber quién eres. Nunca publicamos nada.",
+    "variants": {
+      "mariachi": {
+        "lead": "Entra y arma",
+        "accent": "tu mariachi",
+        "text": "Elige hasta 5 canciones y mira cómo te visten. Se guarda en tu cuenta."
+      },
+      "serenade": {
+        "lead": "Entra a",
+        "accent": "tu serenata",
+        "text": "Pide canciones y ábrelas todas el mismo día."
+      },
+      "default": {
+        "lead": "Entra a",
+        "accent": "Cántame",
+        "text": "Tu mariachi y tu serenata te esperan en tu cuenta."
+      }
+    },
     "google": "Continuar con Google",
-    "privacy": "Al continuar aceptas que usemos tu nombre y correo para tu cuenta. Lee el <link>aviso de privacidad</link>.",
+    "privacy": "Al continuar aceptas que usemos tu nombre y correo para tu cuenta. Nunca publicamos nada. Lee el <privacyLink>aviso de privacidad</privacyLink>.",
     "errors": {
       "email_not_verified": "Tu cuenta de Google no tiene el correo verificado. Verifícalo e inténtalo de nuevo.",
       "login_rejected": "No pudimos validar tu inicio de sesión. Inténtalo de nuevo.",
       "server_error": "Hubo un problema de nuestro lado. Inténtalo en unos minutos."
     },
     "embedded": {
-      "title": "Ábrelo en tu navegador",
-      "text": "Google no deja iniciar sesión desde el navegador de Instagram, Facebook o TikTok. Toca los tres puntos (⋯) o el icono de la brújula y elige «Abrir en el navegador» o «Abrir en Safari». También puedes copiar el enlace y pegarlo en tu navegador.",
+      "titleLead": "Ábrelo en",
+      "titleAccent": "tu navegador",
+      "text": "Google no deja entrar desde {{app}}. Son dos toques:",
+      "apps": {
+        "instagram": "Instagram",
+        "facebook": "Facebook",
+        "tiktok": "TikTok",
+        "unknown": "Instagram, Facebook o TikTok"
+      },
+      "stepsLabel": "Qué hacer",
+      "steps": {
+        "menu": "Abre el menú (⋯) de la app.",
+        "browser": "Elige «Abrir en el navegador» o «Abrir en Safari»."
+      },
       "copy": "Copiar enlace",
       "force": "Intentar de todos modos"
     }
@@ -329,7 +355,7 @@
       "text": "“{{title}}” quedó guardada para {{owner}}. La verá el día de la serenata.",
       "another": "Dedicar otra canción"
     },
-    "privacy": "Tu nombre y tu mensaje (si los escribes) los verá {{owner}}. <link>Aviso de privacidad</link>"
+    "privacy": "Tu nombre y tu mensaje (si los escribes) los verá {{owner}}. <privacyLink>Aviso de privacidad</privacyLink>"
   },
   "dedication": {
     "from": "De {{name}}",

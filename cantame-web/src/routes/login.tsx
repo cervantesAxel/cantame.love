@@ -1,9 +1,10 @@
-import { createFileRoute, Link, redirect } from "@tanstack/react-router";
-import { Trans, useTranslation } from "react-i18next";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { z } from "zod";
-import { LoginAction } from "@/components/auth/login-action";
+import { LoginPanel } from "@/components/auth/login-panel";
+import { LoginStage } from "@/components/auth/login-stage";
 import { PageShell } from "@/components/layout/page-shell";
-import { Badge } from "@/components/ui/badge";
+import { StatusCard } from "@/components/layout/status-card";
+import { loginVariant } from "@/lib/login-variant";
 import { rememberRedirect } from "@/lib/redirect";
 import { loadUserOrNull } from "@/lib/session";
 
@@ -23,30 +24,15 @@ export const Route = createFileRoute("/login")({
 });
 
 function Login() {
-  const { t } = useTranslation();
   const { error, redirect: destination } = Route.useSearch();
+  const variant = loginVariant(destination);
 
   return (
-    <PageShell className="max-w-xl">
-      <div className="rounded-[28px] bg-white p-8 text-center shadow-card sm:p-12">
-        <Badge variant="eyebrow">{t("login.eyebrow")}</Badge>
-        <h1 className="mt-5 text-4xl leading-tight font-bold text-ink">{t("login.title")}</h1>
-        <p className="mx-auto mt-3 max-w-sm text-ink-soft">{t("login.text")}</p>
-
-        {error && (
-          <p role="alert" className="mt-6 rounded-2xl bg-blush px-4 py-3 text-sm text-rose">
-            {t(`login.errors.${error}`)}
-          </p>
-        )}
-
-        <LoginAction className="mt-8 w-full" onBeforeLeave={() => rememberRedirect(destination)} />
-        <p className="mt-5 text-xs text-ink-soft">
-          <Trans
-            i18nKey="login.privacy"
-            components={{ link: <Link to="/privacidad" className="font-semibold text-rose underline underline-offset-2" /> }}
-          />
-        </p>
-      </div>
+    <PageShell>
+      {/* The same card as "Tus mariachis": the drawing on the lilac panel, what to do on the other side */}
+      <StatusCard stage={<LoginStage variant={variant} />}>
+        <LoginPanel variant={variant} error={error} onBeforeLeave={() => rememberRedirect(destination)} />
+      </StatusCard>
     </PageShell>
   );
 }

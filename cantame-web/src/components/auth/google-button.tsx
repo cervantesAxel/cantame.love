@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/cn";
 import { GOOGLE_LOGIN_URL } from "@/lib/env";
 
 function GoogleMark() {
@@ -20,7 +21,8 @@ function GoogleButton({ className, onBeforeLeave }: { className?: string; onBefo
     <Button
       variant="outline"
       size="lg"
-      className={className}
+      // White with a plum edge of 2 px, the way Google's own button is: it is the one thing on the page that is not rose
+      className={cn("border-2 border-plum", className)}
       onClick={() => {
         onBeforeLeave?.();
         window.location.assign(GOOGLE_LOGIN_URL);

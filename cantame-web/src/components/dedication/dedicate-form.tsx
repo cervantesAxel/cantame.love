@@ -130,7 +130,7 @@ function DedicateForm({ slug, ownerName }: { slug: string; ownerName: string }) 
         <Trans
           i18nKey="dedicate.privacy"
           values={{ owner: ownerName }}
-          components={{ link: <a href="/privacidad" target="_blank" rel="noopener" className="font-semibold text-rose underline underline-offset-2" /> }}
+          components={{ privacyLink: <a href="/privacidad" target="_blank" rel="noopener" className="font-semibold text-rose underline underline-offset-2" /> }}
         />
       </p>
     </form>

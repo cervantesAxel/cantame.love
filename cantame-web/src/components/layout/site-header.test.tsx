@@ -2,7 +2,7 @@ import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { apiError, ok, renderWithQuery } from "@/test/helpers";
-import { routerMock } from "@/test/router-mock";
+import { routerMock, setMockPathname } from "@/test/router-mock";
 import { SiteHeader } from "./site-header";
 
 vi.mock("@tanstack/react-router", () => routerMock);
@@ -17,6 +17,7 @@ beforeEach(() => {
   vi.stubGlobal("fetch", fetchMock);
 });
 afterEach(() => {
+  setMockPathname("/");
   fetchMock.mockReset();
   vi.unstubAllGlobals();
 });
@@ -31,6 +32,16 @@ describe("SiteHeader", () => {
     expect(screen.getByRole("link", { name: "Serenata" })).toHaveAttribute("href", "/#serenata");
     expect(screen.queryByRole("link", { name: "Empezar" })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Inicio" })).not.toBeInTheDocument();
+  });
+
+  it("does not offer the way in on the page that is the way in, and keeps the anchors", async () => {
+    setMockPathname("/login");
+    answer(false);
+    renderWithQuery(<SiteHeader />);
+
+    expect(await screen.findByRole("link", { name: "Mariachi" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Serenata" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Entrar" })).not.toBeInTheDocument();
   });
 
   it("offers whoever has an account their two spaces and a menu with their name that holds 'Salir'", async () => {
